@@ -8,6 +8,20 @@ module.exports = async (q, s) => {
     if (n === 1) await kv(['EXPIRE', rk, '900']);
     if (n > 15) return s.status(429).json({ error: 'تلاش زیاد؛ ۱۵ دقیقه بعد دوباره امتحان کنید' });
     if (b.action === 'logout') { const t = token(q); if (t) await kv(['DEL', 'betslip:sess:' + t]); return s.json({ ok: 1 }); }
+    if (b.action === 'passwd') {
+      const currentUser = await user(q);
+      if (!currentUser) return s.status(401).json({ error: 'unauthorized' });
+      const oldPass = String(b.pass || ''), newPass = String(b.npass || '');
+      if (newPass.length < 8) return s.status(400).json({ error: 'رمز جدید باید حداقل ۸ کاراکتر باشد' });
+      const accountKey = 'betslip:user:' + currentUser;
+      const accountRaw = await kv(['GET', accountKey]);
+      if (!accountRaw) return s.status(404).json({ error: 'account not found' });
+      const account = JSON.parse(accountRaw);
+      if (hash(oldPass, account.salt) !== account.hash) return s.status(401).json({ error: 'رمز فعلی اشتباه است' });
+      const salt = rand(16);
+      await kv(['SET', accountKey, JSON.stringify({ salt, hash: hash(newPass, salt) })]);
+      return s.json({ ok: 1 });
+    }
     const u = String(b.user || '').trim().toLowerCase(), p = String(b.pass || '');
     if (!/^[a-z0-9_.-]{3,24}$/.test(u) || p.length < 8) return s.status(400).json({ error: 'نام کاربری ۳ تا ۲۴ حرف انگلیسی/عدد و رمز حداقل ۸ کاراکتر باشد' });
     const uk = 'betslip:user:' + u, cur = await kv(['GET', uk]);
