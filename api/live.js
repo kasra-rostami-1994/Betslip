@@ -61,7 +61,7 @@ module.exports = async (q, s) => {
   res.forEach((r, i) => {
     const ok = r.status == 'fulfilled';
     sources.push({ n: names[i], ok, c: ok ? r.value.length : 0, e: ok ? '' : String(r.reason.message) });
-    if (ok) r.value.forEach((e) => events.push({ ...e, s: names[i], p: i }));
+    if (ok) r.value.forEach((e) => { if (typeof e.home === 'string' && e.home.trim() && typeof e.away === 'string' && e.away.trim()) events.push({ ...e, s: names[i], p: i }); });
   });
   if (q.query && q.query.q) { // تشخیص: /api/live?q=pendik
     const k = String(q.query.q).toLowerCase();
