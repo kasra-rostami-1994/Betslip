@@ -1,4 +1,4 @@
-const { kv, hash, rand, token } = require('./_lib');
+const { kv, hash, rand, token, user } = require('./_lib');
 module.exports = async (q, s) => {
   if (q.method !== 'POST') return s.status(405).end();
   try {
