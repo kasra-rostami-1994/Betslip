@@ -84,6 +84,14 @@ textarea{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:12px}
 .team-logo.fallback{display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#243d60,#14243b);border:1px solid #385477;color:#c5dcff;font-size:9px;font-weight:800}
 .team-separator{font-size:9px;color:#66758d;text-transform:uppercase;letter-spacing:.08em;flex:none}
 .match-info .pk{margin-top:7px}
+.risk-match{display:flex;align-items:center;gap:14px;min-width:0}
+.risk-match .match-info{flex:1}
+.risk-match .match-teams{gap:clamp(6px,1.2vw,12px)}
+.risk-match .team-logo{width:28px;height:28px}
+.risk-match .team-side b{font-size:13px}
+.risk-match>.chip{flex:none}
+@media(max-width:520px){.risk-match{gap:8px}.risk-match .team-logo{width:24px;height:24px}.risk-match .team-side b{font-size:11px}}
+
 @media(max-width:520px){.leg{gap:9px;padding:12px 13px}.match-meta{gap:5px 7px;margin-bottom:7px}.team-logo{width:25px;height:25px}.team-side{gap:5px}.team-side b{font-size:11px}.sc{min-width:64px;padding-inline:3px}}
 
 /* ---------- Betslip visual refresh 1.8.6 ---------- */
@@ -414,6 +422,13 @@ const safeImg=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
 const flagOf=c=>{const s=String(c||'').trim().toUpperCase();return /^[A-Z]{2}$/.test(s)?String.fromCodePoint(...[...s].map(x=>127397+x.charCodeAt(0))):''};
 const initials=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
 const teamLogo=(url,name)=>{const u=safeImg(url),fallback='<span class="team-logo fallback"'+(u?' hidden':'')+'>'+esc(initials(name))+'</span>';return u?'<img class="team-logo" src="'+esc(u)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false">'+fallback:fallback};
+const matchIdentity=(x,home,away,leagueFallback='')=>{
+ const league=x&&(x.lg||leagueFallback||x.tournament)||'';
+ const meta=x&&(league||x.country||x.round||x.leagueLogo)
+  ? '<div class="match-meta">'+(x.leagueLogo?'<img class="league-logo" src="'+esc(safeImg(x.leagueLogo))+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'')+(league?'<span class="league-name">'+esc(league)+'</span>':'')+(x.country?'<span class="country-name">'+esc(flagOf(x.countryCode))+' '+esc(x.country)+'</span>':'')+(x.round?'<span class="round-name">'+esc(x.round)+'</span>':'')+'</div>'
+  : '';
+ return meta+'<div class="match-teams"><span class="team-side home-side">'+teamLogo(x&&x.homeLogo,home)+'<b>'+esc(home)+'</b></span><span class="team-separator">vs</span><span class="team-side away-side">'+teamLogo(x&&x.awayLogo,away)+'<b>'+esc(away)+'</b></span></div>';
+};
 
 const COL={g:'var(--g)',b:'var(--b)',o:'var(--o)',r:'var(--r)',n:'var(--line)'};
 
@@ -441,7 +456,7 @@ function view(b,pub){
   const bd=x?.man?'<small>منبع: دستی</small>':x?.fin?'<small>منبع: ذخیره‌شده</small>':x?.src?`<span class="source-wrap"><button type="button" class="source-trigger" aria-expanded="false">منابع</button><span class="source-pop" role="tooltip"><strong>${x.cf?'منابع و نتایج متفاوت':'منابع دریافت نتیجه'}</strong>${x.src.map(q=>`<span class="source-group"><span class="source-names">${q[0].split('+').map(n=>`<i>${esc(n)}</i>`).join('')}</span><small>${esc(q[1])}</small></span>`).join('')}</span></span>`:'';
   const gl=x&&x.goals&&x.goals.length?`<div class="gl">${x.goals.map(g=>'⚽ '+esc(g.m)+' '+esc(g.n)+(g.f?' ('+g.f+')':'')).join(' · ')}</div>`:'';
   return `<div class="leg${FIL&&FIL.g==gk(l)?' hl':''}"><i class="dot c-${z.c}${x?.st=='in'?' live':''}"></i>
-  <div class="match-info">${x&&(x.lg||l.lg||x.tournament)?'<div class="match-meta">'+(x.leagueLogo?'<img class="league-logo" src="'+esc(safeImg(x.leagueLogo))+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'')+'<span class="league-name">'+esc(x.lg||l.lg||x.tournament||'')+'</span>'+(x.country?'<span class="country-name">'+esc(flagOf(x.countryCode))+' '+esc(x.country)+'</span>':'')+(x.round?'<span class="round-name">'+esc(x.round)+'</span>':'')+'</div>':''}<div class="match-teams"><span class="team-side home-side">${teamLogo(x&&x.homeLogo,l.home)}<b>${esc(l.home)}</b></span><span class="team-separator">vs</span><span class="team-side away-side">${teamLogo(x&&x.awayLogo,l.away)}<b>${esc(l.away)}</b></span></div><div class="pk">${esc(pickTxt(l.pick,l))} · ${(+l.odds).toFixed(2)}${lbl(l.pick,x)}</div>${gl}</div>
+  <div class="match-info">${matchIdentity(x,l.home,l.away,l.lg)}<div class="pk">${esc(pickTxt(l.pick,l))} · ${(+l.odds).toFixed(2)}${lbl(l.pick,x)}</div>${gl}</div>
   <div class="sc"${pub?'':` tabindex="0" role="button" title="${esc(x?.ref?'تطبیق با: '+x.ref+' (کلیک = ورود دستی نتیجه)':'ورود دستی نتیجه')}" data-b="${id}" data-l="${z.i}"`}>${sc}${bd}${lk}</div></div>`};
  const acts=pub?'':`<div class="acts"><button class="x" data-a="tg" data-b="${id}" aria-expanded="${open}">${open?'بستن جزئیات ▴':'جزئیات بازی‌ها ▾'}</button><button class="x" data-a="ed" data-b="${id}">ویرایش</button><button class="x" data-a="co" data-b="${id}">کش‌اوت</button>
   <button class="x" data-a="sh" data-b="${id}">${b.share?'کپی لینک':'اشتراک‌گذاری'}</button>${b.share?`<button class="x" data-a="us" data-b="${id}">لغو اشتراک</button>`:''}
@@ -506,8 +521,11 @@ function risk(){
   const open=al.filter(r=>r.c!='g');
   return{g,x,R:al,tier,ns:!x||x.st=='pre'?1:0,n:open.length,pot:open.reduce((s,r)=>s+(+r.b.win||0),0),el:x&&x.st=='in'?(x.over?90:x.min||45):0,ko:x&&x.t?x.t-now:9e15}}).filter(a=>a.R.length);
  A.sort((p,q)=>p.ns-q.ns||(p.ns?p.ko-q.ko||q.pot-p.pot:q.tier-p.tier||q.pot-p.pot||q.el-p.el));
- return A.length?A.map(a=>`<section class="bet"><div class="bh" data-g="${esc(a.g.k)}" data-n="${esc(a.g.l.home+' – '+a.g.l.away)}" title="نمایش بلیت‌های شامل این بازی"><div class="t"><h2 class="nm">${esc(a.g.l.home)} – ${esc(a.g.l.away)}${a.x?` <span style="color:${TL[a.tier][1]};font-weight:600">(${lvTxt(a.x)})</span>`:''}</h2><span class="chip" style="--c:${TL[a.tier][1]}">${TL[a.tier][0]}</span></div>
-  <div class="sub" style="margin-top:6px">${a.x&&a.x.st!='pre'?a.x.h+'–'+a.x.a+' · '+stt(a.x):a.x?fmtT(a.x.t):'—'} · در معرض خطر: <b>${a.n}</b> بلیت · برد احتمالی <b>${a.pot.toFixed(2)}</b> USDT</div></div>
+ return A.length?A.map(a=>`<section class="bet"><div class="bh" data-g="${esc(a.g.k)}" data-n="${esc(a.g.l.home+' – '+a.g.l.away)}" title="نمایش بلیت‌های شامل این بازی"><div class="risk-match">
+   <div class="match-info">${matchIdentity(a.x,a.g.l.home,a.g.l.away,a.g.l.lg)}<div class="pk">${a.x&&a.x.st!='pre'?a.x.h+'–'+a.x.a+' · '+stt(a.x):a.x?fmtT(a.x.t):'—'}</div></div>
+   <span class="chip" style="--c:${TL[a.tier][1]}">${TL[a.tier][0]}</span>
+  </div>
+  <div class="sub" style="margin-top:8px">در معرض خطر: <b>${a.n}</b> بلیت · برد احتمالی <b>${a.pot.toFixed(2)}</b> USDT</div>
   <div class="legs">${a.R.map(r=>`<div class="leg" data-gb="${r.b.id}" title="نمایش این بلیت"><i class="dot c-${r.bd?'n':r.c}"></i><div><div class="nm">${esc(r.b.name)} <span class="sub">×${(+r.b.odds).toLocaleString()}</span> ${tagsH(r.b)}</div><div class="pk">${esc(pickTxt(r.l.pick,r.l))} · ${(+r.l.odds).toFixed(2)}${r.bd?' · بلیت سوخته':''}${r.b.note?' · 📝 '+esc(r.b.note):''}</div></div><span></span></div>`).join('')}</div></section>`).join(''):'<p class="sub emp">بلیت فعالی نیست.</p>'}
 
 function bcls(b){let dead=0,all=1,wr=0,near=0,live=0;
