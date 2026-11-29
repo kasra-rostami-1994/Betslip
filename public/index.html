@@ -68,6 +68,24 @@ dialog::backdrop{background:#0009;backdrop-filter:blur(3px)}dialog form>*{displa
 .opt{text-align:right;margin:3px 0}
 textarea{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:12px}
 
+/* ---------- Match identity cards: preview ---------- */
+.leg{grid-template-columns:10px minmax(0,1fr) auto;align-items:center}
+.match-info{min-width:0}
+.match-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;margin:0 0 9px;color:var(--mut);font-size:10px;line-height:1.4}
+.league-logo{width:17px;height:17px;object-fit:contain;flex:none;filter:drop-shadow(0 1px 2px #0005)}
+.league-name{font-weight:750;color:#dce8fb;font-size:11px}
+.country-name{padding-inline-start:8px;border-inline-start:1px solid var(--line)}
+.round-name{padding:2px 7px;border:1px solid rgba(77,163,255,.2);border-radius:99px;color:#9bcaff;background:rgba(77,163,255,.07)}
+.match-teams{display:flex;align-items:center;gap:clamp(6px,1.5vw,13px);direction:ltr;min-width:0}
+.team-side{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
+.team-side b{font-size:12px;line-height:1.35;font-weight:700;color:var(--tx);overflow-wrap:anywhere}
+.away-side{justify-content:flex-end}
+.team-logo{width:30px;height:30px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 4px #0005)}
+.team-logo.fallback{display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#243d60,#14243b);border:1px solid #385477;color:#c5dcff;font-size:9px;font-weight:800}
+.team-separator{font-size:9px;color:#66758d;text-transform:uppercase;letter-spacing:.08em;flex:none}
+.match-info .pk{margin-top:7px}
+@media(max-width:520px){.leg{gap:9px;padding:12px 13px}.match-meta{gap:5px 7px;margin-bottom:7px}.team-logo{width:25px;height:25px}.team-side{gap:5px}.team-side b{font-size:11px}.sc{min-width:64px;padding-inline:3px}}
+
 /* ---------- Betslip visual refresh 1.8.6 ---------- */
 :root{
  --bg:#080b14;--card:#101725;--line:#202c40;--tx:#f3f6fc;--mut:#8d9ab0;
@@ -343,7 +361,8 @@ function cons0(l){
  H.forEach(e=>(g[e.h+'-'+e.a]=g[e.h+'-'+e.a]||[]).push(e));
  const G=Object.values(g).sort((a,b)=>b.length-a.length||a[0].p-b[0].p),r=G[0][0];
  const fut=r.st=='post'&&r.t&&new Date(r.t)>Date.now()+6e4;
- return{h:r.h,a:r.a,st:fut?'pre':r.st,clk:r.pp?'تعویق/لغو':r.clk,min:r.min,t:r.t&&new Date(r.t),over:r.over,w:r.w,aet:r.aet,pp:r.pp,lg:r.lg||(H.find(e=>e.lg)||{}).lg,goals:r.goals,ref:r.home+' – '+r.away,
+ const meta=k=>r[k]||(H.find(e=>e[k])||{})[k]||'';
+ return{h:r.h,a:r.a,st:fut?'pre':r.st,clk:r.pp?'تعویق/لغو':r.clk,min:r.min,t:r.t&&new Date(r.t),over:r.over,w:r.w,aet:r.aet,pp:r.pp,lg:r.lg||(H.find(e=>e.lg)||{}).lg,homeLogo:meta('homeLogo'),awayLogo:meta('awayLogo'),leagueLogo:meta('leagueLogo'),country:meta('country'),countryCode:meta('countryCode'),tournament:meta('tournament'),round:meta('round'),goals:r.goals,ref:r.home+' – '+r.away,
   src:G.map(g=>[[...new Set(g.map(e=>SN[e.s]||e.s))].join('+'),g[0].h+'-'+g[0].a]),cf:G.length>1}}
 
 // ---------- ارزیابی پیش‌بینی ----------
@@ -391,6 +410,11 @@ const OCL={HW:'نیم‌برد',P:'بازگشت وجه',HL:'نیم‌باخت'};
 const lbl=(p,x)=>{if(!x||p.includes('&')||p[0]=='Q'||!(x.st=='post'||x.over))return'';const o=chk(p,x.h,x.a)[3];return OCL[o]?' · '+OCL[o]:''};
 const fac=(l,x)=>{if(!x||l.pick.includes('&')||l.pick[0]=='Q'||!(x.st=='post'||x.over))return 1;const o=chk(l.pick,x.h,x.a)[3],O=+l.odds;return o=='HW'?(O+1)/2/O:o=='P'?1/O:o=='HL'?.5/O:1};
 const fmtT=t=>t&&!isNaN(t)?t.toLocaleString('fa-IR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'زمان نامشخص';
+const safeImg=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
+const flagOf=c=>{const s=String(c||'').trim().toUpperCase();return /^[A-Z]{2}$/.test(s)?String.fromCodePoint(...[...s].map(x=>127397+x.charCodeAt(0))):''};
+const initials=n=>String(n||'').trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+const teamLogo=(url,name)=>{const u=safeImg(url);return u?'<img class="team-logo" src="'+esc(u)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'<span class="team-logo fallback">'+esc(initials(name))+'</span>'};
+
 const COL={g:'var(--g)',b:'var(--b)',o:'var(--o)',r:'var(--r)',n:'var(--line)'};
 
 // ---------- نمایش ----------
@@ -417,7 +441,7 @@ function view(b,pub){
   const bd=x?.man?'<small>منبع: دستی</small>':x?.fin?'<small>منبع: ذخیره‌شده</small>':x?.src?`<span class="source-wrap"><button type="button" class="source-trigger" aria-expanded="false">منابع</button><span class="source-pop" role="tooltip"><strong>${x.cf?'منابع و نتایج متفاوت':'منابع دریافت نتیجه'}</strong>${x.src.map(q=>`<span class="source-group"><span class="source-names">${q[0].split('+').map(n=>`<i>${esc(n)}</i>`).join('')}</span><small>${esc(q[1])}</small></span>`).join('')}</span></span>`:'';
   const gl=x&&x.goals&&x.goals.length?`<div class="gl">${x.goals.map(g=>'⚽ '+esc(g.m)+' '+esc(g.n)+(g.f?' ('+g.f+')':'')).join(' · ')}</div>`:'';
   return `<div class="leg${FIL&&FIL.g==gk(l)?' hl':''}"><i class="dot c-${z.c}${x?.st=='in'?' live':''}"></i>
-  <div><div class="nm">${esc(l.home)} – ${esc(l.away)}</div><div class="pk">${esc(pickTxt(l.pick,l))} · ${(+l.odds).toFixed(2)}${lbl(l.pick,x)}</div>${gl}</div>
+  <div class="match-info">${x&&(x.lg||l.lg||x.tournament)?'<div class="match-meta">'+(x.leagueLogo?'<img class="league-logo" src="'+esc(safeImg(x.leagueLogo))+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'')+'<span class="league-name">'+esc(x.lg||l.lg||x.tournament||'')+'</span>'+(x.country?'<span class="country-name">'+esc(flagOf(x.countryCode))+' '+esc(x.country)+'</span>':'')+(x.round?'<span class="round-name">'+esc(x.round)+'</span>':'')+'</div>':''}<div class="match-teams"><span class="team-side home-side">${teamLogo(x&&x.homeLogo,l.home)}<b>${esc(l.home)}</b></span><span class="team-separator">vs</span><span class="team-side away-side">${teamLogo(x&&x.awayLogo,l.away)}<b>${esc(l.away)}</b></span></div><div class="pk">${esc(pickTxt(l.pick,l))} · ${(+l.odds).toFixed(2)}${lbl(l.pick,x)}</div>${gl}</div>
   <div class="sc"${pub?'':` tabindex="0" role="button" title="${esc(x?.ref?'تطبیق با: '+x.ref+' (کلیک = ورود دستی نتیجه)':'ورود دستی نتیجه')}" data-b="${id}" data-l="${z.i}"`}>${sc}${bd}${lk}</div></div>`};
  const acts=pub?'':`<div class="acts"><button class="x" data-a="tg" data-b="${id}" aria-expanded="${open}">${open?'بستن جزئیات ▴':'جزئیات بازی‌ها ▾'}</button><button class="x" data-a="ed" data-b="${id}">ویرایش</button><button class="x" data-a="co" data-b="${id}">کش‌اوت</button>
   <button class="x" data-a="sh" data-b="${id}">${b.share?'کپی لینک':'اشتراک‌گذاری'}</button>${b.share?`<button class="x" data-a="us" data-b="${id}">لغو اشتراک</button>`:''}
