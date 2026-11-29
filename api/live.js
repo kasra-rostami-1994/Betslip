@@ -82,10 +82,12 @@ module.exports = async (q, s) => {
       const j = await get(u, { 'X-Api-Key': key, Accept: 'application/json' });
       const rows = Array.isArray(j.data) ? j.data : [];
       return rows.map((m) => {
-        const status = String(m.status || '').toLowerCase(), score = m.score || {};
-        return { home: m.home_team && m.home_team.name, away: m.away_team && m.away_team.name, t: m.utc_date, st: status === 'finished' ? 'post' : status === 'live' ? 'in' : 'pre', h: score.home == null ? 0 : +score.home, a: score.away == null ? 0 : +score.away, clk: (m.live && m.live.minute) || '', min: (m.live && +m.live.minute) || 0, over: m.score && (m.score.after_extra_time || m.score.penalty_shootout) ? 1 : 0, aet: status === 'finished' && !!(m.score && m.score.after_extra_time), w: m.winner === 'home' ? 1 : m.winner === 'away' ? 2 : 0, lg: (m.competition && m.competition.name) || '' };
+        const status = String(m.status || '').toLowerCase(), score = m.score || {}, live = m.live || {};
+        const extra = !!(score.went_to_extra_time || score.went_to_penalties || score.after_extra_time || score.penalty_shootout);
+        return { home: m.home_team && m.home_team.name, away: m.away_team && m.away_team.name, t: m.utc_date, st: status === 'finished' ? 'post' : status === 'live' ? 'in' : 'pre', h: score.home == null ? 0 : +score.home, a: score.away == null ? 0 : +score.away, clk: live.match_status || '', min: +live.elapsed_minutes || 0, over: extra ? 1 : 0, aet: status === 'finished' && extra ? 1 : 0, w: score.winner === 'home' ? 1 : score.winner === 'away' ? 2 : 0, lg: m.competition && m.competition.name || '', providerId: m.id };
       }).filter((m) => m.home && m.away && m.t);
     },
+    forebet: async () => { throw new Error('Forebet automated access returned HTTP 403; no public API verified. Prediction ingestion remains disabled until licensed access is available.'); },
     tsdb: async () => (await Promise.all(days.map((d) => get('https://www.thesportsdb.com/api/v1/json/123/eventsday.php?s=Soccer&d=' + iso(d))))).flatMap((j) => (j.events || []).map((e) => {
       const S = e.strStatus || '';
       return { home: e.strHomeTeam, away: e.strAwayTeam, t: e.strTimestamp ? e.strTimestamp.replace(/Z?$/, 'Z') : null, st: /^(FT|AET|PEN|Match Finished)/i.test(S) ? 'post' : (!S || /^(NS|TBD)|not started|postpon|cancel|abandon|susp/i.test(S)) ? 'pre' : 'in', h: +e.intHomeScore || 0, a: +e.intAwayScore || 0, clk: S, min: 0 };
