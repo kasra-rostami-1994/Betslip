@@ -11,3 +11,11 @@ Vercel + Upstash Redis. فایل‌ها: `api/` (سرور)، `public/` (سایت
 دستورات ربات: در ⚙ دکمهٔ «فعال‌سازی دستورات ربات» را بزنید؛ سپس در تلگرام /start و /bets /bet /live /risk /summary /stats.
 
 زمان‌بند اعلان: cron-job.org هر ۱ دقیقه روی https://دامنه/api/notify?key=CRON_SECRET (یا هدر Authorization: Bearer CRON_SECRET). وضعیت: دستور /status در ربات یا ⚙ در سایت.
+
+## Football data providers (multi-source branch)
+- SportScore: keyless widget feed; visible dofollow attribution link is included in the site footer.
+- OpenLigaDB: keyless Bundesliga/DFB data source.
+- TheSportsDB: public v1 key `123` (no private secret required).
+- Soccer Data: requires `SOCCER_DATA_KEY` from an account dashboard; never commit the key.
+- Sofascore: unofficial endpoint; may return HTTP 403/challenge and is not guaranteed.
+- Forebet: automated access currently returns HTTP 403; no public API or reuse permission has been verified, so prediction ingestion remains disabled.
