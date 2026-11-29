@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0d10"><title>Betslip</title>
+<meta name="theme-color" content="#080b14"><title>Betslip</title>
 <style>
 :root{--bg:#0b0d10;--card:#12161b;--line:#1f262e;--tx:#eef1f5;--mut:#7d8896;--b:#5aa9ff;--g:#34d399;--r:#fb7185;--o:#fbbf24;--n:#3b4452;color-scheme:dark}
 @media(prefers-color-scheme:light){:root{--bg:#f6f7f9;--card:#fff;--line:#e6e9ee;--tx:#14181d;--mut:#6b7684;--b:#2563eb;--g:#059669;--r:#e11d48;--o:#d97706;--n:#c3c9d2;color-scheme:light}}
@@ -67,6 +67,174 @@ dialog::backdrop{background:#0009;backdrop-filter:blur(3px)}dialog form>*{displa
 .row{display:flex;gap:6px;margin-bottom:8px}.row>*{flex:1;min-width:0}.row>button{flex:none}
 .opt{text-align:right;margin:3px 0}
 textarea{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+
+/* ---------- Betslip visual refresh 1.8.6 ---------- */
+:root{
+ --bg:#080b14;--card:#101725;--line:#202c40;--tx:#f3f6fc;--mut:#8d9ab0;
+ --b:#4da3ff;--g:#35d49a;--r:#ff647c;--o:#ffb454;--n:#46536a;
+ color-scheme:dark;
+}
+body{
+ background:
+  radial-gradient(ellipse at 12% -12%,rgba(28,83,160,.20),transparent 38rem),
+  radial-gradient(ellipse at 92% 8%,rgba(75,42,145,.12),transparent 34rem),
+  var(--bg);
+ font-family:Inter,system-ui,Vazirmatn,Tahoma,sans-serif;
+ letter-spacing:.005em;
+}
+.wrap{max-width:1440px;padding-inline:clamp(14px,2.2vw,32px)}
+header{
+ background:rgba(8,11,20,.86);
+ border-bottom:1px solid rgba(117,145,190,.16);
+ box-shadow:0 8px 30px rgba(0,0,0,.16);
+}
+header .wrap{min-height:70px;gap:12px;padding-block:12px}
+.brand{
+ display:inline-flex;align-items:center;gap:10px;
+ font-size:19px;letter-spacing:-.04em;color:#fff;
+}
+.brand:before{
+ content:"B";display:grid;place-items:center;width:34px;height:34px;
+ border-radius:11px;background:linear-gradient(145deg,#54b2ff,#2459d8);
+ color:white;font-size:19px;font-weight:900;
+ box-shadow:0 5px 18px rgba(48,130,255,.28);
+}
+#upd{padding:5px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(16,23,37,.8)}
+.tabs{
+ gap:3px;padding:4px;border-radius:12px;background:#0d1421;
+ border-color:rgba(117,145,190,.16);
+}
+.tabs button{padding:7px 15px;border-radius:9px;font-size:13px;transition:all .18s ease}
+.tabs button.on{
+ background:linear-gradient(135deg,#2d73df,#2455b6);color:#fff;
+ box-shadow:0 3px 12px rgba(37,99,235,.25);
+}
+button,input,select,textarea{
+ border-color:#27354b;background:#111b2b;border-radius:10px;
+ transition:border-color .18s,background .18s,transform .18s;
+}
+button{padding:7px 13px}
+button:hover{border-color:#5d83b7;background:#17253a}
+button.pri{
+ color:#fff;border-color:#3b82f6;
+ background:linear-gradient(135deg,#398dff,#245acb);
+ box-shadow:0 5px 16px rgba(37,99,235,.20);
+}
+button.pri:hover{background:linear-gradient(135deg,#58a3ff,#2f6fe3);transform:translateY(-1px)}
+#err{background:rgba(255,180,84,.08);border-color:rgba(255,180,84,.4)}
+.legend{
+ padding:14px 16px;margin-top:14px;gap:8px 18px;
+ border:1px solid rgba(117,145,190,.14);border-radius:13px;
+ background:rgba(15,23,38,.68);
+}
+.legend span{white-space:nowrap}
+.tool{gap:9px;padding:16px 0 4px}
+.tool select{min-width:150px}
+main{
+ grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));
+ gap:18px;padding:18px 0 100px;
+}
+.bet,.card{
+ background:linear-gradient(155deg,rgba(19,29,47,.98),rgba(13,20,33,.98));
+ border:1px solid rgba(117,145,190,.17);
+ border-radius:17px;
+ box-shadow:0 10px 28px rgba(0,0,0,.17);
+ transition:border-color .2s,transform .2s,box-shadow .2s;
+}
+.bet:hover,.card:hover{
+ border-color:rgba(91,151,235,.36);
+ box-shadow:0 14px 34px rgba(0,0,0,.24);
+}
+.bet.lost{border-color:rgba(255,100,124,.42)}
+.bet.won{border-color:rgba(53,212,154,.42)}
+.bh{padding:18px 20px}
+h2{font-size:15px;letter-spacing:-.015em}
+h3{font-size:12px;letter-spacing:.02em}
+.chip{padding:4px 11px;border:1px solid color-mix(in srgb,var(--c) 25%,transparent)}
+.dts{gap:6px;margin-top:10px}
+.tag{
+ padding:3px 9px;border:1px solid rgba(77,163,255,.13);
+ background:rgba(77,163,255,.09);color:#9bcaff;
+}
+.kv{gap:clamp(14px,2.2vw,28px);margin:17px 0 7px;flex-wrap:wrap}
+.kv div{gap:2px}
+.kv small{font-size:11px}
+.kv b{font-size:20px;letter-spacing:-.025em}
+.bar{height:5px;border-radius:99px;background:#202c40;margin:15px 0 10px}
+.cnt{gap:14px;flex-wrap:wrap;font-size:11px}
+.acts{gap:5px;margin:14px -4px -5px}
+.acts .x{
+ border:1px solid rgba(117,145,190,.13);border-radius:8px;
+ padding:5px 10px;color:#aab8ce;background:rgba(255,255,255,.025);
+}
+.acts .x:hover{color:#fff;border-color:rgba(77,163,255,.45);background:rgba(77,163,255,.08)}
+.legs{border-top:1px solid rgba(117,145,190,.15);background:rgba(5,10,19,.20)}
+.leg{grid-template-columns:10px minmax(0,1fr) auto;gap:13px;padding:14px 20px}
+.leg:last-child{border-bottom:0}
+.leg:hover{background:rgba(77,163,255,.035)}
+.nm{font-size:13px;font-weight:650;line-height:1.5}
+.pk{font-size:11px;line-height:1.7;margin-top:3px}
+.sc{
+ min-width:84px;padding:6px 9px;border:1px solid rgba(117,145,190,.12);
+ background:rgba(255,255,255,.025);
+}
+.sc b{font-size:19px;font-weight:750;letter-spacing:.015em}
+.sc small{font-size:10px}
+.sc:hover{border-color:rgba(77,163,255,.45);background:rgba(77,163,255,.07)}
+.source-pop{background:#111b2b;border-color:#34445e}
+.map-action{background:#0d1727;border-color:#2b3c56}
+.kpis{gap:12px}
+.k{
+ min-height:104px;padding:16px 18px;position:relative;overflow:hidden;
+}
+.k:after{
+ content:"";position:absolute;inset:auto -22px -36px auto;width:100px;height:100px;
+ border-radius:50%;background:radial-gradient(circle,rgba(77,163,255,.12),transparent 68%);
+ pointer-events:none;
+}
+.k b{font-size:25px;letter-spacing:-.035em;margin-top:5px}
+.k small{font-size:11px}
+.card.tb{padding:18px 20px}
+.tr{padding:9px 0;border-color:rgba(117,145,190,.13)}
+.fil{border-color:rgba(117,145,190,.18);background:rgba(15,23,38,.75);border-radius:12px}
+.emp{padding:64px 20px}
+.bulk{
+ background:rgba(9,14,24,.94);border-color:#2a3b55;
+ box-shadow:0 -8px 28px rgba(0,0,0,.22);
+}
+dialog{
+ background:#0e1726;border-color:#2a3b55;
+ box-shadow:0 24px 80px rgba(0,0,0,.48);
+}
+dialog::backdrop{background:rgba(1,5,12,.76)}
+dialog form>*{margin-bottom:12px}
+textarea{background:#0a1220}
+footer{padding-top:10px;color:#687891}
+@media(max-width:760px){
+ header .wrap{gap:8px;padding-block:9px}
+ .brand{font-size:16px}.brand:before{width:30px;height:30px}
+ header .sp{display:none}
+ #upd{order:5;flex:1;min-width:100%;text-align:center}
+ .tabs{order:4;flex:1;overflow-x:auto;max-width:100%}
+ .tabs button{white-space:nowrap;padding:6px 11px}
+ header .wrap>button{font-size:12px;padding:6px 9px}
+ .legend{padding:11px 12px;gap:7px 12px}
+ main{grid-template-columns:1fr;gap:13px;padding-top:14px}
+ .bh{padding:15px 15px}
+ .leg{padding:12px 14px;gap:9px}
+ .kv{gap:15px}
+ .kv b{font-size:18px}
+}
+@media(max-width:420px){
+ .tabs button{font-size:11px;padding:6px 8px}
+ .leg{grid-template-columns:8px minmax(0,1fr) auto}
+ .sc{min-width:70px;padding:5px 6px}
+ .sc b{font-size:17px}
+ .nm{font-size:12px}
+ .pk{font-size:10px}
+ .acts .x{font-size:11px;padding:5px 8px}
+}
+
 </style>
 </head>
 <body>
@@ -568,7 +736,7 @@ $('#mok').onclick=()=>{
 {const a=document.createElement('link');a.rel='manifest';a.href=BASE+'/manifest.webmanifest';document.head.append(a);
  const b=document.createElement('link');b.rel='apple-touch-icon';b.href=BASE+'/icon-192.png';document.head.append(b)}
 if('serviceWorker'in navigator)navigator.serviceWorker.register(BASE+'/sw.js').catch(()=>{});
-const VER='1.8.5';$('#ver').textContent='Betslip - Update: '+VER;
+const VER='1.8.6';$('#ver').textContent='Betslip - Update: '+VER;
 PUB?initPub():init();
 </script>
 </body>
