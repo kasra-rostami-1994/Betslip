@@ -69,7 +69,8 @@ module.exports = async (q, s) => {
     openligadb: async () => {
       const leagues = ['bl1', 'bl2', 'bl3', 'dfb'];
       const js = await Promise.all(leagues.map((l) => get('https://api.openligadb.de/getmatchdata/' + l)));
-      return js.flatMap((rows) => (Array.isArray(rows) ? rows : []).map((m) => {
+      const from = days[0].getTime(), to = days[3].getTime() + 864e5;
+      return js.flatMap((rows) => (Array.isArray(rows) ? rows : []).filter((m) => { const t = Date.parse(m.matchDateTimeUTC || m.matchDateTime || ''); return Number.isFinite(t) && t >= from && t < to; }).map((m) => {
         const results = Array.isArray(m.matchResults) ? m.matchResults : [];
         const normal = results.find((r) => r.resultTypeID === 2) || results[results.length - 1] || {};
         return { home: m.team1 && m.team1.teamName, away: m.team2 && m.team2.teamName, t: m.matchDateTimeUTC || m.matchDateTime, st: m.matchIsFinished ? 'post' : 'pre', h: normal.pointsTeam1 == null ? 0 : +normal.pointsTeam1, a: normal.pointsTeam2 == null ? 0 : +normal.pointsTeam2, clk: m.matchIsFinished ? 'Finished' : '', min: 0, over: 0, aet: 0, w: 0, lg: m.leagueName || '' };
@@ -93,7 +94,9 @@ module.exports = async (q, s) => {
       return { home: e.strHomeTeam, away: e.strAwayTeam, t: e.strTimestamp ? e.strTimestamp.replace(/Z?$/, 'Z') : null, st: /^(FT|AET|PEN|Match Finished)/i.test(S) ? 'post' : (!S || /^(NS|TBD)|not started|postpon|cancel|abandon|susp/i.test(S)) ? 'pre' : 'in', h: +e.intHomeScore || 0, a: +e.intAwayScore || 0, clk: S, min: 0 };
     })),
   };
-  const names = Object.keys(src), res = await Promise.allSettled(names.map((n) => src[n]()));
+  const gated = { sportscore: 'SPORTSCORE_ENABLED', openligadb: 'OPENLIGADB_ENABLED', soccerdata: 'SOCCER_DATA_ENABLED', forebet: 'FOREBET_ENABLED', sofa: 'SOFASCORE_ENABLED' };
+  const names = Object.keys(src).filter((n) => !gated[n] || process.env[gated[n]] === 'true');
+  const res = await Promise.allSettled(names.map((n) => src[n]()));
   const events = [], sources = [];
   res.forEach((r, i) => {
     const ok = r.status == 'fulfilled';
