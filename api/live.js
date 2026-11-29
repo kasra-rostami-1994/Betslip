@@ -73,7 +73,7 @@ module.exports = async (q, s) => {
         const as = m.away_score ?? score.away ?? score.away_score;
         const t = m.time || m.start_time || m.date || m.kickoff || m.startTime;
         if (!home || !away || !t) return null;
-        return { home, away, t, st: /finished|ended|full.?time|^ft$|^aet$|^pen$/.test(status) ? 'post' : /live|inprogress|in.progress|^1h$|^2h$|^ht$/.test(status) ? 'in' : 'pre', h: hs == null ? 0 : +hs, a: as == null ? 0 : +as, clk: m.status_text || statusValue || '', min: +(m.live_minute || m.minute || 0), over: /aet|extra.?time|pen/.test(status) ? 1 : 0, aet: /aet|pen/.test(status) ? 1 : 0, w: m.winner === 'home' || m.home_winner ? 1 : m.winner === 'away' || m.away_winner ? 2 : 0, lg: teamName(m.competition) || m.competition_name || '', url: m.url || '' };
+        return { home, away, t, st: /finished|ended|full.?time|^ft$|^aet$|^pen$/.test(status) ? 'post' : /live|inprogress|in.progress|^1h$|^2h$|^ht$/.test(status) ? 'in' : 'pre', h: hs == null ? 0 : +hs, a: as == null ? 0 : +as, clk: m.status_text || statusValue || '', min: +(m.live_minute || m.minute || 0), over: /aet|extra.?time|pen/.test(status) ? 1 : 0, aet: /aet|pen/.test(status) ? 1 : 0, w: m.winner === 'home' || m.home_winner ? 1 : m.winner === 'away' || m.away_winner ? 2 : /finished|ended|full.?time|^ft$|^aet$|^pen$/.test(status) && hs != null && as != null && +hs !== +as ? (+hs > +as ? 1 : 2) : 0, lg: teamName(m.competition) || m.competition_name || '', url: m.url || '' };
       };
       const j = await get('https://sportscore.com/api/widget/matches/?sport=football&limit=50&src=betslip');
       const rows = Array.isArray(j.matches) ? j.matches : [];
