@@ -244,7 +244,7 @@ function view(b,pub){
  const row=z=>{const x=z.x,l=z.l;
   const sc=x&&x.st!='pre'?`<b>${x.h}–${x.a}</b><small>${stt(x)}</small>`:`<b>–</b><small>${x?(x.pp?'تعویق/لغو شده':fmtT(x.t)):(at?'در منابع نیست':'…')}</small>`;
   const bd=x?.man?'<small>منبع: دستی</small>':x?.fin?'<small>منبع: ذخیره‌شده</small>':x?.src?`<span class="source-wrap"><button type="button" class="source-trigger" aria-expanded="false">منابع</button><span class="source-pop" role="tooltip"><strong>${x.cf?'منابع و نتایج متفاوت':'منابع دریافت نتیجه'}</strong>${x.src.map(q=>`<span class="source-group"><span class="source-names">${q[0].split('+').map(n=>`<i>${esc(n)}</i>`).join('')}</span><small>${esc(q[1])}</small></span>`).join('')}</span></span>`:'';
-  const lk=pub?'':!x&&at&&!l.ov&&!l.fin?`<a href="#" class="lk" data-k="map" data-b="${id}" data-l="${z.i}">انتخاب دستی بازی</a>`:x?.man&&x.st=='in'?`<a href="#" class="lk" data-k="fin" data-b="${id}" data-l="${z.i}">ثبت نتیجهٔ نهایی</a>`:'';
+  const lk=pub?'':at&&!l.ov&&!l.fin?`<a href="#" class="lk" data-k="map" data-b="${id}" data-l="${z.i}">${Array.isArray(l.map)&&l.map.length?'ویرایش منابع بازی':'انتخاب دستی بازی'}</a>`:x?.man&&x.st=='in'?`<a href="#" class="lk" data-k="fin" data-b="${id}" data-l="${z.i}">ثبت نتیجهٔ نهایی</a>`:'';
   const gl=x&&x.goals&&x.goals.length?`<div class="gl">${x.goals.map(g=>'⚽ '+esc(g.m)+' '+esc(g.n)+(g.f?' ('+g.f+')':'')).join(' · ')}</div>`:'';
   return `<div class="leg${FIL&&FIL.g==gk(l)?' hl':''}"><i class="dot c-${z.c}${x?.st=='in'?' live':''}"></i>
   <div><div class="nm">${esc(l.home)} – ${esc(l.away)}</div><div class="pk">${esc(pickTxt(l.pick,l))} · ${(+l.odds).toFixed(2)}${lbl(l.pick,x)}</div>${gl}</div>
