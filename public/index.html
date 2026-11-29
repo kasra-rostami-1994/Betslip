@@ -44,6 +44,7 @@ h2{font-size:16px;margin:0;font-weight:700}h3{font-size:13px;color:var(--mut);ma
 .gl{font-size:11px;color:var(--mut);direction:ltr;text-align:right;margin-top:2px}
 .sc{text-align:center;min-width:76px;max-width:170px;cursor:pointer;border-radius:8px;padding:2px 6px}.sc b{display:block;font-size:16px;direction:ltr;font-variant-numeric:tabular-nums}
 .sc small{display:block;white-space:normal;line-height:1.4}.sc small.v,.v{color:var(--g)}.sc small.w,.w{color:var(--o)}.sc a{font-size:11px;color:var(--b)}
+.bet{overflow:visible}.source-wrap{position:relative;display:inline-block}.source-trigger{border:0;background:none;padding:0;color:var(--mut);font-size:11px;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}.source-pop{display:none;position:absolute;z-index:30;inset-inline-end:0;top:calc(100% + 7px);width:max-content;min-width:150px;max-width:min(280px,80vw);padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px #0005;text-align:right;white-space:normal}.source-wrap:hover .source-pop,.source-wrap:focus-within .source-pop,.source-wrap.open .source-pop{display:block}.source-pop>strong{display:block;font-size:11px;margin-bottom:6px}.source-group{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0;border-top:1px solid var(--line)}.source-names{display:flex;flex-wrap:wrap;gap:4px}.source-names i{font-style:normal;font-size:11px}.source-group small{white-space:nowrap;font-variant-numeric:tabular-nums}.source-group:only-of-type{border-top:0}
 .pub .sc{cursor:default}.pub header .wrap>:not(.brand):not(.sp):not(#upd){display:none}
 .kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .k{padding:14px 18px}.k b{display:block;font-size:22px}.card.tb{padding:16px 18px}
@@ -125,7 +126,7 @@ const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PUB=new URLSearchParams(location.search).get('s');
-const SN={espn:'ESPN',sofa:'Sofascore',fd:'football-data',apif:'API-Football',tsdb:'TheSportsDB'};
+const SN={espn:'ESPN',sofa:'Sofascore',fd:'football-data',apif:'API-Football',tsdb:'TheSportsDB',sportscore:'SportScore',openligadb:'OpenLigaDB',soccerdata:'Soccer Data',forebet:'Forebet'};
 let OPEN;try{OPEN=new Set(JSON.parse(ls.g('open')||'[]'))}catch(e){OPEN=new Set()}
 let SORT=ls.g('srt')||'risk',FIL=null,SEL=null,TAG='',CLS='';
 let KEY=ls.g('tok')||'',D={bets:[]},LV=[],SRC=[],tab='act',tmr,dirty=0,at=null,started=0;
@@ -238,7 +239,7 @@ function view(b,pub){
  const open=pub||OPEN.has(b.id),id=b.id;
  const row=z=>{const x=z.x,l=z.l;
   const sc=x&&x.st!='pre'?`<b>${x.h}–${x.a}</b><small>${stt(x)}</small>`:`<b>–</b><small>${x?(x.pp?'تعویق/لغو شده':fmtT(x.t)):(at?'در منابع نیست':'…')}</small>`;
-  const nmx=x?.src?x.src[0][0]:'',bd=x?.man?'<small>منبع: دستی</small>':x?.fin?'<small>منبع: ذخیره‌شده</small>':x?.src?(x.cf?'<small class="w">⚠ اختلاف: '+x.src.map(q=>esc(q[0])+' '+q[1]).join(' | ')+'</small>':`<small class="${nmx.includes('+')?'v':''}">${nmx.includes('+')?'✓ ':''}${esc(nmx)}</small>`):'';
+  const bd=x?.man?'<small>منبع: دستی</small>':x?.fin?'<small>منبع: ذخیره‌شده</small>':x?.src?`<span class="source-wrap"><button type="button" class="source-trigger" aria-expanded="false">منابع</button><span class="source-pop" role="tooltip"><strong>${x.cf?'منابع و نتایج متفاوت':'منابع دریافت نتیجه'}</strong>${x.src.map(q=>`<span class="source-group"><span class="source-names">${q[0].split('+').map(n=>`<i>${esc(n)}</i>`).join('')}</span><small>${esc(q[1])}</small></span>`).join('')}</span></span>`:'';
   const lk=pub?'':!x&&at&&!l.ov&&!l.fin?`<a href="#" class="lk" data-k="map" data-b="${id}" data-l="${z.i}">انتخاب دستی بازی</a>`:x?.man&&x.st=='in'?`<a href="#" class="lk" data-k="fin" data-b="${id}" data-l="${z.i}">ثبت نتیجهٔ نهایی</a>`:'';
   const gl=x&&x.goals&&x.goals.length?`<div class="gl">${x.goals.map(g=>'⚽ '+esc(g.m)+' '+esc(g.n)+(g.f?' ('+g.f+')':'')).join(' · ')}</div>`:'';
   return `<div class="leg${FIL&&FIL.g==gk(l)?' hl':''}"><i class="dot c-${z.c}${x?.st=='in'?' live':''}"></i>
@@ -468,10 +469,12 @@ $('#lf').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';
   const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);KEY=j.token;ls.s('tok',KEY);$('#pw').value='';$('#lg').close();init()}
  catch(x){$('#le').textContent=x.message}};
 $('#out').onclick=async()=>{try{await fetch(BASE+'/api/auth',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+KEY},body:JSON.stringify({action:'logout'})})}catch(x){}ls.s('tok','');KEY='';D={bets:[]};render();$('#lg').showModal()};
+document.addEventListener('click',e=>{if(e.target.closest('.source-wrap'))return;document.querySelectorAll('.source-wrap.open').forEach(x=>{x.classList.remove('open');x.querySelector('.source-trigger')?.setAttribute('aria-expanded','false')})});
 const link=t=>location.origin+BASE+'/?s='+t;
 const copy=u=>navigator.clipboard?navigator.clipboard.writeText(u).then(()=>alert('لینک کپی شد:\n'+u),()=>prompt('لینک:',u)):prompt('لینک:',u);
 $('#app').addEventListener('change',e=>{if(PUB||!e.target.classList.contains('ck'))return;const id=e.target.dataset.b;SEL.has(id)?SEL.delete(id):SEL.add(id);bulk()});
 $('#app').addEventListener('click',e=>{
+ const sb=e.target.closest('.source-trigger');if(sb){e.preventDefault();const w=sb.closest('.source-wrap'),was=w.classList.contains('open');document.querySelectorAll('.source-wrap.open').forEach(x=>{x.classList.remove('open');x.querySelector('.source-trigger')?.setAttribute('aria-expanded','false')});if(!was){w.classList.add('open');sb.setAttribute('aria-expanded','true')}return}
  if(PUB)return;const t=e.target;
  const kc=t.closest('[data-cls]');if(kc){CLS=CLS==kc.dataset.cls?'':kc.dataset.cls;render();return}
  if(t.closest('#nf')){e.preventDefault();FIL=null;render();return}
