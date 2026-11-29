@@ -23,9 +23,16 @@ module.exports = async (q, s) => {
       if (!out.size) throw new Error('بدون نتیجه');
       return [...out.values()];
     },
-    sofa: async () => { // غیررسمی؛ ممکن است از سرور مسدود شود
-      const H = { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' };
-      const js = await Promise.all(days.map((d) => get('https://api.sofascore.com/api/v1/sport/football/scheduled-events/' + iso(d), H)));
+    sofa: async () => { // endpoint غیررسمی؛ تلاش روی دامنه‌های رسمی www و api
+      const H = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36', Accept: 'application/json, text/plain, */*', Referer: 'https://www.sofascore.com/', Origin: 'https://www.sofascore.com' };
+      const js = await Promise.all(days.map(async (d) => {
+        let last;
+        for (const host of ['https://www.sofascore.com', 'https://api.sofascore.com']) {
+          try { return await get(host + '/api/v1/sport/football/scheduled-events/' + iso(d), H); }
+          catch (e) { last = e; }
+        }
+        throw last || new Error('Sofascore unavailable');
+      }));
       return js.flatMap((j) => (j.events || []).map((e) => {
         const T = e.status.type, cp = e.time && e.time.currentPeriodStartTimestamp, hs = e.homeScore || {}, as = e.awayScore || {}, nt = hs.normaltime != null;
         return { home: e.homeTeam.name, away: e.awayTeam.name, t: new Date(e.startTimestamp * 1000).toISOString(), st: T == 'finished' ? 'post' : T == 'inprogress' ? 'in' : 'pre', h: (nt ? hs.normaltime : hs.current) || 0, a: (nt ? as.normaltime : as.current) || 0, clk: e.status.description || '', min: T == 'inprogress' && cp ? Math.floor((Date.now() / 1000 - cp) / 60) + (e.status.code == 7 ? 45 : 0) : 0, over: nt ? 1 : 0, aet: nt && T == 'finished' ? 1 : 0, w: e.winnerCode == 1 ? 1 : e.winnerCode == 2 ? 2 : 0, lg: (e.tournament && e.tournament.name) || '' };
@@ -51,12 +58,45 @@ module.exports = async (q, s) => {
       try { await kv(['SET', ck, JSON.stringify(out), 'EX', String(+process.env.APIF_CACHE_SEC || 600)]); } catch (x) {}
       return out;
     },
-    tsdb: async () => (await Promise.all(days.map((d) => get('https://www.thesportsdb.com/api/v1/json/3/eventsday.php?s=Soccer&d=' + iso(d))))).flatMap((j) => (j.events || []).map((e) => {
+    sportscore: async () => {
+      const j = await get('https://sportscore.com/api/widget/matches/?sport=football&limit=50&src=betslip');
+      const rows = Array.isArray(j.matches) ? j.matches : [];
+      return rows.map((m) => {
+        const status = String(m.status || '').toLowerCase();
+        return { home: typeof m.home === 'string' ? m.home : (m.home && (m.home.name || m.home.team_name)) || '', away: typeof m.away === 'string' ? m.away : (m.away && (m.away.name || m.away.team_name)) || '', t: m.time || m.start_time || m.date, st: status === 'finished' || status === 'ended' ? 'post' : status === 'live' || status === 'inprogress' ? 'in' : 'pre', h: m.home_score == null ? 0 : +m.home_score, a: m.away_score == null ? 0 : +m.away_score, clk: m.status_text || '', min: +m.live_minute || 0, over: 0, aet: 0, w: 0, lg: m.competition || '', url: m.url || '' };
+      }).filter((m) => m.home && m.away && m.t);
+    },
+    openligadb: async () => {
+      const leagues = ['bl1', 'bl2', 'bl3', 'dfb'];
+      const js = await Promise.all(leagues.map((l) => get('https://api.openligadb.de/getmatchdata/' + l)));
+      const from = days[0].getTime(), to = days[3].getTime() + 864e5;
+      return js.flatMap((rows) => (Array.isArray(rows) ? rows : []).filter((m) => { const t = Date.parse(m.matchDateTimeUTC || m.matchDateTime || ''); return Number.isFinite(t) && t >= from && t < to; }).map((m) => {
+        const results = Array.isArray(m.matchResults) ? m.matchResults : [];
+        const normal = results.find((r) => r.resultTypeID === 2) || results[results.length - 1] || {};
+        return { home: m.team1 && m.team1.teamName, away: m.team2 && m.team2.teamName, t: m.matchDateTimeUTC || m.matchDateTime, st: m.matchIsFinished ? 'post' : 'pre', h: normal.pointsTeam1 == null ? 0 : +normal.pointsTeam1, a: normal.pointsTeam2 == null ? 0 : +normal.pointsTeam2, clk: m.matchIsFinished ? 'Finished' : '', min: 0, over: 0, aet: 0, w: 0, lg: m.leagueName || '' };
+      }).filter((m) => m.home && m.away && m.t));
+    },
+    soccerdata: async () => {
+      const key = process.env.SOCCER_DATA_KEY;
+      if (!key) throw new Error('بدون کلید SOCCER_DATA_KEY');
+      const u = 'https://api.soccer-data.co/v1/matches?date_from=' + iso(days[0]) + '&date_to=' + iso(days[3]) + '&per_page=100';
+      const j = await get(u, { 'X-Api-Key': key, Accept: 'application/json' });
+      const rows = Array.isArray(j.data) ? j.data : [];
+      return rows.map((m) => {
+        const status = String(m.status || '').toLowerCase(), score = m.score || {}, live = m.live || {};
+        const extra = !!(score.went_to_extra_time || score.went_to_penalties || score.after_extra_time || score.penalty_shootout);
+        return { home: m.home_team && m.home_team.name, away: m.away_team && m.away_team.name, t: m.utc_date, st: status === 'finished' ? 'post' : status === 'live' ? 'in' : 'pre', h: score.home == null ? 0 : +score.home, a: score.away == null ? 0 : +score.away, clk: live.match_status || '', min: +live.elapsed_minutes || 0, over: extra ? 1 : 0, aet: status === 'finished' && extra ? 1 : 0, w: score.winner === 'home' ? 1 : score.winner === 'away' ? 2 : 0, lg: m.competition && m.competition.name || '', providerId: m.id };
+      }).filter((m) => m.home && m.away && m.t);
+    },
+    forebet: async () => { if (process.env.FOREBET_ENABLED !== 'true') throw new Error('غیرفعال: دسترسی خودکار Forebet با HTTP 403 مواجه شد و API عمومی/مجوز بازاستفاده تأیید نشده است'); throw new Error('Forebet access requires a licensed/approved data endpoint; scraping is intentionally not implemented'); },
+    tsdb: async () => (await Promise.all(days.map((d) => get('https://www.thesportsdb.com/api/v1/json/' + encodeURIComponent(process.env.THESPORTSDB_API_KEY || '123') + '/eventsday.php?s=Soccer&d=' + iso(d))))).flatMap((j) => (j.events || []).map((e) => {
       const S = e.strStatus || '';
       return { home: e.strHomeTeam, away: e.strAwayTeam, t: e.strTimestamp ? e.strTimestamp.replace(/Z?$/, 'Z') : null, st: /^(FT|AET|PEN|Match Finished)/i.test(S) ? 'post' : (!S || /^(NS|TBD)|not started|postpon|cancel|abandon|susp/i.test(S)) ? 'pre' : 'in', h: +e.intHomeScore || 0, a: +e.intAwayScore || 0, clk: S, min: 0 };
     })),
   };
-  const names = Object.keys(src), res = await Promise.allSettled(names.map((n) => src[n]()));
+  const gated = { sportscore: 'SPORTSCORE_ENABLED', openligadb: 'OPENLIGADB_ENABLED', soccerdata: 'SOCCER_DATA_ENABLED', forebet: 'FOREBET_ENABLED', sofa: 'SOFASCORE_ENABLED' };
+  const names = Object.keys(src).filter((n) => !gated[n] || process.env[gated[n]] === 'true');
+  const res = await Promise.allSettled(names.map((n) => src[n]()));
   const events = [], sources = [];
   res.forEach((r, i) => {
     const ok = r.status == 'fulfilled';

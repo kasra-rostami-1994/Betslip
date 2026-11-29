@@ -44,6 +44,7 @@ h2{font-size:16px;margin:0;font-weight:700}h3{font-size:13px;color:var(--mut);ma
 .gl{font-size:11px;color:var(--mut);direction:ltr;text-align:right;margin-top:2px}
 .sc{text-align:center;min-width:76px;max-width:170px;cursor:pointer;border-radius:8px;padding:2px 6px}.sc b{display:block;font-size:16px;direction:ltr;font-variant-numeric:tabular-nums}
 .sc small{display:block;white-space:normal;line-height:1.4}.sc small.v,.v{color:var(--g)}.sc small.w,.w{color:var(--o)}.sc a{font-size:11px;color:var(--b)}
+.bet{overflow:visible}.source-wrap{position:relative;display:inline-block}.source-trigger{border:0;background:none;padding:0;color:var(--mut);font-size:11px;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}.source-pop{display:none;position:absolute;z-index:30;inset-inline-end:0;top:calc(100% + 7px);width:max-content;min-width:150px;max-width:min(280px,80vw);padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px #0005;text-align:right;white-space:normal}.source-wrap:hover .source-pop,.source-wrap:focus-within .source-pop,.source-wrap.open .source-pop{display:block}.source-pop>strong{display:block;font-size:11px;margin-bottom:6px}.source-group{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0;border-top:1px solid var(--line)}.source-names{display:flex;flex-wrap:wrap;gap:4px}.source-names i{font-style:normal;font-size:11px}.source-group small{white-space:nowrap;font-variant-numeric:tabular-nums}.source-group:only-of-type{border-top:0}.map-action{display:inline-flex;align-items:center;margin-top:8px;padding:2px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--mut)!important;text-decoration:none;font-size:10px;line-height:1.8;white-space:nowrap}.map-action:hover{border-color:var(--mut);color:var(--tx)!important}
 .pub .sc{cursor:default}.pub header .wrap>:not(.brand):not(.sp):not(#upd){display:none}
 .kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .k{padding:14px 18px}.k b{display:block;font-size:22px}.card.tb{padding:16px 18px}
@@ -80,7 +81,7 @@ textarea{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:12px}
 <footer id="ver" class="sub" dir="ltr"></footer></div>
 
 <dialog id="lg"><form id="lf"><b id="lt">ورود</b><input id="un" placeholder="نام کاربری (انگلیسی)" autocomplete="username" required><input id="pw" type="password" placeholder="رمز (حداقل ۸ کاراکتر)" autocomplete="current-password" required><input id="iv" placeholder="کد دعوت" hidden><div class="w sub" id="le"></div><button class="pri">ادامه</button><a href="#" id="sw" class="sub">حساب ندارید؟ ثبت‌نام</a></form></dialog>
-<dialog id="mp"><form onsubmit="return false"><b id="mt"></b><div class="sub">بازی را از نتایج منابع انتخاب کنید تا برای همهٔ بلیت‌ها یادش بماند.</div><input id="mq" placeholder="جستجوی اسم تیم در منابع"><div id="ml"></div><button type="button" id="mc">بستن</button></form></dialog>
+<dialog id="mp"><form onsubmit="return false"><b id="mt"></b><div class="sub">یک بازی را از چند منبع انتخاب کنید. زمان شروع منابع باید حداکثر ۳ ساعت اختلاف داشته باشد.</div><input id="mq" placeholder="جستجوی اسم تیم در منابع"><div id="ms" class="sub"></div><div id="ml"></div><div class="row"><button type="button" class="pri" id="mok">ثبت منابع انتخاب‌شده</button><button type="button" id="mc">انصراف</button></div></form></dialog>
 <dialog id="ad"><form onsubmit="return false">
  <b id="adt">افزودن بلیت</b>
  <select id="md"><option value="p">چسباندن متن بلیت (از سایت شرط‌بندی)</option><option value="f">فرم دستی، بازی به بازی</option><option value="m">متنی دستی (هر خط یک بازی)</option></select>
@@ -125,7 +126,7 @@ const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PUB=new URLSearchParams(location.search).get('s');
-const SN={espn:'ESPN',sofa:'Sofascore',fd:'football-data',apif:'API-Football',tsdb:'TheSportsDB'};
+const SN={espn:'ESPN',sofa:'Sofascore',fd:'football-data',apif:'API-Football',tsdb:'TheSportsDB',sportscore:'SportScore',openligadb:'OpenLigaDB',soccerdata:'Soccer Data',forebet:'Forebet'};
 let OPEN;try{OPEN=new Set(JSON.parse(ls.g('open')||'[]'))}catch(e){OPEN=new Set()}
 let SORT=ls.g('srt')||'risk',FIL=null,SEL=null,TAG='',CLS='';
 let KEY=ls.g('tok')||'',D={bets:[]},LV=[],SRC=[],tab='act',tmr,dirty=0,at=null,started=0;
@@ -156,14 +157,18 @@ const same=(a,b)=>{if(a==null||b==null)return false;const x=tk(a),y=tk(b);return
 // ---------- ترکیب منابع (رأی‌گیری) ----------
 const YB=/\b(u\d{2}|ii|iii|b|w|women|reserves?|youth|juniors?|academy)\b/;
 const yb=n=>YB.test(fold(n));
-const mt=(l,e)=>!l||!e?false:l.map?(e.home==l.map.h&&e.away==l.map.a):(same(l.home,e.home)&&same(l.away,e.away)&&yb(e.home)==yb(l.home)&&yb(e.away)==yb(l.away));
+const mt=(l,e)=>{if(!l||!e)return false;if(Array.isArray(l.map)&&l.map.length)return l.map.some(m=>m.s?(m.s===e.s&&m.h===e.home&&m.a===e.away):(m.h===e.home&&m.a===e.away));if(l.map&&!Array.isArray(l.map))return e.home==l.map.h&&e.away==l.map.a;return same(l.home,e.home)&&same(l.away,e.away)&&yb(e.home)==yb(l.home)&&yb(e.away)==yb(l.away)};
 const CC=new Map();const cons=l=>{if(!CC.has(l))CC.set(l,cons0(l));return CC.get(l)};
 function cons0(l){
  if(l.ov)return{h:l.ov.h,a:l.ov.a,w:l.ov.w,st:l.ov.f?'post':'in',min:l.ov.m||45,man:1,clk:l.ov.f?'پایان (دستی)':'زنده (دستی)'};
  if(l.fin&&l.fin.t&&new Date(l.fin.t)>Date.now()){delete l.fin;dirty=1}
  if(l.fin)return{h:l.fin.h,a:l.fin.a,w:l.fin.w,st:'post',t:l.fin.t&&new Date(l.fin.t),clk:'پایان',fin:1};
- const H0=LV.filter(e=>mt(l,e));if(!H0.length)return null;
- const bs={};H0.forEach(e=>{const d=Math.abs(new Date(e.t)-Date.now())||0;if(!bs[e.s]||d<bs[e.s].d)bs[e.s]={e,d}});
+ const H0=LV.filter(e=>mt(l,e)&&Number.isFinite(Date.parse(e.t)));if(!H0.length)return null;
+ // Anchor consensus to one fixture; never combine same-team events from different kickoffs.
+ const mapped=Array.isArray(l.map)?l.map:[],preferred=mapped.map(m=>Date.parse(m.t)).filter(Number.isFinite),target=preferred.length?preferred[0]:Date.now();
+ const anchor=H0.slice().sort((a,b)=>Math.abs(Date.parse(a.t)-target)-Math.abs(Date.parse(b.t)-target))[0],kick=Date.parse(anchor.t);
+ const sameFixture=H0.filter(e=>Math.abs(Date.parse(e.t)-kick)<=6*36e5),bs={};
+ sameFixture.forEach(e=>{const d=Math.abs(Date.parse(e.t)-kick);if(!bs[e.s]||d<bs[e.s].d)bs[e.s]={e,d}});
  const H=Object.values(bs).map(v=>v.e),g={};
  H.forEach(e=>(g[e.h+'-'+e.a]=g[e.h+'-'+e.a]||[]).push(e));
  const G=Object.values(g).sort((a,b)=>b.length-a.length||a[0].p-b[0].p),r=G[0][0];
@@ -238,12 +243,12 @@ function view(b,pub){
  const open=pub||OPEN.has(b.id),id=b.id;
  const row=z=>{const x=z.x,l=z.l;
   const sc=x&&x.st!='pre'?`<b>${x.h}–${x.a}</b><small>${stt(x)}</small>`:`<b>–</b><small>${x?(x.pp?'تعویق/لغو شده':fmtT(x.t)):(at?'در منابع نیست':'…')}</small>`;
-  const nmx=x?.src?x.src[0][0]:'',bd=x?.man?'<small>منبع: دستی</small>':x?.fin?'<small>منبع: ذخیره‌شده</small>':x?.src?(x.cf?'<small class="w">⚠ اختلاف: '+x.src.map(q=>esc(q[0])+' '+q[1]).join(' | ')+'</small>':`<small class="${nmx.includes('+')?'v':''}">${nmx.includes('+')?'✓ ':''}${esc(nmx)}</small>`):'';
-  const lk=pub?'':!x&&at&&!l.ov&&!l.fin?`<a href="#" class="lk" data-k="map" data-b="${id}" data-l="${z.i}">انتخاب دستی بازی</a>`:x?.man&&x.st=='in'?`<a href="#" class="lk" data-k="fin" data-b="${id}" data-l="${z.i}">ثبت نتیجهٔ نهایی</a>`:'';
+  const lk=pub?'':at&&!l.ov&&!l.fin?`<a href="#" class="map-action" data-k="map" data-b="${id}" data-l="${z.i}">${Array.isArray(l.map)&&l.map.length?'ویرایش منابع بازی':'انتخاب دستی بازی'}</a>`:x?.man&&x.st=='in'?`<a href="#" class="map-action" data-k="fin" data-b="${id}" data-l="${z.i}">ثبت نتیجهٔ نهایی</a>`:'';
+  const bd=x?.man?'<small>منبع: دستی</small>':x?.fin?'<small>منبع: ذخیره‌شده</small>':x?.src?`<span class="source-wrap"><button type="button" class="source-trigger" aria-expanded="false">منابع</button><span class="source-pop" role="tooltip"><strong>${x.cf?'منابع و نتایج متفاوت':'منابع دریافت نتیجه'}</strong>${x.src.map(q=>`<span class="source-group"><span class="source-names">${q[0].split('+').map(n=>`<i>${esc(n)}</i>`).join('')}</span><small>${esc(q[1])}</small></span>`).join('')}${lk}</span></span>`:'';
   const gl=x&&x.goals&&x.goals.length?`<div class="gl">${x.goals.map(g=>'⚽ '+esc(g.m)+' '+esc(g.n)+(g.f?' ('+g.f+')':'')).join(' · ')}</div>`:'';
   return `<div class="leg${FIL&&FIL.g==gk(l)?' hl':''}"><i class="dot c-${z.c}${x?.st=='in'?' live':''}"></i>
   <div><div class="nm">${esc(l.home)} – ${esc(l.away)}</div><div class="pk">${esc(pickTxt(l.pick,l))} · ${(+l.odds).toFixed(2)}${lbl(l.pick,x)}</div>${gl}</div>
-  <div class="sc"${pub?'':` tabindex="0" role="button" title="${esc(x?.ref?'تطبیق با: '+x.ref+' (کلیک = ورود دستی نتیجه)':'ورود دستی نتیجه')}" data-b="${id}" data-l="${z.i}"`}>${sc}${bd}${lk}</div></div>`};
+  <div class="sc"${pub?'':` tabindex="0" role="button" title="${esc(x?.ref?'تطبیق با: '+x.ref+' (کلیک = ورود دستی نتیجه)':'ورود دستی نتیجه')}" data-b="${id}" data-l="${z.i}"`}>${sc}${bd}${x?.src?'':lk}</div></div>`};
  const acts=pub?'':`<div class="acts"><button class="x" data-a="tg" data-b="${id}" aria-expanded="${open}">${open?'بستن جزئیات ▴':'جزئیات بازی‌ها ▾'}</button><button class="x" data-a="ed" data-b="${id}">ویرایش</button><button class="x" data-a="co" data-b="${id}">کش‌اوت</button>
   <button class="x" data-a="sh" data-b="${id}">${b.share?'کپی لینک':'اشتراک‌گذاری'}</button>${b.share?`<button class="x" data-a="us" data-b="${id}">لغو اشتراک</button>`:''}
   <button class="x" data-a="${b.arch?'un':'ar'}" data-b="${id}">${b.arch?'بازگردانی':'بایگانی'}</button><button class="x" data-a="del" data-b="${id}">حذف</button></div>`;
@@ -468,10 +473,12 @@ $('#lf').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';
   const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);KEY=j.token;ls.s('tok',KEY);$('#pw').value='';$('#lg').close();init()}
  catch(x){$('#le').textContent=x.message}};
 $('#out').onclick=async()=>{try{await fetch(BASE+'/api/auth',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+KEY},body:JSON.stringify({action:'logout'})})}catch(x){}ls.s('tok','');KEY='';D={bets:[]};render();$('#lg').showModal()};
+document.addEventListener('click',e=>{if(e.target.closest('.source-wrap'))return;document.querySelectorAll('.source-wrap.open').forEach(x=>{x.classList.remove('open');x.querySelector('.source-trigger')?.setAttribute('aria-expanded','false')})});
 const link=t=>location.origin+BASE+'/?s='+t;
 const copy=u=>navigator.clipboard?navigator.clipboard.writeText(u).then(()=>alert('لینک کپی شد:\n'+u),()=>prompt('لینک:',u)):prompt('لینک:',u);
 $('#app').addEventListener('change',e=>{if(PUB||!e.target.classList.contains('ck'))return;const id=e.target.dataset.b;SEL.has(id)?SEL.delete(id):SEL.add(id);bulk()});
 $('#app').addEventListener('click',e=>{
+ const sb=e.target.closest('.source-trigger');if(sb){e.preventDefault();const w=sb.closest('.source-wrap'),was=w.classList.contains('open');document.querySelectorAll('.source-wrap.open').forEach(x=>{x.classList.remove('open');x.querySelector('.source-trigger')?.setAttribute('aria-expanded','false')});if(!was){w.classList.add('open');sb.setAttribute('aria-expanded','true')}return}
  if(PUB)return;const t=e.target;
  const kc=t.closest('[data-cls]');if(kc){CLS=CLS==kc.dataset.cls?'':kc.dataset.cls;render();return}
  if(t.closest('#nf')){e.preventDefault();FIL=null;render();return}
@@ -514,21 +521,52 @@ function delay(){const now=Date.now();
  return 3e5}
 function sched(){clearTimeout(tm);tm=setTimeout(async()=>{if(!document.hidden){await live();tgPing()}sched()},delay())}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(D.bets.length||PUB)){live();sched()}});
-// ---------- انتخاب دستی بازی (تطبیق اسم تیم) ----------
+// ---------- انتخاب دستی چندمنبعی بازی ----------
 let MP=null;
-function openMap(l){MP={l,R:[]};$('#mt').textContent=l.home+' – '+l.away;$('#mq').value='';mlist();$('#mp').showModal()}
-function mlist(){const k=fold($('#mq').value).trim()||fold(MP.l.home).split(' ')[0];
- MP.R=LV.filter(e=>fold(e.home+' '+e.away).includes(k)).slice(0,30);
- $('#ml').innerHTML=MP.R.length?MP.R.map((e,i)=>`<button type="button" class="opt" data-i="${i}">${esc(e.home)} – ${esc(e.away)} <span class="sub">${SN[e.s]||e.s} ${e.t?fmtT(new Date(e.t)):''}</span></button>`).join(''):'<p class="sub">موردی در منابع پیدا نشد؛ کلمهٔ دیگری بنویسید.</p>'}
-$('#mq').oninput=mlist;$('#mc').onclick=()=>$('#mp').close();
-$('#ml').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const E=MP.R[b.dataset.i];
- D.bets.forEach(x=>x.legs.forEach(l=>{if(l.home==MP.l.home&&l.away==MP.l.away)l.map={h:E.home,a:E.away}}));
- save();$('#mp').close();render()};
+const mapKey=e=>[e.s,e.home,e.away,e.t||''].join('|');
+function openMap(l){
+ const legacy=l.map&&!Array.isArray(l.map)?[{s:'',h:l.map.h,a:l.map.a,t:''}]:[];
+ MP={l,R:[],selected:new Map((Array.isArray(l.map)?l.map:legacy).map(m=>[[m.s,m.h,m.a,m.t||''].join('|'),{...m}]))};
+ $('#mt').textContent=l.home+' – '+l.away;$('#mq').value='';mlist();$('#mp').showModal()
+}
+function mlist(){
+ const q=fold($('#mq').value).trim(),parts=q.split(/\\s+/).filter(Boolean);
+ let rows=LV.filter(e=>e&&e.home&&e.away&&e.s&&e.t&&(!parts.length||parts.every(p=>fold(e.home+' '+e.away).includes(p))));
+ if(!q)rows=LV.filter(e=>e&&e.home&&e.away&&e.s&&e.t&&(same(MP.l.home,e.home)||same(MP.l.away,e.away)));
+ const base=Array.from(MP.selected.values()).map(m=>Date.parse(m.t)).filter(Number.isFinite)[0];
+ rows.sort((a,b)=>base?Math.abs(Date.parse(a.t)-base)-Math.abs(Date.parse(b.t)-base):Math.abs(Date.parse(a.t)-Date.now())-Math.abs(Date.parse(b.t)-Date.now()));
+ MP.R=rows.slice(0,60);
+ $('#ms').textContent=MP.selected.size?MP.selected.size+' منبع انتخاب شده':'هنوز منبعی انتخاب نشده است.';
+ $('#ml').innerHTML=MP.R.length?MP.R.map((e,i)=>{
+  const key=mapKey(e),checked=MP.selected.has(key);
+  return '<label class="opt" style="display:flex;align-items:center;gap:9px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;cursor:pointer"><input class="ck" type="checkbox" data-i="'+i+'" '+(checked?'checked':'')+' style="flex:none"><span style="flex:1">'+esc(e.home)+' – '+esc(e.away)+'<span class="sub" style="display:block">'+esc(SN[e.s]||e.s)+' · '+(e.t?esc(fmtT(new Date(e.t))):'زمان نامشخص')+'</span></span></label>'
+ }).join(''):'<p class="sub">موردی پیدا نشد؛ نام یا املای دیگری را جستجو کنید.</p>'
+}
+$('#mq').oninput=mlist;
+$('#ml').onchange=e=>{
+ const input=e.target.closest('input[data-i]');if(!input)return;
+ const E=MP.R[+input.dataset.i],key=mapKey(E);
+ if(input.checked){
+  const kick=Date.parse(E.t),existing=Array.from(MP.selected.values()).map(m=>Date.parse(m.t)).filter(Number.isFinite);
+  if(existing.some(t=>Math.abs(t-kick)>3*36e5)){input.checked=false;alert('زمان شروع این بازی بیش از ۳ ساعت با منابع انتخاب‌شده اختلاف دارد.');return}
+  MP.selected.set(key,{s:E.s,h:E.home,a:E.away,t:E.t});
+ }else MP.selected.delete(key);
+ mlist()
+};
+$('#mc').onclick=()=>$('#mp').close();
+$('#mok').onclick=()=>{
+ if(!MP.selected.size){alert('حداقل یک منبع را انتخاب کنید.');return}
+ const maps=Array.from(MP.selected.values());
+ D.bets.forEach(x=>x.legs.forEach(l=>{
+  if(l.home===MP.l.home&&l.away===MP.l.away)l.map=maps.map(m=>({...m}));
+ }));
+ CC.clear();save();$('#mp').close();render()
+};
 // ---------- PWA ----------
 {const a=document.createElement('link');a.rel='manifest';a.href=BASE+'/manifest.webmanifest';document.head.append(a);
  const b=document.createElement('link');b.rel='apple-touch-icon';b.href=BASE+'/icon-192.png';document.head.append(b)}
 if('serviceWorker'in navigator)navigator.serviceWorker.register(BASE+'/sw.js').catch(()=>{});
-const VER='1.7.0';$('#ver').textContent='Betslip - Update: '+VER;
+const VER='1.8.0';$('#ver').textContent='Betslip - Update: '+VER;
 PUB?initPub():init();
 </script>
 </body>
