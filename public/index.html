@@ -413,7 +413,7 @@ const fmtT=t=>t&&!isNaN(t)?t.toLocaleString('fa-IR',{month:'short',day:'numeric'
 const safeImg=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
 const flagOf=c=>{const s=String(c||'').trim().toUpperCase();return /^[A-Z]{2}$/.test(s)?String.fromCodePoint(...[...s].map(x=>127397+x.charCodeAt(0))):''};
 const initials=n=>String(n||'').trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
-const teamLogo=(url,name)=>{const u=safeImg(url);return u?'<img class="team-logo" src="'+esc(u)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'<span class="team-logo fallback">'+esc(initials(name))+'</span>'};
+const teamLogo=(url,name)=>{const u=safeImg(url),fallback='<span class="team-logo fallback"'+(u?' hidden':'')+'>'+esc(initials(name))+'</span>';return u?'<img class="team-logo" src="'+esc(u)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false">'+fallback:fallback};
 
 const COL={g:'var(--g)',b:'var(--b)',o:'var(--o)',r:'var(--r)',n:'var(--line)'};
 
