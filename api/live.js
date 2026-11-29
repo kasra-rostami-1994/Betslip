@@ -2,7 +2,7 @@
 const { kv } = require('./_lib');
 const iso = (d) => d.toISOString().slice(0, 10);
 const get = async (u, h) => { const r = await fetch(u, { headers: h, signal: AbortSignal.timeout(7000) }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
-const LEAGUES = ['tur.1','tur.2','cze.1','bel.1','ned.1','ned.2','por.1','fra.1','fra.2','ger.1','ger.2','ita.1','ita.2','esp.1','esp.2','eng.1','eng.2','eng.3','aut.1','den.1','gre.1','nor.1','pol.1','rou.1','sco.1','srb.1','swe.1','sui.1','irn.1'];
+const LEAGUES = ['tur.1','tur.2','cze.1','cze.2','bel.1','ned.1','ned.2','por.1','fra.1','fra.2','ger.1','ger.2','ita.1','ita.2','esp.1','esp.2','eng.1','eng.2','eng.3','aut.1','den.1','gre.1','nor.1','pol.1','rou.1','sco.1','srb.1','swe.1','sui.1','irn.1'];
 const espnEv = (e) => {
   const comp = e.competitions[0], c = comp.competitors, H = c.find((x) => x.homeAway == 'home'), A = c.find((x) => x.homeAway == 'away'), S = e.status;
   const nm0 = S.type.name || '', bad = /POSTPON|CANCEL|ABANDON|FORFEIT/i.test(nm0) || (S.type.state == 'post' && S.type.completed === false), ext = !bad && (S.period > 2 || /AET|PEN|EXTRA/i.test(nm0));
@@ -12,8 +12,10 @@ const espnEv = (e) => {
   return { home: H.team.displayName, away: A.team.displayName, t: e.date, st: bad ? 'pre' : S.type.state, h: use ? reg(H) : +H.score || 0, a: use ? reg(A) : +A.score || 0, clk: bad ? nm0.replace('STATUS_', '') : S.type.shortDetail, pp: bad ? 1 : 0, min: parseInt(S.displayClock) || 0, over: ext ? 1 : 0, aet: ext && S.type.state == 'post' ? 1 : 0, w: H.winner ? 1 : A.winner ? 2 : 0, goals };
 };
 module.exports = async (q, s) => {
-  const days = [-1, 0, 1, 2].map((n) => new Date(Date.now() + n * 864e5));
-  const rng = iso(days[0]).replace(/-/g, '') + '-' + iso(days[3]).replace(/-/g, '');
+  // Keep a useful recent-results window as well as upcoming fixtures.
+  const days = Array.from({ length: 11 }, (_, i) => new Date(Date.now() + (i - 7) * 864e5));
+  const nearDays = days.slice(7);
+  const rng = iso(days[0]).replace(/-/g, '') + '-' + iso(days[days.length - 1]).replace(/-/g, '');
   const B = 'https://site.api.espn.com/apis/site/v2/sports/soccer/';
   const src = {
     espn: async () => {
@@ -25,7 +27,7 @@ module.exports = async (q, s) => {
     },
     sofa: async () => { // endpoint غیررسمی؛ تلاش روی دامنه‌های رسمی www و api
       const H = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36', Accept: 'application/json, text/plain, */*', Referer: 'https://www.sofascore.com/', Origin: 'https://www.sofascore.com' };
-      const js = await Promise.all(days.map(async (d) => {
+      const js = await Promise.all(nearDays.map(async (d) => {
         let last;
         for (const host of ['https://www.sofascore.com', 'https://api.sofascore.com']) {
           try { return await get(host + '/api/v1/sport/football/scheduled-events/' + iso(d), H); }
@@ -49,7 +51,7 @@ module.exports = async (q, s) => {
       if (!q.query || q.query.apif !== '1') return [];
       const ck = 'betslip:apif';
       try { const c = await kv(['GET', ck]); if (c) return JSON.parse(c); } catch (x) {}
-      const js = await Promise.all([days[0], days[1]].map((d) => get('https://v3.football.api-sports.io/fixtures?date=' + iso(d), { 'x-apisports-key': key })));
+      const js = await Promise.all(nearDays.slice(0, 2).map((d) => get('https://v3.football.api-sports.io/fixtures?date=' + iso(d), { 'x-apisports-key': key })));
       js.forEach((j) => { const er = j.errors; if (er && Object.keys(er).length) throw new Error(Object.values(er)[0]); });
       const out = js.flatMap((j) => (j.response || []).map((f) => {
         const S = f.fixture.status.short, x = ['AET', 'PEN', 'ET', 'BT', 'P'].includes(S), ft = f.score && f.score.fulltime;
@@ -59,12 +61,61 @@ module.exports = async (q, s) => {
       return out;
     },
     sportscore: async () => {
+      const mapMatch = (m) => {
+        if (!m || typeof m !== 'object') return null;
+        const teamName = (v) => typeof v === 'string' ? v : v && (v.name || v.team_name || v.display_name) || '';
+        const home = teamName(m.home || m.homeTeam || m.home_team);
+        const away = teamName(m.away || m.awayTeam || m.away_team);
+        const statusValue = m.status && typeof m.status === 'object' ? (m.status.type || m.status.name || m.status.short || m.status.description || '') : m.status;
+        const status = String(statusValue || m.status_text || '').toLowerCase();
+        const score = m.score || {};
+        const hs = m.home_score ?? score.home ?? score.home_score;
+        const as = m.away_score ?? score.away ?? score.away_score;
+        const t = m.time || m.start_time || m.date || m.kickoff || m.startTime;
+        if (!home || !away || !t) return null;
+        return { home, away, t, st: /finished|ended|full.?time|^ft$|^aet$|^pen$/.test(status) ? 'post' : /live|inprogress|in.progress|^1h$|^2h$|^ht$/.test(status) ? 'in' : 'pre', h: hs == null ? 0 : +hs, a: as == null ? 0 : +as, clk: m.status_text || statusValue || '', min: +(m.live_minute || m.minute || 0), over: /aet|extra.?time|pen/.test(status) ? 1 : 0, aet: /aet|pen/.test(status) ? 1 : 0, w: m.winner === 'home' || m.home_winner ? 1 : m.winner === 'away' || m.away_winner ? 2 : 0, lg: teamName(m.competition) || m.competition_name || '', url: m.url || '' };
+      };
       const j = await get('https://sportscore.com/api/widget/matches/?sport=football&limit=50&src=betslip');
       const rows = Array.isArray(j.matches) ? j.matches : [];
-      return rows.map((m) => {
-        const status = String(m.status || '').toLowerCase();
-        return { home: typeof m.home === 'string' ? m.home : (m.home && (m.home.name || m.home.team_name)) || '', away: typeof m.away === 'string' ? m.away : (m.away && (m.away.name || m.away.team_name)) || '', t: m.time || m.start_time || m.date, st: status === 'finished' || status === 'ended' ? 'post' : status === 'live' || status === 'inprogress' ? 'in' : 'pre', h: m.home_score == null ? 0 : +m.home_score, a: m.away_score == null ? 0 : +m.away_score, clk: m.status_text || '', min: +m.live_minute || 0, over: 0, aet: 0, w: 0, lg: m.competition || '', url: m.url || '' };
-      }).filter((m) => m.home && m.away && m.t);
+      const out = rows.map(mapMatch).filter(Boolean);
+
+      // The public list is capped at 50. For unmatched bet legs, ask the documented
+      // single-match endpoint directly so older/non-prominent fixtures are not missed.
+      const requests = String(q.query && q.query.lookup || '').split('|').filter(Boolean).slice(0, 8);
+      const slugify = (value) => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const slugs = new Set();
+      requests.forEach((item) => {
+        const parts = item.split('~');
+        if (parts.length !== 2) return;
+        const home = slugify(parts[0]), away = slugify(parts[1]);
+        if (!home || !away) return;
+        const base = home + '-vs-' + away;
+        slugs.add(base);
+        if (base.includes('prague')) slugs.add(base.replace(/prague/g, 'praha'));
+        if (base.includes('praha')) slugs.add(base.replace(/praha/g, 'prague'));
+      });
+      const details = await Promise.allSettled([...slugs].map(async (slug) => {
+        const cacheKey = 'betslip:sportscore:match:' + slug;
+        try {
+          const cached = await kv(['GET', cacheKey]);
+          if (cached) return JSON.parse(cached);
+        } catch (x) {}
+        const detail = await get('https://sportscore.com/api/widget/match/?sport=football&slug=' + encodeURIComponent(slug) + '&src=betslip');
+        try { await kv(['SET', cacheKey, JSON.stringify(detail), 'EX', '300']); } catch (x) {}
+        return detail;
+      }));
+      details.forEach((result) => {
+        if (result.status !== 'fulfilled') return;
+        const detail = result.value || {};
+        const candidates = [detail.match, detail.data && detail.data.match, detail.data, detail.event, detail];
+        candidates.forEach((candidate) => {
+          const list = Array.isArray(candidate) ? candidate : candidate && typeof candidate === 'object' ? [candidate] : [];
+          list.map(mapMatch).filter(Boolean).forEach((match) => {
+            if (!out.some((e) => e.home === match.home && e.away === match.away && Math.abs(Date.parse(e.t) - Date.parse(match.t)) < 6 * 36e5)) out.push(match);
+          });
+        });
+      });
+      return out;
     },
     openligadb: async () => {
       const leagues = ['bl1', 'bl2', 'bl3', 'dfb'];
