@@ -104,17 +104,33 @@ module.exports = async (q, s) => {
         try { await kv(['SET', cacheKey, JSON.stringify(detail), 'EX', '300']); } catch (x) {}
         return detail;
       }));
-      details.forEach((result) => {
-        if (result.status !== 'fulfilled') return;
-        const detail = result.value || {};
-        const candidates = [detail.match, detail.data && detail.data.match, detail.data, detail.event, detail];
+      const appendMatches = (detail) => {
+        if (!detail || typeof detail !== 'object') return;
+        const candidates = [detail.match, detail.data && detail.data.match, detail.data, detail.event, detail.matches, detail.fixtures, detail.events, detail.team && detail.team.matches, detail];
         candidates.forEach((candidate) => {
           const list = Array.isArray(candidate) ? candidate : candidate && typeof candidate === 'object' ? [candidate] : [];
           list.map(mapMatch).filter(Boolean).forEach((match) => {
             if (!out.some((e) => e.home === match.home && e.away === match.away && Math.abs(Date.parse(e.t) - Date.parse(match.t)) < 6 * 36e5)) out.push(match);
           });
         });
-      });
+      };
+      details.forEach((result) => { if (result.status === 'fulfilled') appendMatches(result.value); });
+
+      // Team fixtures are a second fallback when the single-match slug is not indexed.
+      const teamSlugs = new Set();
+      requests.forEach((item) => item.split('~').forEach((name) => {
+        const base = slugify(name);
+        if (!base) return;
+        teamSlugs.add(base);
+        if (base.startsWith('fc-')) teamSlugs.add(base.slice(3));
+        if (base.includes('prague')) teamSlugs.add(base.replace(/prague/g, 'praha'));
+        if (base.includes('praha')) teamSlugs.add(base.replace(/praha/g, 'prague'));
+      }));
+      const teamResults = await Promise.allSettled([...teamSlugs].map(async (slug) => {
+        const detail = await get('https://sportscore.com/api/widget/team/?sport=football&slug=' + encodeURIComponent(slug) + '&limit=30&src=betslip');
+        return detail;
+      }));
+      teamResults.forEach((result) => { if (result.status === 'fulfilled') appendMatches(result.value); });
       return out;
     },
     openligadb: async () => {
