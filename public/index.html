@@ -157,7 +157,7 @@ const same=(a,b)=>{if(a==null||b==null)return false;const x=tk(a),y=tk(b);return
 // ---------- ترکیب منابع (رأی‌گیری) ----------
 const YB=/\b(u\d{2}|ii|iii|b|w|women|reserves?|youth|juniors?|academy)\b/;
 const yb=n=>YB.test(fold(n));
-const mt=(l,e)=>{if(!l||!e)return false;if(Array.isArray(l.map)&&l.map.length)return l.map.some(m=>m.s===e.s&&m.h===e.home&&m.a===e.away);if(l.map&&!Array.isArray(l.map))return e.home==l.map.h&&e.away==l.map.a;return same(l.home,e.home)&&same(l.away,e.away)&&yb(e.home)==yb(l.home)&&yb(e.away)==yb(l.away)};
+const mt=(l,e)=>{if(!l||!e)return false;if(Array.isArray(l.map)&&l.map.length)return l.map.some(m=>m.s?(m.s===e.s&&m.h===e.home&&m.a===e.away):(m.h===e.home&&m.a===e.away));if(l.map&&!Array.isArray(l.map))return e.home==l.map.h&&e.away==l.map.a;return same(l.home,e.home)&&same(l.away,e.away)&&yb(e.home)==yb(l.home)&&yb(e.away)==yb(l.away)};
 const CC=new Map();const cons=l=>{if(!CC.has(l))CC.set(l,cons0(l));return CC.get(l)};
 function cons0(l){
  if(l.ov)return{h:l.ov.h,a:l.ov.a,w:l.ov.w,st:l.ov.f?'post':'in',min:l.ov.m||45,man:1,clk:l.ov.f?'پایان (دستی)':'زنده (دستی)'};
