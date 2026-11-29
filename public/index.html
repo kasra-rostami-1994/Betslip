@@ -163,8 +163,11 @@ function cons0(l){
  if(l.ov)return{h:l.ov.h,a:l.ov.a,w:l.ov.w,st:l.ov.f?'post':'in',min:l.ov.m||45,man:1,clk:l.ov.f?'پایان (دستی)':'زنده (دستی)'};
  if(l.fin&&l.fin.t&&new Date(l.fin.t)>Date.now()){delete l.fin;dirty=1}
  if(l.fin)return{h:l.fin.h,a:l.fin.a,w:l.fin.w,st:'post',t:l.fin.t&&new Date(l.fin.t),clk:'پایان',fin:1};
- const H0=LV.filter(e=>mt(l,e));if(!H0.length)return null;
- const bs={};H0.forEach(e=>{const d=Math.abs(new Date(e.t)-Date.now())||0;if(!bs[e.s]||d<bs[e.s].d)bs[e.s]={e,d}});
+ const H0=LV.filter(e=>mt(l,e)&&Number.isFinite(Date.parse(e.t)));if(!H0.length)return null;
+ // Anchor consensus to one fixture; never combine same-team events from different kickoffs.
+ const anchor=H0.slice().sort((a,b)=>Math.abs(Date.parse(a.t)-Date.now())-Math.abs(Date.parse(b.t)-Date.now()))[0],kick=Date.parse(anchor.t);
+ const sameFixture=H0.filter(e=>Math.abs(Date.parse(e.t)-kick)<=6*36e5),bs={};
+ sameFixture.forEach(e=>{const d=Math.abs(Date.parse(e.t)-kick);if(!bs[e.s]||d<bs[e.s].d)bs[e.s]={e,d}});
  const H=Object.values(bs).map(v=>v.e),g={};
  H.forEach(e=>(g[e.h+'-'+e.a]=g[e.h+'-'+e.a]||[]).push(e));
  const G=Object.values(g).sort((a,b)=>b.length-a.length||a[0].p-b[0].p),r=G[0][0];
