@@ -78,7 +78,7 @@ textarea{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:12px}
 <div class="legend"><span style="--c:var(--b)"><i></i>زنده و مطابق پیش‌بینی</span><span style="--c:var(--g)"><i></i>تمام‌شده و درست</span><span style="--c:var(--r)"><i></i>اشتباه</span><span style="--c:var(--o)"><i></i>زنده و نزدیک</span><span><i></i>شروع نشده</span><span>نتایج بر اساس وقت قانونی (۹۰ دقیقه)</span></div>
 <div class="tool" id="tool"><select id="srt"><option value="risk">بیشترین ریسک</option><option value="new">جدیدترین</option><option value="old">قدیمی‌ترین</option><option value="odds">بیشترین ضریب</option><option value="win">بیشترین برد احتمالی</option></select><select id="tg" hidden></select><button id="sel">انتخاب گروهی</button></div>
 <main id="app"></main>
-<footer id="ver" class="sub" dir="ltr"></footer></div>
+<footer class="sub" dir="ltr"><span id="ver"></span> · <a href="https://sportscore.com/" rel="dofollow" title="Sports data by SportScore">Powered by SportScore</a></footer></div>
 
 <dialog id="lg"><form id="lf"><b id="lt">ورود</b><input id="un" placeholder="نام کاربری (انگلیسی)" autocomplete="username" required><input id="pw" type="password" placeholder="رمز (حداقل ۸ کاراکتر)" autocomplete="current-password" required><input id="iv" placeholder="کد دعوت" hidden><div class="w sub" id="le"></div><button class="pri">ادامه</button><a href="#" id="sw" class="sub">حساب ندارید؟ ثبت‌نام</a></form></dialog>
 <dialog id="mp"><form onsubmit="return false"><b id="mt"></b><div class="sub">یک بازی را از چند منبع انتخاب کنید. زمان شروع منابع باید حداکثر ۳ ساعت اختلاف داشته باشد.</div><input id="mq" placeholder="جستجوی اسم تیم در منابع"><div id="ms" class="sub"></div><div id="ml"></div><div class="row"><button type="button" class="pri" id="mok">ثبت منابع انتخاب‌شده</button><button type="button" id="mc">انصراف</button></div></form></dialog>
@@ -139,10 +139,12 @@ const save=()=>{clearTimeout(tmr);tmr=setTimeout(()=>api('/api/data',{method:'PU
 async function init(){try{D=await api('/api/data');D.trash=(D.trash||[]).filter(b=>Date.now()-b.del<30*864e5);render();api('/api/settings').then(j=>{TGON=!!(j.on&&j.hasToken)}).catch(()=>{});await live();if(!started){started=1;sched()}}
  catch(e){if(e.u){$('#lg').showModal()}else banner('خطا در اتصال به سرور یا دیتابیس: '+e.message)}}
 let needMore=0;
-const unmatched=()=>D.bets.some(b=>!b.arch&&b.legs.some(l=>!l.fin&&!l.ov&&!LV.some(e=>mt(l,e))));
+const unmatchedLegs=()=>{const seen=new Set(),out=[];D.bets.filter(b=>!b.arch).forEach(b=>b.legs.forEach(l=>{if(l.fin||l.ov||LV.some(e=>mt(l,e)))return;const k=l.home+'|'+l.away;if(!seen.has(k)){seen.add(k);out.push(l)}}));return out.slice(0,8)};
+const unmatched=()=>unmatchedLegs().length>0;
 async function live(){
  if(D.bets.some(b=>!b.arch&&b.legs.some(l=>!l.fin&&!l.ov))){
-  try{const j=await(await fetch(BASE+'/api/live'+(needMore?'?apif=1':''))).json();LV=j.events;SRC=j.sources;at=new Date();
+  try{const params=new URLSearchParams();if(needMore)params.set('apif','1');const pending=unmatchedLegs();if(pending.length)params.set('lookup',pending.map(l=>l.home+'~'+l.away).join('|'));
+   const j=await(await fetch(BASE+'/api/live'+(params.toString()?'?'+params.toString():''))).json();LV=j.events;SRC=j.sources;at=new Date();
    const nm=unmatched();if(nm&&!needMore){needMore=1;return live()}needMore=nm?1:0}
   catch(e){banner('دریافت نتایج زنده ناموفق بود')}}
  render()}
@@ -566,7 +568,7 @@ $('#mok').onclick=()=>{
 {const a=document.createElement('link');a.rel='manifest';a.href=BASE+'/manifest.webmanifest';document.head.append(a);
  const b=document.createElement('link');b.rel='apple-touch-icon';b.href=BASE+'/icon-192.png';document.head.append(b)}
 if('serviceWorker'in navigator)navigator.serviceWorker.register(BASE+'/sw.js').catch(()=>{});
-const VER='1.8.2';$('#ver').textContent='Betslip - Update: '+VER;
+const VER='1.8.3';$('#ver').textContent='Betslip - Update: '+VER;
 PUB?initPub():init();
 </script>
 </body>
