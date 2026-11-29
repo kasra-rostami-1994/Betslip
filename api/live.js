@@ -87,7 +87,7 @@ module.exports = async (q, s) => {
         return { home: m.home_team && m.home_team.name, away: m.away_team && m.away_team.name, t: m.utc_date, st: status === 'finished' ? 'post' : status === 'live' ? 'in' : 'pre', h: score.home == null ? 0 : +score.home, a: score.away == null ? 0 : +score.away, clk: live.match_status || '', min: +live.elapsed_minutes || 0, over: extra ? 1 : 0, aet: status === 'finished' && extra ? 1 : 0, w: score.winner === 'home' ? 1 : score.winner === 'away' ? 2 : 0, lg: m.competition && m.competition.name || '', providerId: m.id };
       }).filter((m) => m.home && m.away && m.t);
     },
-    forebet: async () => { throw new Error('Forebet automated access returned HTTP 403; no public API verified. Prediction ingestion remains disabled until licensed access is available.'); },
+    forebet: async () => { if (process.env.FOREBET_ENABLED !== 'true') throw new Error('غیرفعال: دسترسی خودکار Forebet با HTTP 403 مواجه شد و API عمومی/مجوز بازاستفاده تأیید نشده است'); throw new Error('Forebet access requires a licensed/approved data endpoint; scraping is intentionally not implemented'); },
     tsdb: async () => (await Promise.all(days.map((d) => get('https://www.thesportsdb.com/api/v1/json/123/eventsday.php?s=Soccer&d=' + iso(d))))).flatMap((j) => (j.events || []).map((e) => {
       const S = e.strStatus || '';
       return { home: e.strHomeTeam, away: e.strAwayTeam, t: e.strTimestamp ? e.strTimestamp.replace(/Z?$/, 'Z') : null, st: /^(FT|AET|PEN|Match Finished)/i.test(S) ? 'post' : (!S || /^(NS|TBD)|not started|postpon|cancel|abandon|susp/i.test(S)) ? 'pre' : 'in', h: +e.intHomeScore || 0, a: +e.intAwayScore || 0, clk: S, min: 0 };
