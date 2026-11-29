@@ -81,8 +81,8 @@ module.exports = async (q, s) => {
 
       // The public list is capped at 50. For unmatched bet legs, ask the documented
       // single-match endpoint directly so older/non-prominent fixtures are not missed.
-      const requests = String(q.query && q.query.lookup || '').split('|').filter(Boolean).slice(0, 8);
-      const slugify = (value) => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const requests = String(q.query && q.query.lookup || '').split('|').filter(Boolean).slice(0, 4);
+      const slugify = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       const slugs = new Set();
       requests.forEach((item) => {
         const parts = item.split('~');
@@ -126,8 +126,14 @@ module.exports = async (q, s) => {
         if (base.includes('prague')) teamSlugs.add(base.replace(/prague/g, 'praha'));
         if (base.includes('praha')) teamSlugs.add(base.replace(/praha/g, 'prague'));
       }));
-      const teamResults = await Promise.allSettled([...teamSlugs].map(async (slug) => {
+      const teamResults = await Promise.allSettled([...teamSlugs].slice(0, 8).map(async (slug) => {
+        const cacheKey = 'betslip:sportscore:team:' + slug;
+        try {
+          const cached = await kv(['GET', cacheKey]);
+          if (cached) return JSON.parse(cached);
+        } catch (x) {}
         const detail = await get('https://sportscore.com/api/widget/team/?sport=football&slug=' + encodeURIComponent(slug) + '&limit=30&src=betslip');
+        try { await kv(['SET', cacheKey, JSON.stringify(detail), 'EX', '300']); } catch (x) {}
         return detail;
       }));
       teamResults.forEach((result) => { if (result.status === 'fulfilled') appendMatches(result.value); });
