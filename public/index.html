@@ -81,7 +81,7 @@ textarea{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:12px}
 <footer id="ver" class="sub" dir="ltr"></footer><div class="sub" style="text-align:center;padding:6px 0"><a href="https://sportscore.com/" target="_blank" rel="noopener">Football data by SportScore</a></div></div>
 
 <dialog id="lg"><form id="lf"><b id="lt">ورود</b><input id="un" placeholder="نام کاربری (انگلیسی)" autocomplete="username" required><input id="pw" type="password" placeholder="رمز (حداقل ۸ کاراکتر)" autocomplete="current-password" required><input id="iv" placeholder="کد دعوت" hidden><div class="w sub" id="le"></div><button class="pri">ادامه</button><a href="#" id="sw" class="sub">حساب ندارید؟ ثبت‌نام</a></form></dialog>
-<dialog id="mp"><form onsubmit="return false"><b id="mt"></b><div class="sub">بازی را از نتایج منابع انتخاب کنید تا برای همهٔ بلیت‌ها یادش بماند.</div><input id="mq" placeholder="جستجوی اسم تیم در منابع"><div id="ml"></div><button type="button" id="mc">بستن</button></form></dialog>
+<dialog id="mp"><form onsubmit="return false"><b id="mt"></b><div class="sub">یک بازی را از چند منبع انتخاب کنید. زمان شروع منابع باید حداکثر ۳ ساعت اختلاف داشته باشد.</div><input id="mq" placeholder="جستجوی اسم تیم در منابع"><div id="ms" class="sub"></div><div id="ml"></div><div class="row"><button type="button" class="pri" id="mok">ثبت منابع انتخاب‌شده</button><button type="button" id="mc">انصراف</button></div></form></dialog>
 <dialog id="ad"><form onsubmit="return false">
  <b id="adt">افزودن بلیت</b>
  <select id="md"><option value="p">چسباندن متن بلیت (از سایت شرط‌بندی)</option><option value="f">فرم دستی، بازی به بازی</option><option value="m">متنی دستی (هر خط یک بازی)</option></select>
@@ -157,7 +157,7 @@ const same=(a,b)=>{if(a==null||b==null)return false;const x=tk(a),y=tk(b);return
 // ---------- ترکیب منابع (رأی‌گیری) ----------
 const YB=/\b(u\d{2}|ii|iii|b|w|women|reserves?|youth|juniors?|academy)\b/;
 const yb=n=>YB.test(fold(n));
-const mt=(l,e)=>!l||!e?false:l.map?(e.home==l.map.h&&e.away==l.map.a):(same(l.home,e.home)&&same(l.away,e.away)&&yb(e.home)==yb(l.home)&&yb(e.away)==yb(l.away));
+const mt=(l,e)=>{if(!l||!e)return false;if(Array.isArray(l.map)&&l.map.length)return l.map.some(m=>m.s===e.s&&m.h===e.home&&m.a===e.away);if(l.map&&!Array.isArray(l.map))return e.home==l.map.h&&e.away==l.map.a;return same(l.home,e.home)&&same(l.away,e.away)&&yb(e.home)==yb(l.home)&&yb(e.away)==yb(l.away)};
 const CC=new Map();const cons=l=>{if(!CC.has(l))CC.set(l,cons0(l));return CC.get(l)};
 function cons0(l){
  if(l.ov)return{h:l.ov.h,a:l.ov.a,w:l.ov.w,st:l.ov.f?'post':'in',min:l.ov.m||45,man:1,clk:l.ov.f?'پایان (دستی)':'زنده (دستی)'};
@@ -165,7 +165,8 @@ function cons0(l){
  if(l.fin)return{h:l.fin.h,a:l.fin.a,w:l.fin.w,st:'post',t:l.fin.t&&new Date(l.fin.t),clk:'پایان',fin:1};
  const H0=LV.filter(e=>mt(l,e)&&Number.isFinite(Date.parse(e.t)));if(!H0.length)return null;
  // Anchor consensus to one fixture; never combine same-team events from different kickoffs.
- const anchor=H0.slice().sort((a,b)=>Math.abs(Date.parse(a.t)-Date.now())-Math.abs(Date.parse(b.t)-Date.now()))[0],kick=Date.parse(anchor.t);
+ const mapped=Array.isArray(l.map)?l.map:[],preferred=mapped.map(m=>Date.parse(m.t)).filter(Number.isFinite),target=preferred.length?preferred[0]:Date.now();
+ const anchor=H0.slice().sort((a,b)=>Math.abs(Date.parse(a.t)-target)-Math.abs(Date.parse(b.t)-target))[0],kick=Date.parse(anchor.t);
  const sameFixture=H0.filter(e=>Math.abs(Date.parse(e.t)-kick)<=6*36e5),bs={};
  sameFixture.forEach(e=>{const d=Math.abs(Date.parse(e.t)-kick);if(!bs[e.s]||d<bs[e.s].d)bs[e.s]={e,d}});
  const H=Object.values(bs).map(v=>v.e),g={};
@@ -520,16 +521,47 @@ function delay(){const now=Date.now();
  return 3e5}
 function sched(){clearTimeout(tm);tm=setTimeout(async()=>{if(!document.hidden){await live();tgPing()}sched()},delay())}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(D.bets.length||PUB)){live();sched()}});
-// ---------- انتخاب دستی بازی (تطبیق اسم تیم) ----------
+// ---------- انتخاب دستی چندمنبعی بازی ----------
 let MP=null;
-function openMap(l){MP={l,R:[]};$('#mt').textContent=l.home+' – '+l.away;$('#mq').value='';mlist();$('#mp').showModal()}
-function mlist(){const k=fold($('#mq').value).trim()||fold(MP.l.home).split(' ')[0];
- MP.R=LV.filter(e=>fold(e.home+' '+e.away).includes(k)).slice(0,30);
- $('#ml').innerHTML=MP.R.length?MP.R.map((e,i)=>`<button type="button" class="opt" data-i="${i}">${esc(e.home)} – ${esc(e.away)} <span class="sub">${SN[e.s]||e.s} ${e.t?fmtT(new Date(e.t)):''}</span></button>`).join(''):'<p class="sub">موردی در منابع پیدا نشد؛ کلمهٔ دیگری بنویسید.</p>'}
-$('#mq').oninput=mlist;$('#mc').onclick=()=>$('#mp').close();
-$('#ml').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const E=MP.R[b.dataset.i];
- D.bets.forEach(x=>x.legs.forEach(l=>{if(l.home==MP.l.home&&l.away==MP.l.away)l.map={h:E.home,a:E.away}}));
- save();$('#mp').close();render()};
+const mapKey=e=>[e.s,e.home,e.away,e.t||''].join('|');
+function openMap(l){
+ const legacy=l.map&&!Array.isArray(l.map)?[{s:'',h:l.map.h,a:l.map.a,t:''}]:[];
+ MP={l,R:[],selected:new Map((Array.isArray(l.map)?l.map:legacy).map(m=>[[m.s,m.h,m.a,m.t||''].join('|'),{...m}]))};
+ $('#mt').textContent=l.home+' – '+l.away;$('#mq').value='';mlist();$('#mp').showModal()
+}
+function mlist(){
+ const q=fold($('#mq').value).trim(),parts=q.split(/\\s+/).filter(Boolean);
+ let rows=LV.filter(e=>e&&e.home&&e.away&&e.s&&e.t&&(!parts.length||parts.every(p=>fold(e.home+' '+e.away).includes(p))));
+ if(!q)rows=LV.filter(e=>e&&e.home&&e.away&&e.s&&e.t&&(same(MP.l.home,e.home)||same(MP.l.away,e.away)));
+ const base=Array.from(MP.selected.values()).map(m=>Date.parse(m.t)).filter(Number.isFinite)[0];
+ rows.sort((a,b)=>base?Math.abs(Date.parse(a.t)-base)-Math.abs(Date.parse(b.t)-base):Math.abs(Date.parse(a.t)-Date.now())-Math.abs(Date.parse(b.t)-Date.now()));
+ MP.R=rows.slice(0,60);
+ $('#ms').textContent=MP.selected.size?MP.selected.size+' منبع انتخاب شده':'هنوز منبعی انتخاب نشده است.';
+ $('#ml').innerHTML=MP.R.length?MP.R.map((e,i)=>{
+  const key=mapKey(e),checked=MP.selected.has(key);
+  return '<label class="opt" style="display:flex;align-items:center;gap:9px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;cursor:pointer"><input class="ck" type="checkbox" data-i="'+i+'" '+(checked?'checked':'')+' style="flex:none"><span style="flex:1">'+esc(e.home)+' – '+esc(e.away)+'<span class="sub" style="display:block">'+esc(SN[e.s]||e.s)+' · '+(e.t?esc(fmtT(new Date(e.t))):'زمان نامشخص')+'</span></span></label>'
+ }).join(''):'<p class="sub">موردی پیدا نشد؛ نام یا املای دیگری را جستجو کنید.</p>'
+}
+$('#mq').oninput=mlist;
+$('#ml').onchange=e=>{
+ const input=e.target.closest('input[data-i]');if(!input)return;
+ const E=MP.R[+input.dataset.i],key=mapKey(E);
+ if(input.checked){
+  const kick=Date.parse(E.t),existing=Array.from(MP.selected.values()).map(m=>Date.parse(m.t)).filter(Number.isFinite);
+  if(existing.some(t=>Math.abs(t-kick)>3*36e5)){input.checked=false;alert('زمان شروع این بازی بیش از ۳ ساعت با منابع انتخاب‌شده اختلاف دارد.');return}
+  MP.selected.set(key,{s:E.s,h:E.home,a:E.away,t:E.t});
+ }else MP.selected.delete(key);
+ mlist()
+};
+$('#mc').onclick=()=>$('#mp').close();
+$('#mok').onclick=()=>{
+ if(!MP.selected.size){alert('حداقل یک منبع را انتخاب کنید.');return}
+ const maps=Array.from(MP.selected.values());
+ D.bets.forEach(x=>x.legs.forEach(l=>{
+  if(l.home===MP.l.home&&l.away===MP.l.away)l.map=maps.map(m=>({...m}));
+ }));
+ CC.clear();save();$('#mp').close();render()
+};
 // ---------- PWA ----------
 {const a=document.createElement('link');a.rel='manifest';a.href=BASE+'/manifest.webmanifest';document.head.append(a);
  const b=document.createElement('link');b.rel='apple-touch-icon';b.href=BASE+'/icon-192.png';document.head.append(b)}
