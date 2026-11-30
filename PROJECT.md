@@ -10,7 +10,7 @@ A personal sports-betting tracker ("Betslip") for one person (and now a small mu
 - Has a risk view (which live games threaten which bets), full statistics with time-range analysis and charts, a trash/archive system, daily automatic backups, a Telegram bot + push notifications, and the beginnings of a social layer (public profiles, leaderboard, score).
 - Is hosted at **kasrarostami.ir** (personal site built with GitHub + Vercel). Betslip itself is deployed as its own Vercel project, reachable either as a subdomain (`betslip.kasrarostami.ir`, via a CNAME) or as a path (`kasrarostami.ir/betslip`, via `rewrites` in the main site's `vercel.json`/`next.config.js`). Both have been used across this project's history — check which one is currently wired up before assuming.
 
-Current version: **2.1.2** ("Betslip Update 17"). The owner's convention: every shipped change gets a version bump and a one-line summary in the format `Betslip Update : x.y.z - Short Comma Separated List Of Changes (Betslip Update N)`, and a zip of the whole project named `Betslip Update N`. Keep following this convention unless the owner says otherwise.
+Current version: **2.1.3** ("Betslip Update 18"). The owner's convention: every shipped change gets a version bump and a one-line summary in the format `Betslip Update : x.y.z - Short Comma Separated List Of Changes (Betslip Update N)`, and a zip of the whole project named `Betslip Update N`. Keep following this convention unless the owner says otherwise.
 
 
 ### Update 17 — fixture-style bet cards (Preview branch)
@@ -202,3 +202,11 @@ If available in the Cowork environment: `uv tool install graphifyy && graphify i
 - Complete end-to-end Telegram verification on Preview using the owner's bot token and chat ID; verify webhook commands and at least one scheduled notification before calling the feature production-ready.
 - Previously discussed but not yet built: trash-bin *undo toast* instead of requiring a trip to the trash tab; expanding the social layer (the owner wants, eventually, to let users compare stats with each other beyond the current read-only public profile/leaderboard — current `vis`/`profile` model is meant as the foundation for that, not the final feature); possibly a proper design-system pass per the frontend-design skill if one is ever run against this.
 - The owner's house style for talking to them about this project: Persian language, concise but complete, be upfront about what was/wasn't actually tested, end feature-shipping replies with a one-line version/changelog summary, package deliverables as a zip named `Betslip Update N`.
+
+
+### Update 18 — ticket controls and compact fixture cards
+- Restored the per-ticket `جزئیات بازی‌ها / بستن جزئیات` control using the existing `OPEN` set and local-storage key; shared/public tickets stay expanded.
+- Reduced fixture-card padding, crest dimensions, score block, metadata, and footer spacing.
+- Added status-colored outlines to each fixture card (green/blue/orange/red/neutral) matching its existing status dot, plus a subtle hover highlight.
+- Risk view game groups now use a responsive 3/2/1-column layout, with compact nested ticket rows.
+- No provider/API, backend, database, or settlement behavior was changed. Branch `feat/match-card-betslip-redesign`; Preview only.
