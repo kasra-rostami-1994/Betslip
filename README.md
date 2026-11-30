@@ -1,5 +1,5 @@
 # Betslip
-Betslip - Update: 2.1.1 (Betslip Update 16)
+Betslip - Update: 2.2.0 (Betslip Update 17)
 
 Betslip is a static HTML/CSS/vanilla-JS application with Node.js serverless API routes on Vercel and Upstash Redis.
 
@@ -41,6 +41,10 @@ Do not put the cron secret in a query string. If cron-job.org is also configured
 - Risk labels are selected from a fixed dropdown and use a consistent green-to-red color scale on bet cards.
 - Existing labels are normalized on the next sign-in/load; when a legacy bet had multiple recognized labels, the highest-risk label is retained. Unknown legacy labels default to متعادل.
 - Desktop bet cards use a larger two-column layout; mobile remains single-column.
+
+## Football UI refresh
+- Update 17 introduces a dark, match-focused visual system inspired by modern live-score apps, with red brand accents, clearer match scoreboards, redesigned bet summaries, and responsive layouts.
+- The redesign is CSS-only; bet parsing, score evaluation, data storage, risk levels, live providers, and Telegram behavior are unchanged.
 
 ## Football data providers
 - SportScore: public widget feed; visible attribution is shown in the site footer.
