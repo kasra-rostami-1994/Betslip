@@ -10,7 +10,7 @@ A personal sports-betting tracker ("Betslip") for one person (and now a small mu
 - Has a risk view (which live games threaten which bets), full statistics with time-range analysis and charts, a trash/archive system, daily automatic backups, a Telegram bot + push notifications, and the beginnings of a social layer (public profiles, leaderboard, score).
 - Is hosted at **kasrarostami.ir** (personal site built with GitHub + Vercel). Betslip itself is deployed as its own Vercel project, reachable either as a subdomain (`betslip.kasrarostami.ir`, via a CNAME) or as a path (`kasrarostami.ir/betslip`, via `rewrites` in the main site's `vercel.json`/`next.config.js`). Both have been used across this project's history — check which one is currently wired up before assuming.
 
-Current version: **2.1.0** ("Betslip Update 14"). The owner's convention: every shipped change gets a version bump and a one-line summary in the format `Betslip Update : x.y.z - Short Comma Separated List Of Changes (Betslip Update N)`, and a zip of the whole project named `Betslip Update N`. Keep following this convention unless the owner says otherwise.
+Current version: **2.1.1** ("Betslip Update 16"). The owner's convention: every shipped change gets a version bump and a one-line summary in the format `Betslip Update : x.y.z - Short Comma Separated List Of Changes (Betslip Update N)`, and a zip of the whole project named `Betslip Update N`. Keep following this convention unless the owner says otherwise.
 
 ## 2. Stack & hosting
 
@@ -106,6 +106,10 @@ Key functions inside it:
 The currently deployed `api/data.js` stores one JSON document per account at `betslip:d:<username>` with the shape `{ bets: [...] }`. GET returns that document; PUT replaces it and updates public-share token indexes. The Telegram webhook and notification scheduler must read this same key so their view of the account matches the website.
 
 Important: do not describe this implementation as per-record Redis hashes or diff-based sync. Those mechanisms are not present in the current `api/data.js`. The single-document write model can be vulnerable to overlapping full-snapshot writes from multiple tabs; any migration to per-record storage must be a separately designed, backwards-compatible feature with data migration and restore tests.
+
+### Bet risk classification
+
+Every bet has exactly one value in its legacy `tags` array, representing its risk level: `بسیار امن`, `امن`, `متعادل`, `پرریسک`, or `بسیار پرریسک`. The editor uses a fixed single-select control. On load/import, legacy tags are normalized; if multiple recognized levels exist, the highest-risk level wins, while unknown legacy labels default to `متعادل`. The card displays this value with a green-to-red risk color scale.
 
 ### Bet record shape
 
