@@ -10,7 +10,7 @@ A personal sports-betting tracker ("Betslip") for one person (and now a small mu
 - Has a risk view (which live games threaten which bets), full statistics with time-range analysis and charts, a trash/archive system, daily automatic backups, a Telegram bot + push notifications, and the beginnings of a social layer (public profiles, leaderboard, score).
 - Is hosted at **kasrarostami.ir** (personal site built with GitHub + Vercel). Betslip itself is deployed as its own Vercel project, reachable either as a subdomain (`betslip.kasrarostami.ir`, via a CNAME) or as a path (`kasrarostami.ir/betslip`, via `rewrites` in the main site's `vercel.json`/`next.config.js`). Both have been used across this project's history — check which one is currently wired up before assuming.
 
-Current version: **2.1.5** ("Betslip Update 20"). The owner's convention: every shipped change gets a version bump and a one-line summary in the format `Betslip Update : x.y.z - Short Comma Separated List Of Changes (Betslip Update N)`, and a zip of the whole project named `Betslip Update N`. Keep following this convention unless the owner says otherwise.
+Current version: **2.1.6** ("Betslip Update 21"). The owner's convention: every shipped change gets a version bump and a one-line summary in the format `Betslip Update : x.y.z - Short Comma Separated List Of Changes (Betslip Update N)`, and a zip of the whole project named `Betslip Update N`. Keep following this convention unless the owner says otherwise.
 
 
 ### Update 17 — fixture-style bet cards (Preview branch)
@@ -226,3 +226,9 @@ If available in the Cowork environment: `uv tool install graphifyy && graphify i
 - Slightly narrowed active ticket containers to 97% of their grid width (98% on mobile), preserving the responsive layout.
 - This intentionally corrects the overly small typography introduced in Update 19. Existing fixture layout, risk colors, and all behavior remain unchanged.
 - Branch `feat/match-card-betslip-redesign`; Preview only. No merge or Production deployment.
+
+
+### Update 21 — live result box fit
+- Only the centered score/status box in active-ticket fixture cards was enlarged: center column 68px desktop / 64px mobile, with a 48px minimum box height and adjusted internal padding.
+- No typography or any other component/card dimensions were changed. Existing ticket widths, match cards, risk colors, and behavior are retained.
+- Preview validation followed by requested Production promotion.
