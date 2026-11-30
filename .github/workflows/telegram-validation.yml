@@ -1,5 +1,7 @@
 name: telegram-validation
 on:
+  push:
+    branches: [feature/telegram-stabilization]
   pull_request:
     branches: [main]
     paths:
