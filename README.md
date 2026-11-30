@@ -79,3 +79,9 @@ Do not put the cron secret in a query string. If cron-job.org is also configured
 - Slightly narrowed active ticket containers (97% desktop / 98% mobile) while keeping the existing responsive grid.
 - The larger typography supersedes the overly compact text sizing from Update 19; the fixture-card layout and five risk colors are retained.
 - Preview only; no Production deployment or merge.
+
+
+## Live result box fit — Update 21
+- Slightly widened only the centered score/status column inside active-ticket fixture cards (68px desktop, 64px mobile) and increased the result box's minimum height/padding so live status text fits cleanly.
+- No font sizes, team/logo sizes, ticket widths, card spacing, or other component dimensions were changed.
+- Version 2.1.6. Preview validation before Production promotion.
