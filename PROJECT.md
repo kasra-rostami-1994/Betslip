@@ -10,7 +10,7 @@ A personal sports-betting tracker ("Betslip") for one person (and now a small mu
 - Has a risk view (which live games threaten which bets), full statistics with time-range analysis and charts, a trash/archive system, daily automatic backups, a Telegram bot + push notifications, and the beginnings of a social layer (public profiles, leaderboard, score).
 - Is hosted at **kasrarostami.ir** (personal site built with GitHub + Vercel). Betslip itself is deployed as its own Vercel project, reachable either as a subdomain (`betslip.kasrarostami.ir`, via a CNAME) or as a path (`kasrarostami.ir/betslip`, via `rewrites` in the main site's `vercel.json`/`next.config.js`). Both have been used across this project's history — check which one is currently wired up before assuming.
 
-Current version: **2.0.0** ("Betslip Update 14"). The owner's convention: every shipped change gets a version bump and a one-line summary in the format `Betslip Update : x.y.z - Short Comma Separated List Of Changes (Betslip Update N)`, and a zip of the whole project named `Betslip Update N`. Keep following this convention unless the owner says otherwise.
+Current version: **2.1.0** ("Betslip Update 14"). The owner's convention: every shipped change gets a version bump and a one-line summary in the format `Betslip Update : x.y.z - Short Comma Separated List Of Changes (Betslip Update N)`, and a zip of the whole project named `Betslip Update N`. Keep following this convention unless the owner says otherwise.
 
 ## 2. Stack & hosting
 
@@ -101,51 +101,20 @@ Key functions inside it:
 | `Q1` / `Q2` | home/away **progresses** (cup qualification) — uses full-time result incl. ET/pens, not 90-min | only addable via the manual game-by-game form, not the text parser |
 | `A&B` (e.g. `1&O2.5`) | combo — every sub-pick must hold | |
 
-## 6. Data model & sync protocol (why bets used to "disappear overnight" — now fixed)
+## 6. Data model and sync protocol
 
-**Root cause of the historical data-loss bug**: the pre-2.0 backend stored *all* of a user's bets as one giant JSON blob under one Redis key. Any two overlapping save requests (two tabs, a slow retry, a backgrounded tab finally flushing) could let a stale full snapshot overwrite a newer one, silently dropping bets added in between.
+The currently deployed `api/data.js` stores one JSON document per account at `betslip:d:<username>` with the shape `{ bets: [...] }`. GET returns that document; PUT replaces it and updates public-share token indexes. The Telegram webhook and notification scheduler must read this same key so their view of the account matches the website.
 
-**Fix in `api/data.js` (current, v2.0)**:
-- Each bet/trash record is stored as **its own field in a Redis hash**: `HSET betslip:b:<username> <betId> <json>`. There is no single blob to race over.
-- The client (`store.js`) never does a full save — it computes a diff against its last-known snapshot (`SNAP`) and sends only `{up: [...changed records], rm: [...deleted ids]}` via `PUT /api/data`.
-- Every write carries an `upd` timestamp. The server (`data.js`) compares it against the stored record's `upd` and **silently discards a write that's older than what's already there** — tested and confirmed this prevents the stale-overwrite class of bug.
-- `store.js` also force-flushes synchronously on `pagehide`/tab-hide (not just the normal 500ms debounce), retries with backoff on failure, shows a sync-status dot in the header, and periodically `pull()`s + merges server-side changes back in (for multi-device use).
-- A daily automatic server-side backup (`betslip:bak:<user>:<date>`, 14-day TTL) is taken on first save of each day; restorable (merge-only, never overwrites) from the profile menu.
-- Manual JSON export/import still exists as a last resort.
-- First load after this rewrite auto-migrates a user's old single-blob (`betslip:d:<user>`) into the new per-bet hash, once (`betslip:mig:<user>` guard key), non-destructively (old key is left alone).
+Important: do not describe this implementation as per-record Redis hashes or diff-based sync. Those mechanisms are not present in the current `api/data.js`. The single-document write model can be vulnerable to overlapping full-snapshot writes from multiple tabs; any migration to per-record storage must be a separately designed, backwards-compatible feature with data migration and restore tests.
 
-### Record shapes (plain JS objects, no formal schema file — this *is* the schema)
+### Bet record shape
 
-**Bet** (one accumulator ticket):
-```js
-{
-  id: "rid",                 // client-generated, see store.js rid()
-  name: "multi 24",
-  stake: 0.5, odds: 120.01, win: 60.0, cash: null,   // numbers; cash = sportsbet.io cash-out offer, optional
-  tags: ["ریسکی"], note: "یادداشت",
-  vis: "private" | "link" | "public",   // default from profile.dvis
-  share: "24-hex-chars" | undefined,     // present iff vis != "private"; also the /api/share token
-  created: 169..., upd: 169...,          // ms epoch; upd drives the stale-write check
-  arch: 169...|undefined,                // set when archived (manually or auto)
-  sett: 169...|undefined,                // settlement time, shown in history
-  res: "won"|"lost"|"open"|undefined,
-  auto: 1|undefined,                     // set if auto-archived due to a finished, lost leg
-  keep: 1|undefined,                     // set after an "un-archive"; suppresses re-auto-archiving
-  del: 169...|undefined,                 // presence = sits in trash; 30-day TTL enforced client-side
-  legs: [ { home, away, pick, odds,
-            lg: "league name"|undefined,       // filled in once a live match provides it
-            fin: { h, a, w, t, lg }|undefined, // saved final result (90-min) once the match ends
-            ov:  { h, a, m, f, w }|undefined,  // manual override: f=1 means "final", else "live" with minute m
-            map: { h, a }|undefined            // manual team-name→live-event binding when auto-match fails
-          }, ... ]
-}
-```
-**Profile** (`betslip:prof` hash, one field per username): `{ u, name, bio, pub: bool, dvis: "private"|"link"|"public", joined, score, stats: {n, won, lost, roi}, upd }`.
+A bet contains `id`, `name`, `stake`, `odds`, `win`, optional `cash`, `tags`, `note`, visibility fields (`vis`, `share`), timestamps (`created`, `upd`), optional archive/settlement fields (`arch`, `sett`, `res`, `auto`, `keep`, `del`), and `legs`. Each leg contains `home`, `away`, `pick`, `odds`, plus optional league, saved final result (`fin`), manual override (`ov`), and source mapping (`map`).
 
-**Sessions**: `betslip:sess:<token>` → username, 30-day TTL, bearer token in `Authorization: Bearer <token>` header (no cookies).
+**Profile** data is stored in the `betslip:prof` Redis hash. **Sessions** use `betslip:sess:<token>` and are sent in the `Authorization: Bearer` header.
 
-**Telegram config** (`betslip:tgc:<user>`): `{ token, chat, on, st, gl, en, sum, hs (webhook secret), base }`.
-
+**Telegram config** is stored per account at `betslip:tgc:<username>`: bot token, chat ID, notification preferences, webhook secret (`hs`) and canonical base URL. Never expose the token through API responses or logs.
+ 
 ## 7. Server endpoints (all in `api/`, plain Node request handlers, not Express — no router library)
 
 | Endpoint | Method | Auth | Purpose |
@@ -168,14 +137,32 @@ Key functions inside it:
 - **`app.js`**: hash-based router (`#/bets`, `#/risk`, `#/hist`, `#/stats`, `#/board`, `#/me`, `#/u/<name>`; `?s=token` and `?u=name` query params handle shared-bet and public-profile deep links without a hash). `ACT` = a flat `{actionName: handler}` dispatch table; all clicks are delegated through one `document.addEventListener('click', ...)` reading `data-a="actionName"` attributes — **this is the pattern to extend**, don't add new one-off event listeners, add a new key to `ACT` and a `data-a="..."` attribute instead. The results-polling scheduler (`sched()`) adapts its interval (30s when something's live/imminent, 5min otherwise, paused when the tab is hidden) and also drives the quiet Telegram auto-notify ping.
 - **No CSS framework** — `app.css` uses CSS custom properties for theming (auto light/dark via `prefers-color-scheme`), RTL-first (`dir="rtl"` on `<html>`), and includes safe-area insets for mobile PWA use.
 
-## 9. Telegram bot (`api/telegram.js` webhook + `api/notify.js` cron)
+## 9. Telegram bot and notifications
 
-Commands (all re-use `api/_core.js` so results match the website exactly): `/bets`, `/bet N|name`, `/live`, `/risk`, `/summary`, `/history [page]`, `/hbet N|name`, `/stats`, `/status` (shows last cron run + diagnostics), `/start`/`/help`. Inline keyboards let the owner tap a number instead of typing. The webhook is locked to one `chat_id` per user via a per-user secret token (`cfg.hs`), checked against Telegram's `X-Telegram-Bot-Api-Secret-Token` header — it will silently ignore messages from any other chat.
+### Bot setup and webhook
 
-`notify.js` push types (each independently toggleable per user): kickoff, goal (with scorer/minute from ESPN when available, and VAR-disallowed-goal detection), full-time (flags if it went to ET), bet won/lost transitions, and a periodic full status digest (configurable 15/30/60 min or off) sent only while something is live or starting soon.
+- `api/settings.js` is the authenticated settings endpoint. It stores each account's bot token and chat ID privately in Redis; GET returns only `hasToken`, never the token itself.
+- Activating the bot validates the token with Telegram `getMe`, registers `/api/telegram?u=<account>` as an HTTPS webhook, and configures the command menu.
+- Webhook requests are authenticated with Telegram's `X-Telegram-Bot-Api-Secret-Token` header. Chat ID is checked again before any command is processed. Telegram `update_id` values are deduplicated in Redis.
+- Disconnect calls Telegram `deleteWebhook` and removes the local webhook secret/base URL while retaining the saved token and chat ID.
+- Each Telegram bot token supports only one active webhook. Accounts that need independent bots must use independent bot tokens.
 
-**Known-uncertain area, flagged for the next agent**: the owner reported automatic push notifications not firing reliably even after fixes in Updates 9 and 13. The v2.0 rewrite added idle-skipping and a lock, which *could* explain apparent "it's not running" symptoms if misread, but this was never confirmed against a real deployment+Telegram account from this side — **treat it as still open** until the owner confirms `/status` shows recent, successful cron runs with `sent > 0` during a live match.
+### Commands
 
+`/start`, `/help`, `/bets`, `/bet N|name`, `/live`, `/risk`, `/summary`, `/history`, `/hbet N|name`, `/stats`, and `/status`. Inline keyboards provide number shortcuts for active and archived bets. The bot reads the same `betslip:d:<username>` account data document as the website.
+
+### Automatic notifications
+
+`api/notify.js` sends kickoff, goal/VAR, full-time/extra-time, bet won/lost transition and periodic digest notifications. It uses per-account state and locks, isolates errors between accounts, and does not advance notification state if Telegram rejects a send. The first run records a baseline; transition alerts begin on subsequent runs. The settings page and `/status` show per-account scheduler diagnostics.
+
+### Scheduler
+
+The GitHub Actions workflow `.github/workflows/notify.yml` runs every five minutes. Configure repository Actions secrets `CRON_SECRET` and `SITE_URL`; `SITE_URL` is the deployed base URL without a trailing slash. The workflow sends the secret in the Authorization header. Do not put cron secrets in query strings. Avoid running multiple independent schedulers unless required; per-account locks and transition state reduce duplicate sends.
+
+### Runtime verification still required
+
+Code changes do not prove the user's Telegram bot is connected. A real account must save its bot token and chat ID, send a test message, activate the webhook, confirm `/start`, and observe a successful scheduler run. Do not claim end-to-end delivery until these checks are completed on the Preview deployment.
+ 
 ## 10. Testing status — be honest with the owner about this
 
 Every piece of this project was built and iterated **entirely inside a sandboxed container with no access to the owner's actual Vercel deployment, GitHub repo, or Telegram account.** Verification so far:
@@ -200,6 +187,6 @@ If available in the Cowork environment: `uv tool install graphifyy && graphify i
 
 ## 12. Open items / explicitly requested next steps (from the owner, not yet done)
 
-- Confirm real-world Telegram auto-notify reliability (see §9) — top priority, the owner has flagged this twice.
+- Complete end-to-end Telegram verification on Preview using the owner's bot token and chat ID; verify webhook commands and at least one scheduled notification before calling the feature production-ready.
 - Previously discussed but not yet built: trash-bin *undo toast* instead of requiring a trip to the trash tab; expanding the social layer (the owner wants, eventually, to let users compare stats with each other beyond the current read-only public profile/leaderboard — current `vis`/`profile` model is meant as the foundation for that, not the final feature); possibly a proper design-system pass per the frontend-design skill if one is ever run against this.
 - The owner's house style for talking to them about this project: Persian language, concise but complete, be upfront about what was/wasn't actually tested, end feature-shipping replies with a one-line version/changelog summary, package deliverables as a zip named `Betslip Update N`.
