@@ -92,7 +92,7 @@ module.exports = async (q, s) => {
               return `⚽ ${g.l.home} ${g.x.h}–${g.x.a} ${g.l.away}${g.x.min ? ` (${g.x.min}′)` : ''}\n   ` + Object.keys(c).filter((z) => c[z]).map((z) => EM[z] + '×' + c[z]).join(' ');
             }).join('\n'));
             if (soon.length) msgs.push('⏰ به‌زودی:\n' + soon.map((g) => `${hm(g.x.t)}  ${g.l.home} – ${g.l.away}`).join('\n'));
-            msgs.push('🎫 بلیت‌ها:\n' + (info.length ? info.sort((a, b) => (a.st === 'lost' ? -2 : a.st === 'won' ? -1 : a.cnt.r * 3 + a.cnt.o * 2) - (b.st === 'lost' ? -2 : b.st === 'won' ? -1 : b.cnt.r * 3 + b.cnt.o * 2)).map((i) => `${i.st === 'lost' ? '❌' : i.st === 'won' ? '🏆' : '▫️'} ${i.b.name}: 🟢${i.cnt.g} 🔵${i.cnt.b} 🟠${i.cnt.o} 🔴${i.cnt.r} ⚪${i.cnt.n} · ~${Math.round(i.pr * 100)}٪`).join('\n') : 'بلیت فعالی وجود ندارد.'));
+            msgs.push('🎫 بلیت‌ها:\n' + (info.length ? info.sort((a, b) => (b.st === 'lost' ? 100 : b.st === 'won' ? -10 : b.cnt.r * 3 + b.cnt.o * 2) - (a.st === 'lost' ? 100 : a.st === 'won' ? -10 : a.cnt.r * 3 + a.cnt.o * 2)).map((i) => `${i.st === 'lost' ? '❌' : i.st === 'won' ? '🏆' : '▫️'} ${i.b.name}: 🟢${i.cnt.g} 🔵${i.cnt.b} 🟠${i.cnt.o} 🔴${i.cnt.r} ⚪${i.cnt.n} · ~${Math.round(i.pr * 100)}٪`).join('\n') : 'بلیت فعالی وجود ندارد.'));
             next.sumAt = now;
           }
         }
