@@ -1,0 +1,30 @@
+name: telegram-validation
+on:
+  push:
+    branches: [feature/telegram-stabilization]
+  pull_request:
+    branches: [main]
+    paths:
+      - "api/_tg.js"
+      - "api/settings.js"
+      - "api/telegram.js"
+      - "api/notify.js"
+      - "public/dlg.js"
+      - ".github/workflows/telegram-validation.yml"
+  workflow_dispatch:
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate JavaScript syntax
+        run: |
+          node --check api/_tg.js
+          node --check api/settings.js
+          node --check api/telegram.js
+          node --check api/notify.js
+          node --check public/dlg.js
+          node -e "JSON.parse(require('fs').readFileSync('package.json', 'utf8'))"
