@@ -71,12 +71,18 @@ module.exports = async (q, s) => {
           allowed_updates: ['message', 'callback_query'],
           drop_pending_updates: false
         });
+      } catch (e) {
+        delete cfg.hs; delete cfg.base;
+        await kv(['SET', k, JSON.stringify(cfg)]);
+        return s.status(502).json({ error: 'ثبت وب‌هوک تلگرام ناموفق بود: ' + e.message });
+      }
+      try {
         await call(cfg, 'setMyCommands', {
           commands: CMDS.map(([command, description]) => ({ command, description }))
         });
-        return s.json({ ok: true, msg: 'وب‌هوک و فهرست دستورات ربات با موفقیت فعال شدند. در تلگرام /start را بزنید.' });
+        return s.json({ ok: true, msg: 'وب‌هوک و فهرست دستورات ربات فعال شدند. در تلگرام /start را بزنید.' });
       } catch (e) {
-        return s.status(502).json({ error: 'تنظیم وب‌هوک تلگرام ناموفق بود: ' + e.message });
+        return s.json({ ok: true, warning: true, msg: 'وب‌هوک فعال شد، اما منوی دستورات خودکار به‌روزرسانی نشد. دستورات را می‌توانید دستی وارد کنید.' });
       }
     }
     if (b.test) {
