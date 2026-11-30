@@ -691,7 +691,7 @@ function stats2(){
  const ticketItems=all.map(x=>({won:x.won,profit:x.profit,odds:x.odds,stake:x.stake,b:x.b}));
  const weekdayNames=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
  const tableRows={
-  market:statsGroup(legItems,x=>mkt(x.l?x.l.pick:'')).map(x=>x),
+  market:statsGroup(legRows,x=>mkt(x.l.pick)).map(x=>x),
   odds:statsGroup(legRows,x=>band(x.odds)),
   league:statsGroup(legRows,x=>x.l.lg||(x.l.fin&&x.l.fin.lg)||'نامشخص'),
   size:statsGroup(ticketItems,x=>x.b.legs.length===1?'۱ بازی':x.b.legs.length<=3?'۲ تا ۳ بازی':x.b.legs.length<=5?'۴ تا ۵ بازی':'۶ بازی و بیشتر'),
