@@ -25,6 +25,10 @@ button.x{background:none;border-color:transparent;font-size:12px;padding:3px 10p
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding-top:12px;color:var(--mut);font-size:12px}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px;background:var(--c,var(--n))}
 main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px;align-items:start;padding:16px 0 80px}
+/* Give active slips more room and show two readable columns on desktop. */
+body:has(#tabs button[data-t="act"].on)>.wrap{max-width:1480px}
+body:has(#tabs button[data-t="act"].on) #app{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){body:has(#tabs button[data-t="act"].on) #app{grid-template-columns:1fr}}
 .bet,.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .bet.lost{border-color:color-mix(in srgb,var(--r) 40%,var(--line))}.bet.won{border-color:color-mix(in srgb,var(--g) 40%,var(--line))}
 .bh{padding:16px 18px}.t{display:flex;justify-content:space-between;align-items:center;gap:8px}
