@@ -1,5 +1,5 @@
 # Betslip
-Betslip - Update: 2.1.2 (Betslip Update 17)
+Betslip - Update: 2.1.3 (Betslip Update 18)
 
 Betslip is a static HTML/CSS/vanilla-JS application with Node.js serverless API routes on Vercel and Upstash Redis.
 
@@ -56,3 +56,11 @@ Do not put the cron secret in a query string. If cron-job.org is also configured
 - Existing bet actions, manual result entry, source diagnostics, selection status, and all financial summary fields remain available.
 - Team crests use the logo URLs already supplied by the live-score feed; missing logos fall back to team initials. No new provider or external API dependency was added.
 - This is a Preview-only design change until explicitly approved for Production.
+
+
+## Bet card interaction and density — Update 18
+- Restored per-ticket expand/collapse controls; each ticket remembers its open state in local storage, while public shared tickets remain expanded.
+- Reduced fixture-card spacing, team crests, score block, and metadata sizing for a denser ticket view.
+- Match-card borders now use the same result/prediction status color as the status indicator; live matches retain the animated dot. Hovering a fixture card adds a subtle brighter highlight.
+- Risk tab game groups use a three-column desktop layout, two columns on medium screens, and one column on narrow screens; their nested ticket rows are more compact.
+- No API, database, or settlement logic changed. Preview only.
