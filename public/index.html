@@ -649,7 +649,7 @@ function statsTableCard(id,title,rows,kind,P){
   return '<tr><td class="stats-name">'+esc(r.label)+'</td><td>'+r.count+'</td><td><span class="stats-rate">'+statsNum(rate,1)+'٪</span><span class="stats-mini-bar"><i style="width:'+Math.max(0,Math.min(100,rate))+'%"></i></span></td>'+last+'</tr>';
  }).join(''):'<tr><td colspan="4" class="stats-empty">در این بازه داده‌ای برای نمایش وجود ندارد.</td></tr>';
  const collapsed=!!P.collapsed[id];
- return '<article class="card stats-table-card'+(collapsed?' is-collapsed':'')+'" data-stat-card="'+id+'"><div class="stats-table-head"><div class="stats-table-title"><h3>'+title+'</h3><small>'+rows.length+' گروه · مرتب‌سازی: '+(fields.find(x=>x[0]===sort.field)?.[1]||'تعداد')+'</small></div><div class="stats-table-actions"><button type="button" class="stats-reset-sort" data-stat-reset="'+id+'" data-tip="بازنشانی مرتب‌سازی این جدول به حالت پیش‌فرض">بازنشانی ترتیب</button><button type="button" class="stats-collapse" data-stat-collapse="'+id+'" aria-expanded="'+(!collapsed)+'" data-tip="'+(collapsed?'باز کردن':'جمع کردن')+' جدول">'+(collapsed?'＋':'−')+'</button><button type="button" class="stats-drag-handle" draggable="true" data-stat-drag="'+id+'" title="برای تغییر جایگاه جدول بکشید" aria-label="جابجایی جدول">⠿</button></div></div><div class="stats-table-body"><div class="stats-table-scroll"><table class="stats-data-table"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div></div></article>';
+ return '<article class="card stats-table-card'+(collapsed?' is-collapsed':'')+'" data-stat-card="'+id+'"'+(!P.visible[id]?' hidden':'')+'><div class="stats-table-head"><div class="stats-table-title"><h3>'+title+'</h3><small>'+rows.length+' گروه · مرتب‌سازی: '+(fields.find(x=>x[0]===sort.field)?.[1]||'تعداد')+'</small></div><div class="stats-table-actions"><button type="button" class="stats-reset-sort" data-stat-reset="'+id+'" data-tip="بازنشانی مرتب‌سازی این جدول به حالت پیش‌فرض">بازنشانی ترتیب</button><button type="button" class="stats-collapse" data-stat-collapse="'+id+'" aria-expanded="'+(!collapsed)+'" data-tip="'+(collapsed?'باز کردن':'جمع کردن')+' جدول">'+(collapsed?'＋':'−')+'</button><button type="button" class="stats-drag-handle" draggable="true" data-stat-drag="'+id+'" title="برای تغییر جایگاه جدول بکشید" aria-label="جابجایی جدول">⠿</button></div></div><div class="stats-table-body"><div class="stats-table-scroll"><table class="stats-data-table"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div></div></article>';
 }
 function statsChart(points,metric,type){
  if(!points.length)return '<div class="stats-chart-empty">برای این بازه هنوز بلیت تمام‌شده‌ای ثبت نشده است.</div>';
@@ -760,11 +760,11 @@ function stats2(){
   tags:statsGroup(ticketItems.flatMap(x=>(x.b.tags&&x.b.tags.length?x.b.tags:['بدون برچسب']).map(t=>Object.assign({},x,{tag:t}))),x=>x.tag)
  };
  const customizer='<details class="stats-customizer"><summary>مدیریت نمایش و ترتیب جدول‌ها</summary><div class="stats-customizer-body"><p>جدول‌های موردنیاز را روشن یا خاموش کنید. برای تغییر ترتیب، از دستگیرهٔ جابه‌جایی هر جدول استفاده کنید.</p><div class="stats-visible-options">'+STATS_TABLES.map(t=>'<label><input type="checkbox" data-stats-visible="'+t[0]+'"'+(P.visible[t[0]]?' checked':'')+'> '+t[1]+'</label>').join('')+'</div></div></details>';
- const cards=P.order.filter(id=>P.visible[id]).map(id=>{const t=STATS_TABLES.find(x=>x[0]===id);return t?statsTableCard(t[0],t[1],tableRows[t[0]],t[2],P):''}).join('');
+ const cards=P.order.map(id=>{const t=STATS_TABLES.find(x=>x[0]===id);return t?statsTableCard(t[0],t[1],tableRows[t[0]],t[2],P):''}).join('');
  const activeContent='<div class="stats-active-grid">'+
   '<div data-tip="تعداد بلیت‌هایی که هنوز تسویه نشده‌اند."><b>'+active.length+'</b><span>بلیت فعال</span></div><div data-tip="مجموع مبلغ شرط‌های بلیت‌های فعال؛ هنوز سود قطعی نیست."><b>'+statsNum(activeStake)+'</b><span>مجموع مبلغ درگیر</span></div><div data-tip="مجموع برد احتمالی ثبت‌شده برای بلیت‌های فعال؛ نتیجه تضمین‌شده نیست."><b>'+statsNum(activeReturn)+'</b><span>برد احتمالی در صورت موفقیت همه</span></div><div data-tip="برد احتمالی منهای مبلغ شرط؛ فقط در صورت برد همه بلیت‌ها."><b style="color:'+(activeReturn-activeStake>=0?'var(--g)':'var(--r)')+'">'+statsSign(activeReturn-activeStake)+'</b><span>سود احتمالی خالص در صورت برد همه</span></div></div>';
  const activeCard=section('active','بلیت‌های فعال','این ارقام از سود و زیان قطعی جدا هستند.',activeContent);
- return '<div class="stats-dashboard">'+toolbar+section('kpis','شاخص‌های کلیدی','نمای کلی عملکرد بلیت‌های تسویه‌شده؛ برای معنی هر شاخص روی کارت مکث کنید.',kpis)+chartCard+customizer+'<div class="stats-table-grid layout-'+P.layout+'">'+(cards||'<div class="card stats-no-tables">هیچ جدولی برای نمایش انتخاب نشده است. از بخش مدیریت جدول‌ها، جدول‌های موردنیاز را فعال کنید.</div>')+'</div>'+activeCard+'</div>';
+ return '<div class="stats-dashboard">'+toolbar+section('kpis','شاخص‌های کلیدی','نمای کلی عملکرد بلیت‌های تسویه‌شده؛ برای معنی هر شاخص روی کارت مکث کنید.',kpis)+chartCard+customizer+'<div class="stats-table-grid layout-'+P.layout+'">'+cards+'<div class="card stats-no-tables"'+(STATS_TABLES.some(t=>P.visible[t[0]])?' hidden':'')+'>هیچ جدولی برای نمایش انتخاب نشده است. از بخش مدیریت جدول‌ها، جدول‌های موردنیاز را فعال کنید.</div></div>'+activeCard+'</div>';
 }
 
 const trashV=()=>{const T=D.trash||[];return(T.length?`<div class="fil"><span>بلیت‌های حذف‌شده ۳۰ روز نگه داشته می‌شوند.</span><a href="#" data-tr="emp">خالی کردن سطل</a></div>`:'<p class="sub emp">سطل خالی است.</p>')+T.map(b=>{const d=Math.floor((Date.now()-b.del)/864e5);
@@ -1056,7 +1056,7 @@ document.addEventListener('change',e=>{
   const grid=document.querySelector('.stats-table-grid');
   const empty=grid&&grid.querySelector('.stats-no-tables');
   const any=STATS_TABLES.some(t=>p.visible[t[0]]);
-  if(grid){if(!any&&!empty)grid.insertAdjacentHTML('beforeend','<div class="card stats-no-tables">هیچ جدولی برای نمایش انتخاب نشده است.</div>');else if(any&&empty)empty.remove()}
+  if(grid&&empty)empty.hidden=any;
  }
 });
 document.addEventListener('click',e=>{
