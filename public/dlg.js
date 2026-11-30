@@ -17,7 +17,7 @@ function mountDialogs() {
   <dialog id="sg"><form onsubmit="return false"><h3>اعلان و ربات تلگرام</h3><div class="sm mut">توکن را از BotFather و Chat ID را از getUpdates بگیرید. زمان‌بند (cron) باید /api/notify را هر 1 تا 5 دقیقه صدا بزند (راهنما در README).</div><input id="tt" type="password" placeholder="توکن ربات"><input id="tc" placeholder="Chat ID">
   <label class="sm"><input type="checkbox" id="ton"> اعلان‌های خودکار فعال باشد</label><label class="sm"><input type="checkbox" id="tst"> شروع بازی</label><label class="sm"><input type="checkbox" id="tgl"> گل (با نام گل‌زن و دقیقه)</label><label class="sm"><input type="checkbox" id="ten"> پایان بازی</label>
   <select id="tsm"><option value="0">خلاصهٔ دوره‌ای: خاموش</option><option value="15">خلاصهٔ وضعیت هر 15 دقیقه</option><option value="30">هر 30 دقیقه</option><option value="60">هر ساعت</option></select><div class="sm mut" id="tlr"></div><div class="sm" style="color:var(--o)" id="tmsg"></div>
-  <div class="row"><button type="button" class="btn p" id="tsv">ذخیره</button><button type="button" class="btn" id="tts">پیام آزمایشی</button><button type="button" class="btn" id="trn">اجرای آزمایشی اعلان‌ها</button><button type="button" class="btn" id="thk">فعال‌سازی دستورات ربات</button><button type="button" class="lnk" id="tcl">بستن</button></div></form></dialog>
+  <div class="row"><button type="button" class="btn p" id="tsv">ذخیره</button><button type="button" class="btn" id="tts">پیام آزمایشی</button><button type="button" class="btn" id="trn">اجرای آزمایشی اعلان‌ها</button><button type="button" class="btn" id="thk">فعال‌سازی دستورات ربات</button><button type="button" class="btn" id="tdc">قطع اتصال ربات</button><button type="button" class="lnk" id="tcl">بستن</button></div></form></dialog>
   <dialog id="bk"><form onsubmit="return false"><h3>پشتیبان‌های روزانه</h3><div class="sm mut">سرور هر روز یک نسخهٔ پشتیبان می‌گیرد (14 روز). بلیت‌های موجود در پشتیبان که الان ندارید، اضافه می‌شوند.</div><select id="bkd"></select><div class="sm" id="bkm"></div><div class="row"><button type="button" class="btn p" id="bkg">بازیابی (ادغام)</button><button type="button" class="lnk" id="bkx">بستن</button></div></form></dialog>
   <input type="file" id="fi" accept="application/json,.json" hidden><div class="bulk" id="bulk" hidden></div>`;
   CT.forEach((c) => $('#fc').add(new Option(c[1], c[0])));
@@ -115,7 +115,10 @@ async function openTg() {
     const j = await api('/api/settings'); S.tg = j;
     $('#tc').value = j.chat || ''; $('#ton').checked = !!j.on; $('#tt').value = ''; $('#tt').placeholder = j.hasToken ? 'توکن ذخیره شده؛ برای تغییر، توکن جدید را وارد کنید' : 'توکن ربات';
     $('#tst').checked = j.st !== false; $('#tgl').checked = j.gl !== false; $('#ten').checked = j.en !== false; $('#tsm').value = String(j.sum == null ? 15 : j.sum); $('#tmsg').textContent = '';
-    const r = j.lastRes; $('#tlr').textContent = r ? `آخرین اجرای زمان‌بند: ${Math.round((Date.now() - r.at) / 6e4)} دقیقه پیش` + (r.err ? ' · خطا: ' + r.err : ` · بازی‌ها: ${r.games} · پیام‌ها: ${r.sent}`) : 'زمان‌بند هنوز هیچ‌بار اجرا نشده؛ بدون آن اعلان خودکار ارسال نمی‌شود.';
+    const r = j.lastRes, w = j.webhook;
+    const scheduler = r ? `زمان‌بند: ${Math.round((Date.now() - r.at) / 6e4)} دقیقه پیش` + (r.err ? ' · خطا: ' + r.err : ` · بازی‌ها: ${r.games} · پیام‌ها: ${r.sent}`) : 'زمان‌بند هنوز اجرا نشده است.';
+    const webhook = !w ? 'وضعیت Webhook: اطلاعات در دسترس نیست.' : w.error ? 'خطای بررسی Webhook: ' + w.error : `Webhook: ${w.active ? 'فعال' : 'ثبت‌نشده'}${w.url ? ' · ' + w.url : ''} · پیام‌های در انتظار: ${w.pending}` + (w.lastError ? ' · آخرین خطای تلگرام: ' + w.lastError : ' · خطای اخیر ثبت نشده است.');
+    $('#tlr').textContent = scheduler + '\\n' + webhook;
     $('#sg').showModal();
   } catch (x) { toast('خطا: ' + x.message); }
 }
@@ -162,4 +165,5 @@ function bindDialogs() {
   $('#tsv').onclick = () => tsend(false); $('#tts').onclick = () => tsend(true); $('#tcl').onclick = () => $('#sg').close();
   $('#trn').onclick = async () => { $('#tmsg').textContent = 'در حال اجرا…'; try { await api('/api/settings', { method: 'PUT', body: sbody(false) }); const j = await api('/api/notify?me=1'); $('#tmsg').textContent = `رویداد منابع: ${j.events} · بازی‌های بلیت‌های فعال: ${j.games} (زنده ${j.live}، پیدا‌نشده ${j.missing}) · پیام ارسال‌شده: ${j.sent}`; } catch (x) { $('#tmsg').textContent = x.message; } };
   $('#thk').onclick = async () => { $('#tmsg').textContent = 'در حال فعال‌سازی…'; try { const j = await api('/api/settings', { method: 'PUT', body: Object.assign(sbody(false), { hook: true, base: location.origin + BASE }) }); $('#tmsg').textContent = j.msg; } catch (x) { $('#tmsg').textContent = x.message; } };
+  $('#tdc').onclick = async () => { if (!confirm('وب‌هوک ربات قطع شود؟ اعلان‌های خودکار سایت تغییری نمی‌کنند.')) return; $('#tmsg').textContent = 'در حال قطع اتصال…'; try { const j = await api('/api/settings', { method: 'PUT', body: { disconnect: true } }); $('#tmsg').textContent = j.msg; } catch (x) { $('#tmsg').textContent = x.message; } };
 }

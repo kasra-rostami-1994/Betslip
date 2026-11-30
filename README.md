@@ -1,21 +1,45 @@
 # Betslip
-Betslip - Update: 1.7.0 (Betslip Update 13)
-Vercel + Upstash Redis. فایل‌ها: `api/` (سرور)، `public/` (سایت و PWA).
-متغیرهای محیطی: `INVITE_CODE` (کد دعوت ثبت‌نام؛ حتماً قبل از اولین ثبت‌نام)، `FOOTBALL_DATA_KEY` و `APIFOOTBALL_KEY` (اختیاری)، `APIF_CACHE_SEC` (پیش‌فرض 600).
-دیتابیس: Upstash Redis از Marketplace ورسل (متغیرهای KV_REST_API_* خودکار ساخته می‌شوند).
+Betslip - Update: 2.1.0 (Betslip Update 15)
 
-اعلان تلگرام: متغیر CRON_SECRET (و در صورت استفاده از مسیر /betslip، SITE_BASE=https://دامنه/betslip) در ورسل؛ در GitHub: Settings > Secrets > Actions: CRON_SECRET و SITE_URL (همان آدرس پایهٔ سایت).
+Betslip is a static HTML/CSS/vanilla-JS application with Node.js serverless API routes on Vercel and Upstash Redis.
 
-منطقهٔ زمانی خلاصه‌ها: متغیر TIMEZONE (پیش‌فرض Europe/Istanbul). برای دقت بیشتر زمان‌بند از cron-job.org (هر ۱ دقیقه، هدر Authorization: Bearer CRON_SECRET) استفاده کنید.
+## Required environment
+- `INVITE_CODE`: optional registration gate; set it before allowing public signups.
+- `CRON_SECRET`: required for the scheduled notification endpoint.
+- `SITE_BASE`: optional canonical base URL only when the app is mounted under a subpath (for example `https://example.com/betslip`). Omit it for a dedicated subdomain.
+- `TIMEZONE`: optional; defaults to `Europe/Istanbul`.
+- Upstash Redis: `KV_REST_API_URL` + `KV_REST_API_TOKEN` or `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`.
+- Football providers: `FOOTBALL_DATA_KEY`, `APIFOOTBALL_KEY`, `SOCCER_DATA_KEY` are optional.
 
-دستورات ربات: در ⚙ دکمهٔ «فعال‌سازی دستورات ربات» را بزنید؛ سپس در تلگرام /start و /bets /bet /live /risk /summary /stats.
+## Telegram setup
+1. Open Betslip, sign in, then open **Settings → Telegram**.
+2. Create a bot with BotFather and paste its token into the password field. Enter the numeric Chat ID of the private chat that should receive commands and notifications.
+3. Save the settings, then press **Test message**. The bot must be able to message that chat; for a private chat, open the bot and press Start first.
+4. Press **Activate bot commands**. This validates the token, registers the HTTPS webhook with Telegram's secret-token header, and publishes the command menu.
+5. In Telegram, send `/start`. Available commands: `/bets`, `/bet`, `/live`, `/risk`, `/summary`, `/history`, `/hbet`, `/stats`, `/status`.
+6. Enable automatic notifications and choose kickoff, goal/VAR, full-time, and digest preferences. Use **Run notification test** to send an immediate status digest.
+7. Use **Disconnect bot** before retiring or replacing the webhook. This removes the webhook but keeps the saved bot token and Chat ID so it can be activated again.
 
-زمان‌بند اعلان: cron-job.org هر ۱ دقیقه روی https://دامنه/api/notify?key=CRON_SECRET (یا هدر Authorization: Bearer CRON_SECRET). وضعیت: دستور /status در ربات یا ⚙ در سایت.
+The bot token is stored server-side in the user's private Redis settings and is never returned by the settings API. Do not paste it into source code, GitHub, URLs, or support messages. Each Telegram bot token can have only one active webhook; use a separate bot token for each independent Betslip account.
 
-## Football data providers (multi-source branch)
-- SportScore: keyless widget feed; visible dofollow attribution link is included in the site footer.
-- OpenLigaDB: keyless Bundesliga/DFB data source.
-- TheSportsDB: public v1 key `123` (no private secret required).
-- Soccer Data: requires `SOCCER_DATA_KEY` from an account dashboard; never commit the key.
+## Notification scheduler
+The GitHub Actions workflow `.github/workflows/notify.yml` calls `/api/notify` every five minutes using the `CRON_SECRET` Authorization header. Configure these GitHub Actions repository secrets:
+- `CRON_SECRET`: exactly the same value as the Vercel environment variable.
+- `SITE_URL`: the deployed site's base URL, without a trailing slash.
+
+Do not put the cron secret in a query string. If cron-job.org is also configured, it may call the same endpoint with the Authorization header; duplicate runs are guarded per user, but use one scheduler where possible. The first scheduler run records a baseline and does not generate historical kickoff/goal notifications. Subsequent runs detect state transitions. Vercel environment changes require a new deployment before functions use them.
+
+## Operations and diagnostics
+- `/status` in Telegram and the Telegram settings panel show the latest per-account scheduler run.
+- `/api/notify?me=1` runs a one-off test for the authenticated user; it does not require the cron secret.
+- `/api/notify?auto=1` is the quiet client-side ping; it does not send a forced digest.
+- Webhook updates are authenticated with Telegram's `X-Telegram-Bot-Api-Secret-Token` header and deduplicated by update ID.
+- The scheduler isolates per-user failures and records the error in that user's status.
+
+## Football data providers
+- SportScore: public widget feed; visible attribution is shown in the site footer.
+- OpenLigaDB: public Bundesliga/DFB data source.
+- TheSportsDB: public v1 key `123`.
+- Soccer Data: requires `SOCCER_DATA_KEY`; never commit the key.
 - Sofascore: unofficial endpoint; may return HTTP 403/challenge and is not guaranteed.
 - Forebet: automated access currently returns HTTP 403; no public API or reuse permission has been verified, so prediction ingestion remains disabled.
