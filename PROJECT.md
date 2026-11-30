@@ -10,7 +10,7 @@ A personal sports-betting tracker ("Betslip") for one person (and now a small mu
 - Has a risk view (which live games threaten which bets), full statistics with time-range analysis and charts, a trash/archive system, daily automatic backups, a Telegram bot + push notifications, and the beginnings of a social layer (public profiles, leaderboard, score).
 - Is hosted at **kasrarostami.ir** (personal site built with GitHub + Vercel). Betslip itself is deployed as its own Vercel project, reachable either as a subdomain (`betslip.kasrarostami.ir`, via a CNAME) or as a path (`kasrarostami.ir/betslip`, via `rewrites` in the main site's `vercel.json`/`next.config.js`). Both have been used across this project's history — check which one is currently wired up before assuming.
 
-Current version: **2.1.4** ("Betslip Update 19"). The owner's convention: every shipped change gets a version bump and a one-line summary in the format `Betslip Update : x.y.z - Short Comma Separated List Of Changes (Betslip Update N)`, and a zip of the whole project named `Betslip Update N`. Keep following this convention unless the owner says otherwise.
+Current version: **2.1.5** ("Betslip Update 20"). The owner's convention: every shipped change gets a version bump and a one-line summary in the format `Betslip Update : x.y.z - Short Comma Separated List Of Changes (Betslip Update N)`, and a zip of the whole project named `Betslip Update N`. Keep following this convention unless the owner says otherwise.
 
 
 ### Update 17 — fixture-style bet cards (Preview branch)
@@ -218,3 +218,11 @@ If available in the Cowork environment: `uv tool install graphifyy && graphify i
 - Active-tab fixture cards are reduced to roughly two-thirds of their previous dimensions, including crests, center score, metadata, footer and spacing.
 - Five risk label variants now use explicit high-specificity styles with distinct green/lime/yellow/orange/red colors, overriding the generic blue `.tag` styling.
 - No data model, API, or settlement changes. Branch `feat/match-card-betslip-redesign`; Preview only.
+
+
+### Update 20 — active ticket readability correction
+- Increased active-ticket text sizing by approximately 1.5–1.8× across the title, status/risk/date metadata, metric labels and values, fixture metadata, team names, scores, selections, odds, and action controls.
+- Added separate mobile typography values so the larger text remains readable within narrow screens.
+- Slightly narrowed active ticket containers to 97% of their grid width (98% on mobile), preserving the responsive layout.
+- This intentionally corrects the overly small typography introduced in Update 19. Existing fixture layout, risk colors, and all behavior remain unchanged.
+- Branch `feat/match-card-betslip-redesign`; Preview only. No merge or Production deployment.
