@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080b14"><title>Betslip</title>
+<meta name="theme-color" content="#080a0f"><title>Betslip</title>
 <style>
 :root{--bg:#0b0d10;--card:#12161b;--line:#1f262e;--tx:#eef1f5;--mut:#7d8896;--b:#5aa9ff;--g:#34d399;--r:#fb7185;--o:#fbbf24;--n:#3b4452;color-scheme:dark}
 @media(prefers-color-scheme:light){:root{--bg:#f6f7f9;--card:#fff;--line:#e6e9ee;--tx:#14181d;--mut:#6b7684;--b:#2563eb;--g:#059669;--r:#e11d48;--o:#d97706;--n:#c3c9d2;color-scheme:light}}
@@ -380,6 +380,7 @@ footer{padding-top:10px;color:#687891}
 .stats-customizer-body{padding-top:12px}
 @media(max-width:760px){.stats-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-table-card{padding:10px}.stats-reset-sort{font-size:8px;padding:4px 5px}}
 </style>
+<link rel="stylesheet" href="football-ui.css?v=2.2.0">
 </head>
 <body>
 <header><div class="wrap"><span class="brand">Betslip</span>
@@ -1135,7 +1136,7 @@ document.addEventListener('drop',e=>{
 {const a=document.createElement('link');a.rel='manifest';a.href=BASE+'/manifest.webmanifest';document.head.append(a);
  const b=document.createElement('link');b.rel='apple-touch-icon';b.href=BASE+'/icon-192.png';document.head.append(b)}
 if('serviceWorker'in navigator)navigator.serviceWorker.register(BASE+'/sw.js').catch(()=>{});
-const VER='2.1.1';$('#ver').textContent='Betslip - Update: '+VER;
+const VER='2.2.0';$('#ver').textContent='Betslip - Update: '+VER;
 PUB?initPub():init();
 </script>
 </body>
