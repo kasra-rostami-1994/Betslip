@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0d10"><title>Betslip</title>
+<meta name="theme-color" content="#080b14"><title>Betslip</title>
 <style>
 :root{--bg:#0b0d10;--card:#12161b;--line:#1f262e;--tx:#eef1f5;--mut:#7d8896;--b:#5aa9ff;--g:#34d399;--r:#fb7185;--o:#fbbf24;--n:#3b4452;color-scheme:dark}
 @media(prefers-color-scheme:light){:root{--bg:#f6f7f9;--card:#fff;--line:#e6e9ee;--tx:#14181d;--mut:#6b7684;--b:#2563eb;--g:#059669;--r:#e11d48;--o:#d97706;--n:#c3c9d2;color-scheme:light}}
@@ -25,10 +25,6 @@ button.x{background:none;border-color:transparent;font-size:12px;padding:3px 10p
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding-top:12px;color:var(--mut);font-size:12px}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px;background:var(--c,var(--n))}
 main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px;align-items:start;padding:16px 0 80px}
-/* Give active slips more room and show two readable columns on desktop. */
-body:has(#tabs button[data-t="act"].on)>.wrap{max-width:1480px}
-body:has(#tabs button[data-t="act"].on) #app{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:760px){body:has(#tabs button[data-t="act"].on) #app{grid-template-columns:1fr}}
 .bet,.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .bet.lost{border-color:color-mix(in srgb,var(--r) 40%,var(--line))}.bet.won{border-color:color-mix(in srgb,var(--g) 40%,var(--line))}
 .bh{padding:16px 18px}.t{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -48,6 +44,7 @@ h2{font-size:16px;margin:0;font-weight:700}h3{font-size:13px;color:var(--mut);ma
 .gl{font-size:11px;color:var(--mut);direction:ltr;text-align:right;margin-top:2px}
 .sc{text-align:center;min-width:76px;max-width:170px;cursor:pointer;border-radius:8px;padding:2px 6px}.sc b{display:block;font-size:16px;direction:ltr;font-variant-numeric:tabular-nums}
 .sc small{display:block;white-space:normal;line-height:1.4}.sc small.v,.v{color:var(--g)}.sc small.w,.w{color:var(--o)}.sc a{font-size:11px;color:var(--b)}
+.bet{overflow:visible}.source-wrap{position:relative;display:inline-block}.source-trigger{border:0;background:none;padding:0;color:var(--mut);font-size:11px;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}.source-pop{display:none;position:absolute;z-index:30;inset-inline-end:0;top:calc(100% + 7px);width:max-content;min-width:150px;max-width:min(280px,80vw);padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px #0005;text-align:right;white-space:normal}.source-wrap:hover .source-pop,.source-wrap:focus-within .source-pop,.source-wrap.open .source-pop{display:block}.source-pop>strong{display:block;font-size:11px;margin-bottom:6px}.source-group{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0;border-top:1px solid var(--line)}.source-names{display:flex;flex-wrap:wrap;gap:4px}.source-names i{font-style:normal;font-size:11px}.source-group small{white-space:nowrap;font-variant-numeric:tabular-nums}.source-group:only-of-type{border-top:0}.map-action{display:inline-flex;align-items:center;margin-top:6px;padding:2px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--mut)!important;text-decoration:none;font-size:10px;line-height:1.8;white-space:nowrap}.map-action:hover{border-color:var(--mut);color:var(--tx)!important}
 .pub .sc{cursor:default}.pub header .wrap>:not(.brand):not(.sp):not(#upd){display:none}
 .kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .k{padding:14px 18px}.k b{display:block;font-size:22px}.card.tb{padding:16px 18px}
@@ -70,6 +67,316 @@ dialog::backdrop{background:#0009;backdrop-filter:blur(3px)}dialog form>*{displa
 .row{display:flex;gap:6px;margin-bottom:8px}.row>*{flex:1;min-width:0}.row>button{flex:none}
 .opt{text-align:right;margin:3px 0}
 textarea{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+
+/* ---------- Match identity cards: preview ---------- */
+.leg{grid-template-columns:10px minmax(0,1fr) auto;align-items:center}
+.match-info{min-width:0}
+.match-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;margin:0 0 9px;color:var(--mut);font-size:10px;line-height:1.4}
+.league-logo{width:17px;height:17px;object-fit:contain;flex:none;filter:drop-shadow(0 1px 2px #0005)}
+.league-name{font-weight:750;color:#dce8fb;font-size:11px}
+.country-name{padding-inline-start:8px;border-inline-start:1px solid var(--line)}
+.round-name{padding:2px 7px;border:1px solid rgba(77,163,255,.2);border-radius:99px;color:#9bcaff;background:rgba(77,163,255,.07)}
+.match-teams{display:flex;align-items:center;gap:clamp(6px,1.5vw,13px);direction:ltr;min-width:0}
+.team-side{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
+.team-side b{font-size:12px;line-height:1.35;font-weight:700;color:var(--tx);overflow-wrap:anywhere}
+.away-side{justify-content:flex-end}
+.team-logo{width:30px;height:30px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 4px #0005)}
+.team-logo.fallback{display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#243d60,#14243b);border:1px solid #385477;color:#c5dcff;font-size:9px;font-weight:800}
+.team-separator{font-size:9px;color:#66758d;text-transform:uppercase;letter-spacing:.08em;flex:none}
+.match-info .pk{margin-top:7px}
+.risk-match{display:flex;align-items:center;gap:14px;min-width:0}
+.risk-match .match-info{flex:1}
+.risk-match .match-teams{gap:clamp(6px,1.2vw,12px)}
+.risk-match .team-logo{width:28px;height:28px}
+.risk-match .team-side b{font-size:13px}
+.risk-match>.chip{flex:none}
+@media(max-width:520px){.risk-match{gap:8px}.risk-match .team-logo{width:24px;height:24px}.risk-match .team-side b{font-size:11px}}
+
+@media(max-width:520px){.leg{gap:9px;padding:12px 13px}.match-meta{gap:5px 7px;margin-bottom:7px}.team-logo{width:25px;height:25px}.team-side{gap:5px}.team-side b{font-size:11px}.sc{min-width:64px;padding-inline:3px}}
+
+/* ---------- Betslip visual refresh 1.8.7 ---------- */
+:root{
+ --bg:#080b14;--card:#101725;--line:#202c40;--tx:#f3f6fc;--mut:#8d9ab0;
+ --b:#4da3ff;--g:#35d49a;--r:#ff647c;--o:#ffb454;--n:#46536a;
+ color-scheme:dark;
+}
+body{
+ background:
+  radial-gradient(ellipse at 12% -12%,rgba(28,83,160,.20),transparent 38rem),
+  radial-gradient(ellipse at 92% 8%,rgba(75,42,145,.12),transparent 34rem),
+  var(--bg);
+ font-family:Inter,system-ui,Vazirmatn,Tahoma,sans-serif;
+ letter-spacing:.005em;
+}
+.wrap{max-width:1440px;padding-inline:clamp(14px,2.2vw,32px)}
+header{
+ background:rgba(8,11,20,.86);
+ border-bottom:1px solid rgba(117,145,190,.16);
+ box-shadow:0 8px 30px rgba(0,0,0,.16);
+}
+header .wrap{min-height:70px;gap:12px;padding-block:12px}
+.brand{
+ display:inline-flex;align-items:center;gap:10px;
+ font-size:19px;letter-spacing:-.04em;color:#fff;
+}
+.brand:before{
+ content:"B";display:grid;place-items:center;width:34px;height:34px;
+ border-radius:11px;background:linear-gradient(145deg,#54b2ff,#2459d8);
+ color:white;font-size:19px;font-weight:900;
+ box-shadow:0 5px 18px rgba(48,130,255,.28);
+}
+#upd{padding:5px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(16,23,37,.8)}
+.tabs{
+ gap:3px;padding:4px;border-radius:12px;background:#0d1421;
+ border-color:rgba(117,145,190,.16);
+}
+.tabs button{padding:7px 15px;border-radius:9px;font-size:13px;transition:all .18s ease}
+.tabs button.on{
+ background:linear-gradient(135deg,#2d73df,#2455b6);color:#fff;
+ box-shadow:0 3px 12px rgba(37,99,235,.25);
+}
+button,input,select,textarea{
+ border-color:#27354b;background:#111b2b;border-radius:10px;
+ transition:border-color .18s,background .18s,transform .18s;
+}
+button{padding:7px 13px}
+button:hover{border-color:#5d83b7;background:#17253a}
+button.pri{
+ color:#fff;border-color:#3b82f6;
+ background:linear-gradient(135deg,#398dff,#245acb);
+ box-shadow:0 5px 16px rgba(37,99,235,.20);
+}
+button.pri:hover{background:linear-gradient(135deg,#58a3ff,#2f6fe3);transform:translateY(-1px)}
+#err{background:rgba(255,180,84,.08);border-color:rgba(255,180,84,.4)}
+.legend{
+ padding:14px 16px;margin-top:14px;gap:8px 18px;
+ border:1px solid rgba(117,145,190,.14);border-radius:13px;
+ background:rgba(15,23,38,.68);
+}
+.legend span{white-space:nowrap}
+.tool{gap:9px;padding:16px 0 4px}
+.tool select{min-width:150px}
+main{
+ grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));
+ gap:18px;padding:18px 0 100px;
+}
+/* Active slips: wider workspace and a two-column desktop layout. */
+body:has(#tabs button[data-t="act"].on) .wrap{max-width:1480px}
+body:has(#tabs button[data-t="act"].on) #app{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){body:has(#tabs button[data-t="act"].on) #app{grid-template-columns:1fr}}
+.bet,.card{
+ background:linear-gradient(155deg,rgba(19,29,47,.98),rgba(13,20,33,.98));
+ border:1px solid rgba(117,145,190,.17);
+ border-radius:17px;
+ box-shadow:0 10px 28px rgba(0,0,0,.17);
+ transition:border-color .2s,transform .2s,box-shadow .2s;
+}
+.bet:hover,.card:hover{
+ border-color:rgba(91,151,235,.36);
+ box-shadow:0 14px 34px rgba(0,0,0,.24);
+}
+.bet.lost{border-color:rgba(255,100,124,.42)}
+.bet.won{border-color:rgba(53,212,154,.42)}
+.bh{padding:18px 20px}
+h2{font-size:15px;letter-spacing:-.015em}
+h3{font-size:12px;letter-spacing:.02em}
+.chip{padding:4px 11px;border:1px solid color-mix(in srgb,var(--c) 25%,transparent)}
+.dts{gap:6px;margin-top:10px}
+.tag{
+ padding:3px 9px;border:1px solid rgba(77,163,255,.13);
+ background:rgba(77,163,255,.09);color:#9bcaff;
+}
+.kv{gap:clamp(14px,2.2vw,28px);margin:17px 0 7px;flex-wrap:wrap}
+.kv div{gap:2px}
+.kv small{font-size:11px}
+.kv b{font-size:20px;letter-spacing:-.025em}
+.bar{height:5px;border-radius:99px;background:#202c40;margin:15px 0 10px}
+.cnt{gap:14px;flex-wrap:wrap;font-size:11px}
+.acts{gap:5px;margin:14px -4px -5px}
+.acts .x{
+ border:1px solid rgba(117,145,190,.13);border-radius:8px;
+ padding:5px 10px;color:#aab8ce;background:rgba(255,255,255,.025);
+}
+.acts .x:hover{color:#fff;border-color:rgba(77,163,255,.45);background:rgba(77,163,255,.08)}
+.legs{border-top:1px solid rgba(117,145,190,.15);background:rgba(5,10,19,.20)}
+.leg{grid-template-columns:10px minmax(0,1fr) auto;gap:13px;padding:14px 20px}
+.leg:last-child{border-bottom:0}
+.leg:hover{background:rgba(77,163,255,.035)}
+.nm{font-size:13px;font-weight:650;line-height:1.5}
+.pk{font-size:11px;line-height:1.7;margin-top:3px}
+.sc{
+ min-width:84px;padding:6px 9px;border:1px solid rgba(117,145,190,.12);
+ background:rgba(255,255,255,.025);
+}
+.sc b{font-size:19px;font-weight:750;letter-spacing:.015em}
+.sc small{font-size:10px}
+.sc:hover{border-color:rgba(77,163,255,.45);background:rgba(77,163,255,.07)}
+.source-pop{background:#111b2b;border-color:#34445e}
+.map-action{background:#0d1727;border-color:#2b3c56}
+.kpis{gap:12px}
+.k{
+ min-height:104px;padding:16px 18px;position:relative;overflow:hidden;
+}
+.k:after{
+ content:"";position:absolute;inset:auto -22px -36px auto;width:100px;height:100px;
+ border-radius:50%;background:radial-gradient(circle,rgba(77,163,255,.12),transparent 68%);
+ pointer-events:none;
+}
+.k b{font-size:25px;letter-spacing:-.035em;margin-top:5px}
+.k small{font-size:11px}
+.card.tb{padding:18px 20px}
+.tr{padding:9px 0;border-color:rgba(117,145,190,.13)}
+.fil{border-color:rgba(117,145,190,.18);background:rgba(15,23,38,.75);border-radius:12px}
+.emp{padding:64px 20px}
+.bulk{
+ background:rgba(9,14,24,.94);border-color:#2a3b55;
+ box-shadow:0 -8px 28px rgba(0,0,0,.22);
+}
+dialog{
+ background:#0e1726;border-color:#2a3b55;
+ box-shadow:0 24px 80px rgba(0,0,0,.48);
+}
+dialog::backdrop{background:rgba(1,5,12,.76)}
+dialog form>*{margin-bottom:12px}
+textarea{background:#0a1220}
+footer{padding-top:10px;color:#687891}
+@media(max-width:760px){
+ header .wrap{gap:8px;padding-block:9px}
+ .brand{font-size:16px}.brand:before{width:30px;height:30px}
+ header .sp{display:none}
+ #upd{order:5;flex:1;min-width:100%;text-align:center}
+ .tabs{order:4;flex:1;overflow-x:auto;max-width:100%}
+ .tabs button{white-space:nowrap;padding:6px 11px}
+ header .wrap>button{font-size:12px;padding:6px 9px}
+ .legend{padding:11px 12px;gap:7px 12px}
+ main{grid-template-columns:1fr;gap:13px;padding-top:14px}
+ .bh{padding:15px 15px}
+ .leg{padding:12px 14px;gap:9px}
+ .kv{gap:15px}
+ .kv b{font-size:18px}
+}
+@media(max-width:420px){
+ .tabs button{font-size:11px;padding:6px 8px}
+ .leg{grid-template-columns:8px minmax(0,1fr) auto}
+ .sc{min-width:70px;padding:5px 6px}
+ .sc b{font-size:17px}
+ .nm{font-size:12px}
+ .pk{font-size:10px}
+ .acts .x{font-size:11px;padding:5px 8px}
+}
+
+
+/* ---------- Analytics dashboard ---------- */
+.stats-dashboard{grid-column:1/-1;display:grid;gap:16px;min-width:0}
+.stats-toolbar,.stats-card-title{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.stats-toolbar h2{font-size:22px;letter-spacing:-.03em}
+.stats-toolbar p{margin:3px 0 0;color:var(--mut);font-size:12px}
+.stats-controls{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.stats-control{display:grid;gap:4px;min-width:112px}
+.stats-control span{font-size:10px;color:var(--mut);padding-inline:3px}
+.stats-control select{width:100%;font-size:12px;padding:7px 10px}
+.stats-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.stats-kpi{min-width:0;padding:14px 15px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,color-mix(in srgb,var(--card) 94%,var(--b)),var(--card))}
+.stats-kpi>span{display:block;color:var(--mut);font-size:11px}
+.stats-kpi>b{display:block;margin-top:5px;font-size:clamp(17px,2vw,22px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stats-kpi>small{display:block;margin-top:3px;font-size:10px;line-height:1.5}
+.stats-chart-card{padding:17px 18px;min-width:0}
+.stats-card-title{align-items:center;margin-bottom:12px}
+.stats-card-title h3{margin-bottom:3px;color:var(--tx);font-size:14px}
+.stats-chart-scroll{width:100%;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:13px;background:linear-gradient(180deg,color-mix(in srgb,var(--b) 4%,var(--card)),var(--card))}
+.stats-chart-svg{display:block;width:100%;min-width:0;height:auto;overflow:visible;aspect-ratio:760/270}
+.stats-chart-empty{display:grid;place-items:center;min-height:170px;color:var(--mut);font-size:13px}
+.stats-customizer{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px}
+.stats-customizer summary{cursor:pointer;padding:12px 2px;font-size:12px;font-weight:700}
+.stats-customizer-body{border-top:1px solid var(--line);padding:10px 2px 13px}
+.stats-customizer-body p{margin:0 0 10px;color:var(--mut);font-size:11px}
+.stats-visible-options{display:flex;flex-wrap:wrap;gap:8px 18px}
+.stats-visible-options label{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer}
+.stats-visible-options input{accent-color:var(--b);width:15px;height:15px}
+.stats-table-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;min-width:0}
+.stats-table-grid.layout-one{grid-template-columns:minmax(0,1fr)}
+.stats-table-grid.layout-auto{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.stats-table-card{min-width:0;padding:14px 15px}
+.stats-table-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.stats-table-head h3{margin:0 0 2px;color:var(--tx);font-size:13px}
+.stats-table-head small{font-size:10px}
+.stats-drag-handle{flex:none;padding:4px 8px;font-size:10px;color:var(--mut);border-style:dashed;cursor:grab;touch-action:none}
+.stats-drag-handle:active{cursor:grabbing}
+.stats-table-card.drag-over{outline:2px dashed var(--b);outline-offset:2px}
+.stats-table-scroll{width:100%;min-width:0;overflow:hidden}
+.stats-data-table{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px;white-space:normal}
+.stats-data-table th{padding:7px 4px;text-align:right;color:var(--mut);font-size:9px;font-weight:600;line-height:1.45;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.stats-data-table td{padding:8px 4px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.5}
+.stats-data-table th:first-child,.stats-data-table td:first-child{width:31%}
+.stats-data-table th:not(:first-child),.stats-data-table td:not(:first-child){width:23%}
+.stats-data-table td:not(:first-child){font-size:10px}
+.stats-data-table tbody tr:last-child td{border-bottom:0}
+.stats-data-table .stats-name{white-space:normal;min-width:0;max-width:none;font-weight:600;word-break:break-word}
+.stats-rate{display:inline-block;min-width:45px}
+.stats-mini-bar{display:inline-block;vertical-align:middle;width:48px;height:4px;border-radius:5px;background:var(--line);overflow:hidden;margin-inline-start:5px}
+.stats-mini-bar i{display:block;height:100%;border-radius:5px;background:var(--b)}
+.stats-profit{font-weight:700}
+.stats-empty{text-align:center!important;color:var(--mut);padding:20px!important}
+.stats-active-card{padding:16px 18px}
+.stats-active-card h3{color:var(--tx);font-size:14px;margin-bottom:2px}
+.stats-active-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+.stats-active-grid>div{display:grid;gap:3px;padding:10px 12px;border-radius:11px;background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.stats-active-grid b{font-size:18px;font-variant-numeric:tabular-nums}
+.stats-active-grid span{font-size:10px;color:var(--mut)}
+.stats-no-tables{grid-column:1/-1;padding:22px;text-align:center;color:var(--mut);font-size:12px}
+@media(max-width:760px){.stats-table-grid{grid-template-columns:minmax(0,1fr)}.stats-toolbar{align-items:stretch}.stats-controls{width:100%}.stats-control{flex:1;min-width:100px}.stats-card-title{align-items:stretch}.stats-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-kpi{padding:12px} .stats-chart-svg{min-width:0}}
+@media(max-width:390px){.stats-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-kpi>b{font-size:16px}.stats-active-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+
+/* Analytics refinements: compact cards, collapsible sections, sorting and accessible hover tips */
+.stats-kpis{gap:8px;grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}
+.stats-kpi{padding:10px 12px;border-radius:12px;cursor:help}
+.stats-kpi>span{font-size:10px}
+.stats-kpi>b{font-size:clamp(15px,1.7vw,19px);margin-top:3px}
+.stats-kpi>small{font-size:9px}
+.stats-section{padding:13px 15px;min-width:0}
+.stats-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stats-section-head h3{font-size:13px;margin:0 0 2px;color:var(--tx)}
+.stats-section-head small{font-size:10px;color:var(--mut)}
+.stats-section-body{margin-top:12px}
+.stats-section.is-collapsed .stats-section-body,.stats-table-card.is-collapsed .stats-table-body{display:none}
+.stats-collapse{flex:none;width:27px;height:27px;padding:0;border-radius:8px;font-size:17px;line-height:1;display:grid;place-items:center}
+.stats-table-card{padding:11px 12px;border-radius:13px}
+.stats-table-head{margin-bottom:8px}
+.stats-table-head h3{font-size:12px}
+.stats-table-head small{font-size:9px}
+.stats-table-actions{display:flex;align-items:center;gap:5px}
+.stats-drag-handle{width:27px;height:27px;padding:0;display:grid;place-items:center;font-size:16px;border-radius:8px}
+.stats-reset-sort{font-size:9px;padding:5px 7px;border-radius:7px;color:var(--mut);border:1px solid var(--line);background:transparent}
+.stats-data-table{font-size:11px}
+.stats-data-table th{padding:6px 6px;font-size:9px}
+.stats-data-table td{padding:7px 6px}
+.stats-data-table .stats-name{min-width:0;max-width:none;font-size:10px}
+.stats-rate{min-width:38px}
+.stats-mini-bar{width:34px;height:3px}
+.stats-sort-button{padding:2px 0;border:0;background:transparent;color:var(--mut);font:inherit;font-weight:600;white-space:normal;line-height:1.4;cursor:pointer}
+.stats-sort-button:hover,.stats-sort-button.active{color:var(--b)}
+.stats-table-title{min-width:0}
+.stats-table-card.drag-over{box-shadow:0 0 0 2px var(--b)}
+.stats-active-grid>div{cursor:help}
+[data-tip]{position:relative}
+[data-tip]:not(button):hover{z-index:12}
+[data-tip]::after{content:attr(data-tip);position:absolute;z-index:30;right:0;bottom:calc(100% + 8px);width:max-content;max-width:min(280px,80vw);padding:8px 10px;border-radius:8px;background:var(--tx);color:var(--bg);font-size:10px;font-weight:400;line-height:1.7;white-space:normal;text-align:right;box-shadow:0 5px 20px #0003;opacity:0;visibility:hidden;transform:translateY(3px);transition:opacity .15s,transform .15s;pointer-events:none}
+[data-tip]:hover::after,[data-tip]:focus-visible::after{opacity:1;visibility:visible;transform:translateY(0)}
+.stats-sort-button[data-tip]::after{right:50%;transform:translate(50%,3px)}
+.stats-sort-button[data-tip]:hover::after{transform:translate(50%,0)}
+.stats-chart-svg[data-tip]{cursor:help}
+.stats-visible-options label{padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:color-mix(in srgb,var(--bg) 55%,transparent);transition:border-color .15s,background .15s}
+.stats-visible-options label:hover{border-color:var(--b);background:color-mix(in srgb,var(--b) 8%,var(--card))}
+.stats-visible-options input{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;border:1.5px solid var(--mut);border-radius:5px;background:var(--card);display:grid;place-items:center;cursor:pointer;transition:all .15s}
+.stats-visible-options input::after{content:"";width:8px;height:5px;border-left:2px solid white;border-bottom:2px solid white;transform:rotate(-45deg) scale(0);margin-top:-2px;transition:transform .12s}
+.stats-visible-options input:checked{background:var(--b);border-color:var(--b)}
+.stats-visible-options input:checked::after{transform:rotate(-45deg) scale(1)}
+.stats-visible-options input:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.stats-customizer[open]{padding-bottom:3px}
+.stats-customizer-body{padding-top:12px}
+@media(max-width:760px){.stats-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-table-card{padding:10px}.stats-reset-sort{font-size:8px;padding:4px 5px}}
 </style>
 </head>
 <body>
@@ -81,10 +388,10 @@ textarea{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:12px}
 <div class="legend"><span style="--c:var(--b)"><i></i>زنده و مطابق پیش‌بینی</span><span style="--c:var(--g)"><i></i>تمام‌شده و درست</span><span style="--c:var(--r)"><i></i>اشتباه</span><span style="--c:var(--o)"><i></i>زنده و نزدیک</span><span><i></i>شروع نشده</span><span>نتایج بر اساس وقت قانونی (۹۰ دقیقه)</span></div>
 <div class="tool" id="tool"><select id="srt"><option value="risk">بیشترین ریسک</option><option value="new">جدیدترین</option><option value="old">قدیمی‌ترین</option><option value="odds">بیشترین ضریب</option><option value="win">بیشترین برد احتمالی</option></select><select id="tg" hidden></select><button id="sel">انتخاب گروهی</button></div>
 <main id="app"></main>
-<footer id="ver" class="sub" dir="ltr"></footer></div>
+<footer class="sub" dir="ltr"><span id="ver"></span></footer></div>
 
 <dialog id="lg"><form id="lf"><b id="lt">ورود</b><input id="un" placeholder="نام کاربری (انگلیسی)" autocomplete="username" required><input id="pw" type="password" placeholder="رمز (حداقل ۸ کاراکتر)" autocomplete="current-password" required><input id="iv" placeholder="کد دعوت" hidden><div class="w sub" id="le"></div><button class="pri">ادامه</button><a href="#" id="sw" class="sub">حساب ندارید؟ ثبت‌نام</a></form></dialog>
-<dialog id="mp"><form onsubmit="return false"><b id="mt"></b><div class="sub">بازی را از نتایج منابع انتخاب کنید تا برای همهٔ بلیت‌ها یادش بماند.</div><input id="mq" placeholder="جستجوی اسم تیم در منابع"><div id="ml"></div><button type="button" id="mc">بستن</button></form></dialog>
+<dialog id="mp"><form onsubmit="return false"><b id="mt"></b><div class="sub">یک بازی را از چند منبع انتخاب کنید. زمان شروع منابع باید حداکثر ۳ ساعت اختلاف داشته باشد.</div><input id="mq" placeholder="جستجوی اسم تیم در منابع"><div id="ms" class="sub"></div><div id="ml"></div><div class="row"><button type="button" class="pri" id="mok">ثبت منابع انتخاب‌شده</button><button type="button" id="mc">انصراف</button></div></form></dialog>
 <dialog id="ad"><form onsubmit="return false">
  <b id="adt">افزودن بلیت</b>
  <select id="md"><option value="p">چسباندن متن بلیت (از سایت شرط‌بندی)</option><option value="f">فرم دستی، بازی به بازی</option><option value="m">متنی دستی (هر خط یک بازی)</option></select>
@@ -129,7 +436,7 @@ const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PUB=new URLSearchParams(location.search).get('s');
-const SN={espn:'ESPN',sofa:'Sofascore',fd:'football-data',apif:'API-Football',tsdb:'TheSportsDB'};
+const SN={espn:'ESPN',sofa:'Sofascore',fd:'football-data',apif:'API-Football',tsdb:'TheSportsDB',sportscore:'SportScore',openligadb:'OpenLigaDB',soccerdata:'Soccer Data',forebet:'Forebet'};
 let OPEN;try{OPEN=new Set(JSON.parse(ls.g('open')||'[]'))}catch(e){OPEN=new Set()}
 let SORT=ls.g('srt')||'risk',FIL=null,SEL=null,TAG='',CLS='';
 let KEY=ls.g('tok')||'',D={bets:[]},LV=[],SRC=[],tab='act',tmr,dirty=0,at=null,started=0;
@@ -142,37 +449,44 @@ const save=()=>{clearTimeout(tmr);tmr=setTimeout(()=>api('/api/data',{method:'PU
 async function init(){try{D=await api('/api/data');D.trash=(D.trash||[]).filter(b=>Date.now()-b.del<30*864e5);render();api('/api/settings').then(j=>{TGON=!!(j.on&&j.hasToken)}).catch(()=>{});await live();if(!started){started=1;sched()}}
  catch(e){if(e.u){$('#lg').showModal()}else banner('خطا در اتصال به سرور یا دیتابیس: '+e.message)}}
 let needMore=0;
-const unmatched=()=>D.bets.some(b=>!b.arch&&b.legs.some(l=>!l.fin&&!l.ov&&!LV.some(e=>mt(l,e))));
+const unmatchedLegs=()=>{const seen=new Set(),out=[];D.bets.filter(b=>!b.arch).forEach(b=>b.legs.forEach(l=>{if(l.fin||l.ov||LV.some(e=>mt(l,e)))return;const k=l.home+'|'+l.away;if(!seen.has(k)){seen.add(k);out.push(l)}}));return out.slice(0,8)};
+const unmatched=()=>unmatchedLegs().length>0;
 async function live(){
  if(D.bets.some(b=>!b.arch&&b.legs.some(l=>!l.fin&&!l.ov))){
-  try{const j=await(await fetch(BASE+'/api/live'+(needMore?'?apif=1':''))).json();LV=j.events;SRC=j.sources;at=new Date();
+  try{const params=new URLSearchParams();if(needMore)params.set('apif','1');const pending=unmatchedLegs();if(pending.length)params.set('lookup',pending.map(l=>l.home+'~'+l.away).join('|'));
+   const j=await(await fetch(BASE+'/api/live'+(params.toString()?'?'+params.toString():''))).json();LV=j.events;SRC=j.sources;at=new Date();
    const nm=unmatched();if(nm&&!needMore){needMore=1;return live()}needMore=nm?1:0}
   catch(e){banner('دریافت نتایج زنده ناموفق بود')}}
  render()}
 
 // ---------- تطبیق نام تیم ----------
-const fold=s=>s.toLowerCase().replace(/æ/g,'ae').replace(/[øö]/g,'o').replace(/ß/g,'ss').replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ');
+const fold=s=>String(s == null ? '' : s).toLowerCase().replace(/æ/g,'ae').replace(/[øö]/g,'o').replace(/ß/g,'ss').replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ');
 const STOP=new Set('fc afc cf sc ac as fk sk bk if real club the city united cd rc ad us kaa krc rsc'.split(' '));
 const AL=[['crvena zvezda','red star'],['inter milan','internazionale'],['athletic bilbao','athletic club'],['olympiacos','olympiakos'],['ofk belgrade','ofk beograd'],['heart of midlothian','hearts'],['prague','praha']];
 const TC={};const tk=s=>TC[s]||(TC[s]=(f=>(f+' '+AL.filter(a=>f.includes(a[0])).map(a=>a[1]).join(' ')).split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)))(fold(s)));
-const same=(a,b)=>{const x=tk(a),y=tk(b);return x.some(w=>y.some(v=>v==w||(w.length>4&&v.length>4&&w.slice(0,5)==v.slice(0,5))))};
+const same=(a,b)=>{if(a==null||b==null)return false;const x=tk(a),y=tk(b);return x.some(w=>y.some(v=>v==w||(w.length>4&&v.length>4&&w.slice(0,5)==v.slice(0,5))))};
 
 // ---------- ترکیب منابع (رأی‌گیری) ----------
 const YB=/\b(u\d{2}|ii|iii|b|w|women|reserves?|youth|juniors?|academy)\b/;
 const yb=n=>YB.test(fold(n));
-const mt=(l,e)=>l.map?(e.home==l.map.h&&e.away==l.map.a):(same(l.home,e.home)&&same(l.away,e.away)&&yb(e.home)==yb(l.home)&&yb(e.away)==yb(l.away));
+const mt=(l,e)=>{if(!l||!e)return false;if(Array.isArray(l.map)&&l.map.length)return l.map.some(m=>m.s?(m.s===e.s&&m.h===e.home&&m.a===e.away):(m.h===e.home&&m.a===e.away));if(l.map&&!Array.isArray(l.map))return e.home==l.map.h&&e.away==l.map.a;return same(l.home,e.home)&&same(l.away,e.away)&&yb(e.home)==yb(l.home)&&yb(e.away)==yb(l.away)};
 const CC=new Map();const cons=l=>{if(!CC.has(l))CC.set(l,cons0(l));return CC.get(l)};
 function cons0(l){
  if(l.ov)return{h:l.ov.h,a:l.ov.a,w:l.ov.w,st:l.ov.f?'post':'in',min:l.ov.m||45,man:1,clk:l.ov.f?'پایان (دستی)':'زنده (دستی)'};
  if(l.fin&&l.fin.t&&new Date(l.fin.t)>Date.now()){delete l.fin;dirty=1}
  if(l.fin)return{h:l.fin.h,a:l.fin.a,w:l.fin.w,st:'post',t:l.fin.t&&new Date(l.fin.t),clk:'پایان',fin:1};
- const H0=LV.filter(e=>mt(l,e));if(!H0.length)return null;
- const bs={};H0.forEach(e=>{const d=Math.abs(new Date(e.t)-Date.now())||0;if(!bs[e.s]||d<bs[e.s].d)bs[e.s]={e,d}});
+ const H0=LV.filter(e=>mt(l,e)&&Number.isFinite(Date.parse(e.t)));if(!H0.length)return null;
+ // Anchor consensus to one fixture; never combine same-team events from different kickoffs.
+ const mapped=Array.isArray(l.map)?l.map:[],preferred=mapped.map(m=>Date.parse(m.t)).filter(Number.isFinite),target=preferred.length?preferred[0]:Date.now();
+ const anchor=H0.slice().sort((a,b)=>Math.abs(Date.parse(a.t)-target)-Math.abs(Date.parse(b.t)-target))[0],kick=Date.parse(anchor.t);
+ const sameFixture=H0.filter(e=>Math.abs(Date.parse(e.t)-kick)<=6*36e5),bs={};
+ sameFixture.forEach(e=>{const d=Math.abs(Date.parse(e.t)-kick);if(!bs[e.s]||d<bs[e.s].d)bs[e.s]={e,d}});
  const H=Object.values(bs).map(v=>v.e),g={};
  H.forEach(e=>(g[e.h+'-'+e.a]=g[e.h+'-'+e.a]||[]).push(e));
  const G=Object.values(g).sort((a,b)=>b.length-a.length||a[0].p-b[0].p),r=G[0][0];
  const fut=r.st=='post'&&r.t&&new Date(r.t)>Date.now()+6e4;
- return{h:r.h,a:r.a,st:fut?'pre':r.st,clk:r.pp?'تعویق/لغو':r.clk,min:r.min,t:r.t&&new Date(r.t),over:r.over,w:r.w,aet:r.aet,pp:r.pp,lg:r.lg||(H.find(e=>e.lg)||{}).lg,goals:r.goals,ref:r.home+' – '+r.away,
+ const meta=k=>r[k]||(H.find(e=>e[k])||{})[k]||'';
+ return{h:r.h,a:r.a,st:fut?'pre':r.st,clk:r.pp?'تعویق/لغو':r.clk,min:r.min,t:r.t&&new Date(r.t),over:r.over,w:r.w,aet:r.aet,pp:r.pp,lg:r.lg||(H.find(e=>e.lg)||{}).lg,homeLogo:meta('homeLogo'),awayLogo:meta('awayLogo'),leagueLogo:meta('leagueLogo'),country:meta('country'),countryCode:meta('countryCode'),tournament:meta('tournament'),round:meta('round'),goals:r.goals,ref:r.home+' – '+r.away,
   src:G.map(g=>[[...new Set(g.map(e=>SN[e.s]||e.s))].join('+'),g[0].h+'-'+g[0].a]),cf:G.length>1}}
 
 // ---------- ارزیابی پیش‌بینی ----------
@@ -220,6 +534,18 @@ const OCL={HW:'نیم‌برد',P:'بازگشت وجه',HL:'نیم‌باخت'};
 const lbl=(p,x)=>{if(!x||p.includes('&')||p[0]=='Q'||!(x.st=='post'||x.over))return'';const o=chk(p,x.h,x.a)[3];return OCL[o]?' · '+OCL[o]:''};
 const fac=(l,x)=>{if(!x||l.pick.includes('&')||l.pick[0]=='Q'||!(x.st=='post'||x.over))return 1;const o=chk(l.pick,x.h,x.a)[3],O=+l.odds;return o=='HW'?(O+1)/2/O:o=='P'?1/O:o=='HL'?.5/O:1};
 const fmtT=t=>t&&!isNaN(t)?t.toLocaleString('fa-IR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'زمان نامشخص';
+const safeImg=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
+const flagOf=c=>{const s=String(c||'').trim().toUpperCase();return /^[A-Z]{2}$/.test(s)?String.fromCodePoint(...[...s].map(x=>127397+x.charCodeAt(0))):''};
+const initials=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+const teamLogo=(url,name)=>{const u=safeImg(url),fallback='<span class="team-logo fallback"'+(u?' hidden':'')+'>'+esc(initials(name))+'</span>';return u?'<img class="team-logo" src="'+esc(u)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false">'+fallback:fallback};
+const matchIdentity=(x,home,away,leagueFallback='')=>{
+ const league=x&&(x.lg||leagueFallback||x.tournament)||'';
+ const meta=x&&(league||x.country||x.round||x.leagueLogo)
+  ? '<div class="match-meta">'+(x.leagueLogo?'<img class="league-logo" src="'+esc(safeImg(x.leagueLogo))+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'')+(league?'<span class="league-name">'+esc(league)+'</span>':'')+(x.country?'<span class="country-name">'+esc(flagOf(x.countryCode))+' '+esc(x.country)+'</span>':'')+(x.round?'<span class="round-name">'+esc(x.round)+'</span>':'')+'</div>'
+  : '';
+ return meta+'<div class="match-teams"><span class="team-side home-side">'+teamLogo(x&&x.homeLogo,home)+'<b>'+esc(home)+'</b></span><span class="team-separator">vs</span><span class="team-side away-side">'+teamLogo(x&&x.awayLogo,away)+'<b>'+esc(away)+'</b></span></div>';
+};
+
 const COL={g:'var(--g)',b:'var(--b)',o:'var(--o)',r:'var(--r)',n:'var(--line)'};
 
 // ---------- نمایش ----------
@@ -242,11 +568,11 @@ function view(b,pub){
  const open=pub||OPEN.has(b.id),id=b.id;
  const row=z=>{const x=z.x,l=z.l;
   const sc=x&&x.st!='pre'?`<b>${x.h}–${x.a}</b><small>${stt(x)}</small>`:`<b>–</b><small>${x?(x.pp?'تعویق/لغو شده':fmtT(x.t)):(at?'در منابع نیست':'…')}</small>`;
-  const nmx=x?.src?x.src[0][0]:'',bd=x?.man?'<small>منبع: دستی</small>':x?.fin?'<small>منبع: ذخیره‌شده</small>':x?.src?(x.cf?'<small class="w">⚠ اختلاف: '+x.src.map(q=>esc(q[0])+' '+q[1]).join(' | ')+'</small>':`<small class="${nmx.includes('+')?'v':''}">${nmx.includes('+')?'✓ ':''}${esc(nmx)}</small>`):'';
-  const lk=pub?'':!x&&at&&!l.ov&&!l.fin?`<a href="#" class="lk" data-k="map" data-b="${id}" data-l="${z.i}">انتخاب دستی بازی</a>`:x?.man&&x.st=='in'?`<a href="#" class="lk" data-k="fin" data-b="${id}" data-l="${z.i}">ثبت نتیجهٔ نهایی</a>`:'';
+  const lk=pub?'':at&&!l.ov&&!l.fin?`<a href="#" class="lk map-action" data-k="map" data-b="${id}" data-l="${z.i}">${Array.isArray(l.map)&&l.map.length?'ویرایش منابع بازی':'انتخاب دستی بازی'}</a>`:x?.man&&x.st=='in'?`<a href="#" class="map-action" data-k="fin" data-b="${id}" data-l="${z.i}">ثبت نتیجهٔ نهایی</a>`:'';
+  const bd=x?.man?'<small>منبع: دستی</small>':x?.fin?'<small>منبع: ذخیره‌شده</small>':x?.src?`<span class="source-wrap"><button type="button" class="source-trigger" aria-expanded="false">منابع</button><span class="source-pop" role="tooltip"><strong>${x.cf?'منابع و نتایج متفاوت':'منابع دریافت نتیجه'}</strong>${x.src.map(q=>`<span class="source-group"><span class="source-names">${q[0].split('+').map(n=>`<i>${esc(n)}</i>`).join('')}</span><small>${esc(q[1])}</small></span>`).join('')}</span></span>`:'';
   const gl=x&&x.goals&&x.goals.length?`<div class="gl">${x.goals.map(g=>'⚽ '+esc(g.m)+' '+esc(g.n)+(g.f?' ('+g.f+')':'')).join(' · ')}</div>`:'';
   return `<div class="leg${FIL&&FIL.g==gk(l)?' hl':''}"><i class="dot c-${z.c}${x?.st=='in'?' live':''}"></i>
-  <div><div class="nm">${esc(l.home)} – ${esc(l.away)}</div><div class="pk">${esc(pickTxt(l.pick,l))} · ${(+l.odds).toFixed(2)}${lbl(l.pick,x)}</div>${gl}</div>
+  <div class="match-info">${matchIdentity(x,l.home,l.away,l.lg)}<div class="pk">${esc(pickTxt(l.pick,l))} · ${(+l.odds).toFixed(2)}${lbl(l.pick,x)}</div>${gl}</div>
   <div class="sc"${pub?'':` tabindex="0" role="button" title="${esc(x?.ref?'تطبیق با: '+x.ref+' (کلیک = ورود دستی نتیجه)':'ورود دستی نتیجه')}" data-b="${id}" data-l="${z.i}"`}>${sc}${bd}${lk}</div></div>`};
  const acts=pub?'':`<div class="acts"><button class="x" data-a="tg" data-b="${id}" aria-expanded="${open}">${open?'بستن جزئیات ▴':'جزئیات بازی‌ها ▾'}</button><button class="x" data-a="ed" data-b="${id}">ویرایش</button><button class="x" data-a="co" data-b="${id}">کش‌اوت</button>
   <button class="x" data-a="sh" data-b="${id}">${b.share?'کپی لینک':'اشتراک‌گذاری'}</button>${b.share?`<button class="x" data-a="us" data-b="${id}">لغو اشتراک</button>`:''}
@@ -271,21 +597,183 @@ function brisk(b){let s=0,dead=0,all=1,wr=0,wl=0;const now=Date.now();
 
 const mkt=p=>p.includes('&')?'ترکیبی':/^(1|2|X)$/.test(p)?'برد/مساوی':/^(1X|X2|12)$/.test(p)?'شانس دوگانه':/^[OU]/.test(p)?'مجموع گل':/^[HA][OU]/.test(p)?'گل تیمی':/^B[YN]$/.test(p)?'هر دو گل':/^Q/.test(p)?'صعود':/^AH/.test(p)?'هندیکپ':'گل دقیق';
 const band=o=>o<1.2?'زیر 1.20':o<1.5?'1.20 تا 1.49':o<2?'1.50 تا 1.99':'2.00 به بالا';
-function chart(M){const ks=Object.keys(M).sort();if(!ks.length)return'<p class="sub">هنوز بلیت تمام‌شده‌ای نیست</p>';
- const mx=Math.max(1,...ks.map(k=>Math.abs(M[k]))),w=Math.max(300,ks.length*56),z=75;
- return `<div class="chw"><svg class="ch" viewBox="0 0 ${w} 160" style="min-width:${w}px" role="img" aria-label="سود و زیان ماهانه"><line x1="0" x2="${w}" y1="${z}" y2="${z}" stroke="var(--line)"/>${ks.map((k,i)=>{const v=M[k],h=Math.abs(v)/mx*55,x=i*56+10,y=v>=0?z-h:z;
-  return `<rect x="${x}" y="${y}" width="36" height="${Math.max(h,1)}" rx="4" fill="var(--${v>=0?'g':'r'})"/><text x="${x+18}" y="${v>=0?y-4:y+h+11}" font-size="10" text-anchor="middle" fill="var(--tx)">${v.toFixed(1)}</text><text x="${x+18}" y="154" font-size="10" text-anchor="middle" fill="var(--mut)">${k}</text>`}).join('')}</svg></div>`}
+
+const STATS_PREF_KEY='betslip.stats.layout.v2';
+const STATS_TABLES=[
+ ['market','درستی بر اساس نوع بازار','leg'],
+ ['odds','درستی بر اساس ضریب','leg'],
+ ['league','عملکرد بر اساس لیگ','leg'],
+ ['size','عملکرد بر اساس تعداد بازی بلیت','ticket'],
+ ['weekday','عملکرد بر اساس روز هفته','ticket'],
+ ['tags','عملکرد بر اساس برچسب','ticket']
+];
+const statsDefaults={range:'all',gran:'month',metric:'profit',chart:'bar',layout:'two',order:STATS_TABLES.map(x=>x[0]),visible:{},collapsed:{},sort:{}};
+function statsPrefs(){
+ let saved={};try{saved=JSON.parse(ls.g(STATS_PREF_KEY)||'{}')||{}}catch(e){}
+ const p=Object.assign({},statsDefaults,saved);
+ p.order=Array.isArray(p.order)?p.order.filter(x=>STATS_TABLES.some(t=>t[0]===x)):statsDefaults.order.slice();
+ STATS_TABLES.forEach(t=>{if(!p.order.includes(t[0]))p.order.push(t[0])});
+ p.visible=Object.assign({},p.visible||{});p.collapsed=Object.assign({},p.collapsed||{});p.sort=Object.assign({},p.sort||{});
+ STATS_TABLES.forEach(t=>{if(typeof p.visible[t[0]]!=='boolean')p.visible[t[0]]=true;if(typeof p.collapsed[t[0]]!=='boolean')p.collapsed[t[0]]=false;if(!p.sort[t[0]])p.sort[t[0]]={field:'count',dir:'desc'}});
+ ['kpis','chart','active'].forEach(k=>{if(typeof p.collapsed[k]!=='boolean')p.collapsed[k]=false});
+ return p;
+}
+function saveStatsPrefs(p){ls.s(STATS_PREF_KEY,JSON.stringify(p))}
+const statsNum=(n,d)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:d==null?2:d});
+const statsSign=n=>(n>0?'+':'')+statsNum(n);
+const statsDate=t=>new Date(t).toLocaleDateString('fa-IR-u-nu-latn',{month:'short',day:'numeric'});
+const statsMonth=t=>new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'short'}).format(new Date(t));
+function statsBucket(t,gran){
+ const d=new Date(t);
+ if(gran==='day')return{k:d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),label:statsDate(d),time:+new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+ if(gran==='week'){const s=new Date(d.getFullYear(),d.getMonth(),d.getDate());s.setDate(s.getDate()-((s.getDay()+1)%7));return{k:s.getFullYear()+'-'+(s.getMonth()+1)+'-'+s.getDate(),label:'هفتهٔ '+statsDate(s),time:+s}}
+ const s=new Date(d.getFullYear(),d.getMonth(),1);
+ return{k:s.getFullYear()+'-'+(s.getMonth()+1),label:statsMonth(s),time:+s};
+}
+function statsGroup(items,keyOf){
+ const map=new Map();
+ items.forEach(item=>{
+  const key=String(keyOf(item)||'نامشخص');
+  if(!map.has(key))map.set(key,{label:key,count:0,wins:0,profit:0,odds:0,stake:0});
+  const row=map.get(key);row.count++;if(item.won)row.wins++;
+  row.profit+=Number(item.profit)||0;row.odds+=Number(item.odds)||0;row.stake+=Number(item.stake)||0;
+ });
+ return Array.from(map.values()).sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label));
+}
+function statsTableCard(id,title,rows,kind,P){
+ const sort=P.sort[id]||{field:'count',dir:'desc'},dir=sort.dir==='asc'?1:-1;
+ const fields=kind==='leg'?[['label','دسته‌بندی'],['count','تعداد شرط'],['accuracy','دقت'],['odds','میانگین ضریب']]:[['label','دسته‌بندی'],['count','تعداد بلیت'],['accuracy','درصد برد'],['profit','سود / زیان']];
+ const sorted=rows.slice().sort((a,b)=>{
+  let av=sort.field==='label'?a.label:sort.field==='accuracy'?(a.count?a.wins/a.count*100:0):sort.field==='odds'?(a.count?a.odds/a.count:0):a[sort.field];
+  let bv=sort.field==='label'?b.label:sort.field==='accuracy'?(b.count?b.wins/b.count*100:0):sort.field==='odds'?(b.count?b.odds/b.count:0):b[sort.field];
+  if(typeof av==='string')return av.localeCompare(bv,'fa')*dir;
+  return ((Number(av)||0)-(Number(bv)||0))*dir;
+ });
+ const head=fields.map(([key,label])=>'<th><button type="button" class="stats-sort-button'+(sort.field===key?' active':'')+'" data-stat-sort="'+id+'" data-sort-field="'+key+'" data-tip="مرتب‌سازی '+label+'؛ برای تغییر جهت دوباره کلیک کنید">'+label+(sort.field===key?(sort.dir==='asc'?' ↑':' ↓'):' ↕')+'</button></th>').join('');
+ const body=sorted.length?sorted.slice(0,20).map(r=>{
+  const rate=r.count?r.wins/r.count*100:0;
+  const last=kind==='leg'?'<td>'+statsNum(r.count?r.odds/r.count:0,2)+'</td>':'<td class="stats-profit" style="color:'+(r.profit>=0?'var(--g)':'var(--r)')+'">'+statsSign(r.profit)+'</td>';
+  return '<tr><td class="stats-name">'+esc(r.label)+'</td><td>'+r.count+'</td><td><span class="stats-rate">'+statsNum(rate,1)+'٪</span><span class="stats-mini-bar"><i style="width:'+Math.max(0,Math.min(100,rate))+'%"></i></span></td>'+last+'</tr>';
+ }).join(''):'<tr><td colspan="4" class="stats-empty">در این بازه داده‌ای برای نمایش وجود ندارد.</td></tr>';
+ const collapsed=!!P.collapsed[id];
+ return '<article class="card stats-table-card'+(collapsed?' is-collapsed':'')+'" data-stat-card="'+id+'"'+(!P.visible[id]?' hidden':'')+'><div class="stats-table-head"><div class="stats-table-title"><h3>'+title+'</h3><small>'+rows.length+' گروه · مرتب‌سازی: '+(fields.find(x=>x[0]===sort.field)?.[1]||'تعداد')+'</small></div><div class="stats-table-actions"><button type="button" class="stats-reset-sort" data-stat-reset="'+id+'" data-tip="بازنشانی مرتب‌سازی این جدول به حالت پیش‌فرض">بازنشانی ترتیب</button><button type="button" class="stats-collapse" data-stat-collapse="'+id+'" aria-expanded="'+(!collapsed)+'" data-tip="'+(collapsed?'باز کردن':'جمع کردن')+' جدول">'+(collapsed?'＋':'−')+'</button><button type="button" class="stats-drag-handle" draggable="true" data-stat-drag="'+id+'" title="برای تغییر جایگاه جدول بکشید" aria-label="جابجایی جدول">⠿</button></div></div><div class="stats-table-body"><div class="stats-table-scroll"><table class="stats-data-table"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div></div></article>';
+}
+function statsChart(points,metric,type){
+ if(!points.length)return '<div class="stats-chart-empty">برای این بازه هنوز بلیت تمام‌شده‌ای ثبت نشده است.</div>';
+ const W=760,H=270,pl=58,pr=18,pt=18,pb=48,pw=W-pl-pr,ph=H-pt-pb;
+ const values=points.map(p=>p.value);
+ let lo=Math.min.apply(null,values),hi=Math.max.apply(null,values);
+ if(metric==='profit'||metric==='cumulative'){lo=Math.min(0,lo);hi=Math.max(0,hi)}
+ if(lo===hi){lo-=1;hi+=1}
+ const pad=(hi-lo)*.08;if(metric!=='profit'&&metric!=='cumulative'){lo=Math.max(0,lo-pad);hi+=pad}
+ const y=v=>pt+(hi-v)/(hi-lo)*ph;
+ const x=i=>pl+(points.length===1?pw/2:i/(points.length-1)*pw);
+ const zero=(lo<=0&&hi>=0)?y(0):pt+ph;
+ const fmt=v=>statsNum(v,metric==='winRate'||metric==='roi'?1:2)+(metric==='winRate'||metric==='roi'?'٪':'');
+ const ticks=Array.from({length:5},(_,i)=>hi-(hi-lo)*i/4);
+ const grid=ticks.map((v,i)=>'<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)" stroke-opacity="'+(i===4?'.8':'.65')+'" stroke-dasharray="2 6"/><text x="'+(pl-10)+'" y="'+(y(v)+4)+'" text-anchor="end" fill="var(--mut)" font-size="10">'+fmt(v)+'</text>').join('');
+ const labelStep=Math.max(1,Math.ceil(points.length/7));
+ const labels=points.map((p,i)=>i%labelStep===0||i===points.length-1?'<text x="'+x(i)+'" y="'+(H-15)+'" text-anchor="middle" fill="var(--mut)" font-size="10">'+esc(p.label)+'</text>':'').join('');
+ let marks='';
+ if(type==='bar'){
+  const slot=pw/points.length,bw=Math.max(3,Math.min(30,slot*.62));
+  marks=points.map((p,i)=>{const yy=y(p.value),top=Math.min(yy,zero),height=Math.max(2,Math.abs(zero-yy)),color=p.value>=0?'var(--g)':'var(--r)';return '<rect x="'+(x(i)-bw/2)+'" y="'+top+'" width="'+bw+'" height="'+height+'" rx="'+Math.min(5,bw/2)+'" fill="'+(metric==='winRate'?'url(#statsLineGradient)':color)+'" opacity=".92"><title>'+esc(p.label)+': '+fmt(p.value)+' · '+p.count+' بلیت</title></rect>'}).join('');
+ }else{
+  const d=points.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.value).toFixed(1)).join(' ');
+  const area=d+' L'+x(points.length-1)+' '+zero+' L'+x(0)+' '+zero+' Z';
+  marks=(type==='area'?'<path d="'+area+'" fill="url(#statsAreaGradient)"/>':'')+'<path d="'+d+'" fill="none" stroke="url(#statsLineGradient)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'+points.map((p,i)=>'<circle cx="'+x(i)+'" cy="'+y(p.value)+'" r="'+(points.length>24?2.5:4)+'" fill="var(--card)" stroke="var(--b)" stroke-width="2.5"><title>'+esc(p.label)+': '+fmt(p.value)+' · '+p.count+' بلیت</title></circle>').join('');
+ }
+ const defs='<defs><linearGradient id="statsLineGradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="var(--b)"/><stop offset="100%" stop-color="var(--g)"/></linearGradient><linearGradient id="statsAreaGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--b)" stop-opacity=".28"/><stop offset="100%" stop-color="var(--b)" stop-opacity=".015"/></linearGradient></defs>';
+ return '<div class="stats-chart-scroll"><svg class="stats-chart-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="نمودار آماری">'+defs+grid+'<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+zero+'" y2="'+zero+'" stroke="var(--mut)" stroke-opacity=".55" stroke-width="1.2"/>'+marks+labels+'</svg></div>';
+}
 function stats2(){
- const H=D.bets.filter(b=>b.arch&&(b.res=='won'||b.res=='lost')),W=H.filter(b=>b.res=='won');
- const st=H.reduce((s,b)=>s+ +b.stake,0),rt=W.reduce((s,b)=>s+b.stake*b.odds,0);
- const k=(t,v,c)=>`<div class="card k"><small>${t}</small><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
- const T={},B={},Lg={},M={};
- D.bets.forEach(b=>b.legs.forEach(l=>{if(!l.fin)return;const ok=ev(l.pick,{...l.fin,st:'post'})[0]=='g';
-  [[T,mkt(l.pick)],[B,band(l.odds)],[Lg,l.lg||'نامشخص']].forEach(([o,n])=>{(o[n]=o[n]||[0,0])[1]++;if(ok)o[n][0]++})}));
- H.forEach(b=>{const d=new Date(b.arch),m=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');M[m]=(M[m]||0)+(b.res=='won'?b.stake*b.odds-b.stake:-b.stake)});
- const tbl=(t,o)=>`<div class="card tb"><h3>${t}</h3>${Object.entries(o).sort((p,q)=>q[1][1]-p[1][1]).map(([n,[w,c]])=>`<div class="tr"><span>${esc(n)}</span><span class="sub">${w} از ${c}</span><b>${Math.round(w/c*100)}%</b></div>`).join('')||'<p class="sub">هنوز داده‌ای نیست</p>'}</div>`;
- return `<div class="kpis">${k('بلیت تمام‌شده',H.length)}${k('برنده',W.length,'var(--g)')}${k('بازنده',H.length-W.length,'var(--r)')}${k('درصد برد',(H.length?Math.round(W.length/H.length*100):0)+'%')}${k('مجموع شرط',st.toFixed(2))}${k('بازگشت',rt.toFixed(2))}${k('سود/زیان',(rt-st).toFixed(2),rt-st>=0?'var(--g)':'var(--r)')}</div>
- <div class="card tb" style="grid-column:1/-1"><h3>سود و زیان ماهانه (USDT، بر اساس ماه بایگانی)</h3>${chart(M)}</div>`+tbl('درصد درستی هر نوع بازار',T)+tbl('درصد درستی بر اساس ضریب',B)+tbl('درصد درستی هر لیگ',Lg)}
+ const P=statsPrefs(),now=Date.now(),limit=P.range==='all'?0:now-(Number(P.range)||0)*864e5;
+ const all=(D.bets||[]).filter(b=>b.arch&&(b.res==='won'||b.res==='lost')).map(b=>{
+  const stake=Number(b.stake)||0,odds=Number(b.odds)||0,won=b.res==='won',time=Number(b.sett||b.arch||b.created)||0,returned=won?stake*odds:0;
+  return{b,stake,odds,won,time,returned,profit:returned-stake};
+ }).filter(x=>x.time>=limit).sort((a,b)=>a.time-b.time);
+ const n=all.length,wins=all.filter(x=>x.won),losses=n-wins.length;
+ const stake=all.reduce((s,x)=>s+x.stake,0),returned=all.reduce((s,x)=>s+x.returned,0),profit=returned-stake,roi=stake?profit/stake*100:0;
+ const avgOdds=n?all.reduce((s,x)=>s+x.odds,0)/n:0,avgStake=n?stake/n:0,avgLegs=n?all.reduce((s,x)=>s+x.b.legs.length,0)/n:0;
+ const best=n?Math.max.apply(null,all.map(x=>x.profit)):0,worst=n?Math.min.apply(null,all.map(x=>x.profit)):0;
+ let run=0,peak=0,drawdown=0,current=0,maxWin=0,maxLoss=0,streakType='';
+ all.forEach(x=>{run+=x.profit;peak=Math.max(peak,run);drawdown=Math.max(drawdown,peak-run);const t=x.won?'win':'loss';if(t===streakType)current++;else{streakType=t;current=1}if(t==='win')maxWin=Math.max(maxWin,current);else maxLoss=Math.max(maxLoss,current)});
+ const currentStreak=all.length?(streakType==='win'?current:-current):0;
+ const legRows=[];
+ all.forEach(x=>x.b.legs.forEach(l=>{
+  if(!l.fin)return;
+  let won=false;try{won=ev(l.pick,Object.assign({},l.fin,{st:'post'}))[0]==='g'}catch(e){}
+  legRows.push({l,b:x.b,won,odds:Number(l.odds)||0});
+ }));
+ const legWins=legRows.filter(x=>x.won).length,legAccuracy=legRows.length?legWins/legRows.length*100:0;
+ const implied=legRows.length?legRows.reduce((s,x)=>s+(x.odds>1?1/x.odds:0),0)/legRows.length*100:0;
+ const active=(D.bets||[]).filter(b=>!b.arch),activeStake=active.reduce((s,b)=>s+(Number(b.stake)||0),0),activeReturn=active.reduce((s,b)=>s+(Number(b.win)||0),0);
+ const gran=P.gran==='auto'?(P.range==='all'||Number(P.range)>90?'month':Number(P.range)>30?'week':'day'):P.gran;
+ const buckets=new Map();
+ all.forEach(x=>{
+  const q=statsBucket(x.time,gran);
+  if(!buckets.has(q.k))buckets.set(q.k,{label:q.label,time:q.time,profit:0,stake:0,returned:0,count:0,wins:0});
+  const v=buckets.get(q.k);v.profit+=x.profit;v.stake+=x.stake;v.returned+=x.returned;v.count++;if(x.won)v.wins++;
+ });
+ const B=Array.from(buckets.values()).sort((a,b)=>a.time-b.time);
+ let cumulative=0;
+ const points=B.map(b=>{cumulative+=b.profit;let value=b.profit;
+  if(P.metric==='cumulative')value=cumulative;
+  else if(P.metric==='winRate')value=b.count?b.wins/b.count*100:0;
+  else if(P.metric==='roi')value=b.stake?b.profit/b.stake*100:0;
+  else if(P.metric==='stake')value=b.stake;
+  else if(P.metric==='return')value=b.returned;
+  return{label:b.label,value,count:b.count,profit:b.profit};
+ });
+ const metricNames={profit:'سود / زیان هر دوره',cumulative:'سود / زیان تجمعی',winRate:'درصد برد',roi:'بازده سرمایه (ROI)',stake:'مبلغ کل شرط‌ها',return:'مبلغ بازگشتی'};
+ const rangeOptions=[['7','۷ روز اخیر'],['30','۳۰ روز اخیر'],['90','۹۰ روز اخیر'],['365','یک سال اخیر'],['all','همهٔ زمان‌ها']];
+ const granOptions=[['auto','خودکار'],['day','روزانه'],['week','هفتگی'],['month','ماهانه']];
+ const metricOptions=[['profit','سود / زیان'],['cumulative','سود / زیان تجمعی'],['winRate','درصد برد'],['roi','ROI'],['stake','مبلغ شرط‌ها'],['return','مبلغ بازگشتی']];
+ const chartOptions=[['bar','ستونی'],['line','خطی'],['area','ناحیه‌ای']];
+ const select=(key,opts,value,label)=>'<label class="stats-control"><span>'+label+'</span><select data-stats-setting="'+key+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===value?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>';
+ const kpi=(value,label,note,color,tip)=>'<article class="stats-kpi" data-tip="'+esc(tip||note||label)+'"><span>'+label+'</span><b'+(color?' style="color:'+color+'"':'')+'>'+value+'</b>'+(note?'<small>'+note+'</small>':'')+'</article>';
+ const section=(id,title,subtitle,content)=>{const closed=!!P.collapsed[id];return '<section class="card stats-section'+(closed?' is-collapsed':'')+'" data-stat-section="'+id+'"><div class="stats-section-head"><div><h3>'+title+'</h3><small>'+subtitle+'</small></div><button type="button" class="stats-collapse" data-stat-collapse="'+id+'" aria-expanded="'+(!closed)+'" data-tip="'+(closed?'باز کردن':'جمع کردن')+' بخش">'+(closed?'＋':'−')+'</button></div><div class="stats-section-body">'+content+'</div></section>'};
+ const streakLabel=currentStreak>0?currentStreak+' برد پیاپی':currentStreak<0?Math.abs(currentStreak)+' باخت پیاپی':'—';
+ const qualityNote=legRows.length?'برتری نسبت به احتمال ضمنی ضرایب: '+(legAccuracy-implied>0?'+':'')+statsNum(legAccuracy-implied,1)+' واحد درصد':'برای محاسبه به نتایج بازی‌های بایگانی‌شده نیاز است.';
+ const kpis='<div class="stats-kpis">'+
+  kpi(statsNum(n,0),'بلیت تسویه‌شده',wins.length+' برد · '+losses+' باخت',null,'تعداد بلیت‌هایی که نتیجه نهایی آن‌ها برد یا باخت ثبت شده و در محاسبات این بازه قرار گرفته‌اند.')+
+  kpi(statsNum(n?wins.length/n*100:0,1)+'٪','درصد برد','نرخ موفقیت بلیت‌ها',null,'تعداد بلیت‌های برنده تقسیم بر کل بلیت‌های تسویه‌شده، ضربدر ۱۰۰. این شاخص در سطح بلیت محاسبه می‌شود، نه تک‌تک بازی‌ها.')+
+  kpi(statsSign(profit),'سود / زیان','پس از کسر مبلغ شرط',profit>=0?'var(--g)':'var(--r)','مجموع مبالغ بازگشتی بلیت‌های برنده منهای مجموع مبلغ شرط بلیت‌های تسویه‌شده.')+
+  kpi(statsNum(roi,1)+'٪','ROI','سود خالص ÷ مجموع شرط',roi>=0?'var(--g)':'var(--r)','بازده سرمایه: سود یا زیان خالص تقسیم بر کل مبلغ شرط، ضربدر ۱۰۰. امکان مقایسه عملکرد در بازه‌هایی با مبالغ شرط متفاوت را می‌دهد.')+
+  kpi(statsNum(stake),'مجموع مبلغ شرط','واحد پول حساب')+
+  kpi(statsNum(returned),'مجموع بازگشتی','فقط بلیت‌های برنده')+
+  kpi(statsNum(avgOdds,2),'میانگین ضریب','میانگین ضریب بلیت‌ها')+
+  kpi(statsNum(avgStake),'میانگین مبلغ بلیت','مجموع شرط ÷ تعداد بلیت')+
+  kpi(statsNum(avgLegs,1),'میانگین بازی در بلیت','تعداد بازی‌های هر بلیت')+
+  kpi(statsSign(best),'بهترین نتیجه','سود خالص یک بلیت','var(--g)')+
+  kpi(statsSign(worst),'بدترین نتیجه','زیان خالص یک بلیت','var(--r)')+
+  kpi(streakLabel,'روند فعلی','بلیت‌های متوالی اخیر')+
+  kpi(maxWin+' / '+maxLoss,'بیشترین برد / باخت پیاپی','در بازهٔ انتخاب‌شده')+
+  kpi(statsNum(drawdown),'بیشترین افت سرمایه','از اوج سود تجمعی','var(--r)')+
+  kpi(legRows.length?statsNum(legAccuracy,1)+'٪':'—','دقت بازی‌به‌بازی',legRows.length?statsNum(legWins,0)+' از '+legRows.length+' بازی':'نتیجهٔ بازی‌ها ثبت نشده')+
+  kpi(legRows.length?statsNum(legAccuracy-implied,1)+'٪':'—','برتری نسبت به ضرایب',qualityNote,legAccuracy>=implied?'var(--g)':'var(--o)')+
+ '</div>';
+ const rangeLabel=rangeOptions.find(x=>x[0]===P.range)?.[1]||'همهٔ زمان‌ها';
+ const toolbar='<div class="stats-toolbar"><div><h2>آمار و تحلیل</h2><p>عملکرد بلیت‌ها و کیفیت پیش‌بینی‌ها در یک نگاه</p></div><div class="stats-controls">'+select('range',rangeOptions,P.range,'بازهٔ زمانی')+select('gran',granOptions,P.gran,'تفکیک زمانی')+select('layout',[['two','دو ستونه'],['one','تک‌ستونه'],['auto','خودکار']],P.layout,'چیدمان جدول‌ها')+'</div></div>';
+ const chartContent='<div class="stats-card-title"><div><h3>'+metricNames[P.metric]+'</h3><small>'+rangeLabel+' · '+B.length+' بازهٔ زمانی · '+n+' بلیت</small></div><div class="stats-controls">'+select('metric',metricOptions,P.metric,'شاخص نمودار')+select('chart',chartOptions,P.chart,'نوع نمودار')+'</div></div>'+statsChart(points,P.metric,P.chart);
+ const chartCard=section('chart','نمودار عملکرد','شاخص و نوع نمودار را تغییر دهید؛ برای توضیح هر شاخص روی آن مکث کنید.',chartContent);
+ const ticketItems=all.map(x=>({won:x.won,profit:x.profit,odds:x.odds,stake:x.stake,b:x.b}));
+ const weekdayNames=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+ const tableRows={
+  market:statsGroup(legRows,x=>mkt(x.l.pick)).map(x=>x),
+  odds:statsGroup(legRows,x=>band(x.odds)),
+  league:statsGroup(legRows,x=>x.l.lg||(x.l.fin&&x.l.fin.lg)||'نامشخص'),
+  size:statsGroup(ticketItems,x=>x.b.legs.length===1?'۱ بازی':x.b.legs.length<=3?'۲ تا ۳ بازی':x.b.legs.length<=5?'۴ تا ۵ بازی':'۶ بازی و بیشتر'),
+  weekday:statsGroup(ticketItems,x=>weekdayNames[new Date(x.b.sett||x.b.arch||x.b.created).getDay()]),
+  tags:statsGroup(ticketItems.flatMap(x=>(x.b.tags&&x.b.tags.length?x.b.tags:['بدون برچسب']).map(t=>Object.assign({},x,{tag:t}))),x=>x.tag)
+ };
+ const customizer='<details class="stats-customizer"><summary>مدیریت نمایش و ترتیب جدول‌ها</summary><div class="stats-customizer-body"><p>جدول‌های موردنیاز را روشن یا خاموش کنید. برای تغییر ترتیب، از دستگیرهٔ جابه‌جایی هر جدول استفاده کنید.</p><div class="stats-visible-options">'+STATS_TABLES.map(t=>'<label><input type="checkbox" data-stats-visible="'+t[0]+'"'+(P.visible[t[0]]?' checked':'')+'> '+t[1]+'</label>').join('')+'</div></div></details>';
+ const cards=P.order.map(id=>{const t=STATS_TABLES.find(x=>x[0]===id);return t?statsTableCard(t[0],t[1],tableRows[t[0]],t[2],P):''}).join('');
+ const activeContent='<div class="stats-active-grid">'+
+  '<div data-tip="تعداد بلیت‌هایی که هنوز تسویه نشده‌اند."><b>'+active.length+'</b><span>بلیت فعال</span></div><div data-tip="مجموع مبلغ شرط‌های بلیت‌های فعال؛ هنوز سود قطعی نیست."><b>'+statsNum(activeStake)+'</b><span>مجموع مبلغ درگیر</span></div><div data-tip="مجموع برد احتمالی ثبت‌شده برای بلیت‌های فعال؛ نتیجه تضمین‌شده نیست."><b>'+statsNum(activeReturn)+'</b><span>برد احتمالی در صورت موفقیت همه</span></div><div data-tip="برد احتمالی منهای مبلغ شرط؛ فقط در صورت برد همه بلیت‌ها."><b style="color:'+(activeReturn-activeStake>=0?'var(--g)':'var(--r)')+'">'+statsSign(activeReturn-activeStake)+'</b><span>سود احتمالی خالص در صورت برد همه</span></div></div>';
+ const activeCard=section('active','بلیت‌های فعال','این ارقام از سود و زیان قطعی جدا هستند.',activeContent);
+ return '<div class="stats-dashboard">'+toolbar+section('kpis','شاخص‌های کلیدی','نمای کلی عملکرد بلیت‌های تسویه‌شده؛ برای معنی هر شاخص روی کارت مکث کنید.',kpis)+chartCard+customizer+'<div class="stats-table-grid layout-'+P.layout+'">'+cards+'<div class="card stats-no-tables"'+(STATS_TABLES.some(t=>P.visible[t[0]])?' hidden':'')+'>هیچ جدولی برای نمایش انتخاب نشده است. از بخش مدیریت جدول‌ها، جدول‌های موردنیاز را فعال کنید.</div></div>'+activeCard+'</div>';
+}
 
 const trashV=()=>{const T=D.trash||[];return(T.length?`<div class="fil"><span>بلیت‌های حذف‌شده ۳۰ روز نگه داشته می‌شوند.</span><a href="#" data-tr="emp">خالی کردن سطل</a></div>`:'<p class="sub emp">سطل خالی است.</p>')+T.map(b=>{const d=Math.floor((Date.now()-b.del)/864e5);
  return `<section class="bet"><div class="bh"><div class="t"><h2>${esc(b.name)}</h2><span class="sub">${d} روز پیش · ${30-d} روز تا حذف نهایی</span></div><div class="sub">${b.legs.length} بازی · ضریب ${(+b.odds).toLocaleString()}</div><div class="acts"><button class="x" data-tr="rs" data-b="${b.id}">بازگردانی</button><button class="x" data-tr="pd" data-b="${b.id}">حذف دائمی</button></div></div></section>`}).join('')};
@@ -311,8 +799,11 @@ function risk(){
   const open=al.filter(r=>r.c!='g');
   return{g,x,R:al,tier,ns:!x||x.st=='pre'?1:0,n:open.length,pot:open.reduce((s,r)=>s+(+r.b.win||0),0),el:x&&x.st=='in'?(x.over?90:x.min||45):0,ko:x&&x.t?x.t-now:9e15}}).filter(a=>a.R.length);
  A.sort((p,q)=>p.ns-q.ns||(p.ns?p.ko-q.ko||q.pot-p.pot:q.tier-p.tier||q.pot-p.pot||q.el-p.el));
- return A.length?A.map(a=>`<section class="bet"><div class="bh" data-g="${esc(a.g.k)}" data-n="${esc(a.g.l.home+' – '+a.g.l.away)}" title="نمایش بلیت‌های شامل این بازی"><div class="t"><h2 class="nm">${esc(a.g.l.home)} – ${esc(a.g.l.away)}${a.x?` <span style="color:${TL[a.tier][1]};font-weight:600">(${lvTxt(a.x)})</span>`:''}</h2><span class="chip" style="--c:${TL[a.tier][1]}">${TL[a.tier][0]}</span></div>
-  <div class="sub" style="margin-top:6px">${a.x&&a.x.st!='pre'?a.x.h+'–'+a.x.a+' · '+stt(a.x):a.x?fmtT(a.x.t):'—'} · در معرض خطر: <b>${a.n}</b> بلیت · برد احتمالی <b>${a.pot.toFixed(2)}</b> USDT</div></div>
+ return A.length?A.map(a=>`<section class="bet"><div class="bh" data-g="${esc(a.g.k)}" data-n="${esc(a.g.l.home+' – '+a.g.l.away)}" title="نمایش بلیت‌های شامل این بازی"><div class="risk-match">
+   <div class="match-info">${matchIdentity(a.x,a.g.l.home,a.g.l.away,a.g.l.lg)}<div class="pk">${a.x&&a.x.st!='pre'?a.x.h+'–'+a.x.a+' · '+stt(a.x):a.x?fmtT(a.x.t):'—'}</div></div>
+   <span class="chip" style="--c:${TL[a.tier][1]}">${TL[a.tier][0]}</span>
+  </div>
+  <div class="sub" style="margin-top:8px">در معرض خطر: <b>${a.n}</b> بلیت · برد احتمالی <b>${a.pot.toFixed(2)}</b> USDT</div>
   <div class="legs">${a.R.map(r=>`<div class="leg" data-gb="${r.b.id}" title="نمایش این بلیت"><i class="dot c-${r.bd?'n':r.c}"></i><div><div class="nm">${esc(r.b.name)} <span class="sub">×${(+r.b.odds).toLocaleString()}</span> ${tagsH(r.b)}</div><div class="pk">${esc(pickTxt(r.l.pick,r.l))} · ${(+r.l.odds).toFixed(2)}${r.bd?' · بلیت سوخته':''}${r.b.note?' · 📝 '+esc(r.b.note):''}</div></div><span></span></div>`).join('')}</div></section>`).join(''):'<p class="sub emp">بلیت فعالی نیست.</p>'}
 
 function bcls(b){let dead=0,all=1,wr=0,near=0,live=0;
@@ -472,10 +963,12 @@ $('#lf').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';
   const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);KEY=j.token;ls.s('tok',KEY);$('#pw').value='';$('#lg').close();init()}
  catch(x){$('#le').textContent=x.message}};
 $('#out').onclick=async()=>{try{await fetch(BASE+'/api/auth',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+KEY},body:JSON.stringify({action:'logout'})})}catch(x){}ls.s('tok','');KEY='';D={bets:[]};render();$('#lg').showModal()};
+document.addEventListener('click',e=>{if(e.target.closest('.source-wrap'))return;document.querySelectorAll('.source-wrap.open').forEach(x=>{x.classList.remove('open');x.querySelector('.source-trigger')?.setAttribute('aria-expanded','false')})});
 const link=t=>location.origin+BASE+'/?s='+t;
 const copy=u=>navigator.clipboard?navigator.clipboard.writeText(u).then(()=>alert('لینک کپی شد:\n'+u),()=>prompt('لینک:',u)):prompt('لینک:',u);
 $('#app').addEventListener('change',e=>{if(PUB||!e.target.classList.contains('ck'))return;const id=e.target.dataset.b;SEL.has(id)?SEL.delete(id):SEL.add(id);bulk()});
 $('#app').addEventListener('click',e=>{
+ const sb=e.target.closest('.source-trigger');if(sb){e.preventDefault();const w=sb.closest('.source-wrap'),was=w.classList.contains('open');document.querySelectorAll('.source-wrap.open').forEach(x=>{x.classList.remove('open');x.querySelector('.source-trigger')?.setAttribute('aria-expanded','false')});if(!was){w.classList.add('open');sb.setAttribute('aria-expanded','true')}return}
  if(PUB)return;const t=e.target;
  const kc=t.closest('[data-cls]');if(kc){CLS=CLS==kc.dataset.cls?'':kc.dataset.cls;render();return}
  if(t.closest('#nf')){e.preventDefault();FIL=null;render();return}
@@ -518,21 +1011,101 @@ function delay(){const now=Date.now();
  return 3e5}
 function sched(){clearTimeout(tm);tm=setTimeout(async()=>{if(!document.hidden){await live();tgPing()}sched()},delay())}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(D.bets.length||PUB)){live();sched()}});
-// ---------- انتخاب دستی بازی (تطبیق اسم تیم) ----------
+// ---------- انتخاب دستی چندمنبعی بازی ----------
 let MP=null;
-function openMap(l){MP={l,R:[]};$('#mt').textContent=l.home+' – '+l.away;$('#mq').value='';mlist();$('#mp').showModal()}
-function mlist(){const k=fold($('#mq').value).trim()||fold(MP.l.home).split(' ')[0];
- MP.R=LV.filter(e=>fold(e.home+' '+e.away).includes(k)).slice(0,30);
- $('#ml').innerHTML=MP.R.length?MP.R.map((e,i)=>`<button type="button" class="opt" data-i="${i}">${esc(e.home)} – ${esc(e.away)} <span class="sub">${SN[e.s]||e.s} ${e.t?fmtT(new Date(e.t)):''}</span></button>`).join(''):'<p class="sub">موردی در منابع پیدا نشد؛ کلمهٔ دیگری بنویسید.</p>'}
-$('#mq').oninput=mlist;$('#mc').onclick=()=>$('#mp').close();
-$('#ml').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const E=MP.R[b.dataset.i];
- D.bets.forEach(x=>x.legs.forEach(l=>{if(l.home==MP.l.home&&l.away==MP.l.away)l.map={h:E.home,a:E.away}}));
- save();$('#mp').close();render()};
+const mapKey=e=>[e.s,e.home,e.away,e.t||''].join('|');
+function openMap(l){
+ const legacy=l.map&&!Array.isArray(l.map)?[{s:'',h:l.map.h,a:l.map.a,t:''}]:[];
+ MP={l,R:[],selected:new Map((Array.isArray(l.map)?l.map:legacy).map(m=>[[m.s,m.h,m.a,m.t||''].join('|'),{...m}]))};
+ $('#mt').textContent=l.home+' – '+l.away;$('#mq').value='';mlist();$('#mp').showModal()
+}
+function mlist(){
+ const q=fold($('#mq').value).trim(),parts=q.split(/\\s+/).filter(Boolean);
+ let rows=LV.filter(e=>e&&e.home&&e.away&&e.s&&e.t&&(!parts.length||parts.every(p=>fold(e.home+' '+e.away).includes(p))));
+ if(!q)rows=LV.filter(e=>e&&e.home&&e.away&&e.s&&e.t&&(same(MP.l.home,e.home)||same(MP.l.away,e.away)));
+ const base=Array.from(MP.selected.values()).map(m=>Date.parse(m.t)).filter(Number.isFinite)[0];
+ rows.sort((a,b)=>base?Math.abs(Date.parse(a.t)-base)-Math.abs(Date.parse(b.t)-base):Math.abs(Date.parse(a.t)-Date.now())-Math.abs(Date.parse(b.t)-Date.now()));
+ MP.R=rows.slice(0,60);
+ $('#ms').textContent=MP.selected.size?MP.selected.size+' منبع انتخاب شده':'هنوز منبعی انتخاب نشده است.';
+ $('#ml').innerHTML=MP.R.length?MP.R.map((e,i)=>{
+  const key=mapKey(e),checked=MP.selected.has(key);
+  return '<label class="opt" style="display:flex;align-items:center;gap:9px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;cursor:pointer"><input class="ck" type="checkbox" data-i="'+i+'" '+(checked?'checked':'')+' style="flex:none"><span style="flex:1">'+esc(e.home)+' – '+esc(e.away)+'<span class="sub" style="display:block">'+esc(SN[e.s]||e.s)+' · '+(e.t?esc(fmtT(new Date(e.t))):'زمان نامشخص')+'</span></span></label>'
+ }).join(''):'<p class="sub">موردی پیدا نشد؛ نام یا املای دیگری را جستجو کنید.</p>'
+}
+$('#mq').oninput=mlist;
+$('#ml').onchange=e=>{
+ const input=e.target.closest('input[data-i]');if(!input)return;
+ const E=MP.R[+input.dataset.i],key=mapKey(E);
+ if(input.checked){
+  const kick=Date.parse(E.t),existing=Array.from(MP.selected.values()).map(m=>Date.parse(m.t)).filter(Number.isFinite);
+  if(existing.some(t=>Math.abs(t-kick)>3*36e5)){input.checked=false;alert('زمان شروع این بازی بیش از ۳ ساعت با منابع انتخاب‌شده اختلاف دارد.');return}
+  MP.selected.set(key,{s:E.s,h:E.home,a:E.away,t:E.t});
+ }else MP.selected.delete(key);
+ mlist()
+};
+$('#mc').onclick=()=>$('#mp').close();
+$('#mok').onclick=()=>{
+ if(!MP.selected.size){alert('حداقل یک منبع را انتخاب کنید.');return}
+ const maps=Array.from(MP.selected.values());
+ D.bets.forEach(x=>x.legs.forEach(l=>{
+  if(l.home===MP.l.home&&l.away===MP.l.away)l.map=maps.map(m=>({...m}));
+ }));
+ CC.clear();save();$('#mp').close();render()
+};
+
+/* Analytics dashboard interactions */
+document.addEventListener('change',e=>{
+ const setting=e.target.closest('[data-stats-setting]');
+ if(setting){const p=statsPrefs();p[setting.dataset.statsSetting]=setting.value;saveStatsPrefs(p);render();return}
+ const visible=e.target.closest('[data-stats-visible]');
+ if(visible){
+  const p=statsPrefs(),id=visible.dataset.statsVisible;p.visible[id]=visible.checked;saveStatsPrefs(p);
+  const card=document.querySelector('[data-stat-card="'+id+'"]');if(card)card.hidden=!visible.checked;
+  const grid=document.querySelector('.stats-table-grid');
+  const empty=grid&&grid.querySelector('.stats-no-tables');
+  const any=STATS_TABLES.some(t=>p.visible[t[0]]);
+  if(grid&&empty)empty.hidden=any;
+ }
+});
+document.addEventListener('click',e=>{
+ const collapse=e.target.closest('[data-stat-collapse]');
+ if(collapse){
+  const id=collapse.dataset.statCollapse,p=statsPrefs();p.collapsed[id]=!p.collapsed[id];saveStatsPrefs(p);
+  const root=document.querySelector('[data-stat-section="'+id+'"],[data-stat-card="'+id+'"]');
+  if(root){root.classList.toggle('is-collapsed',p.collapsed[id]);collapse.textContent=p.collapsed[id]?'＋':'−';collapse.setAttribute('aria-expanded',String(!p.collapsed[id]));collapse.dataset.tip=p.collapsed[id]?'باز کردن بخش':'جمع کردن بخش'}
+  return;
+ }
+ const sort=e.target.closest('[data-stat-sort]');
+ if(sort){
+  const p=statsPrefs(),id=sort.dataset.statSort,field=sort.dataset.sortField,old=p.sort[id]||{field:'count',dir:'desc'};
+  p.sort[id]={field,dir:old.field===field&&old.dir==='desc'?'asc':'desc'};saveStatsPrefs(p);render();return;
+ }
+ const reset=e.target.closest('[data-stat-reset]');
+ if(reset){const p=statsPrefs();p.sort[reset.dataset.statReset]={field:'count',dir:'desc'};saveStatsPrefs(p);render()}
+});
+document.addEventListener('dragstart',e=>{
+ const handle=e.target.closest('[data-stat-drag]');if(!handle)return;
+ e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',handle.dataset.statDrag);
+});
+document.addEventListener('dragover',e=>{
+ const card=e.target.closest('[data-stat-card]');if(card){e.preventDefault();card.classList.add('drag-over')}
+});
+document.addEventListener('dragleave',e=>{
+ const card=e.target.closest('[data-stat-card]');if(card&&!card.contains(e.relatedTarget))card.classList.remove('drag-over')
+});
+document.addEventListener('drop',e=>{
+ const card=e.target.closest('[data-stat-card]');if(!card)return;
+ e.preventDefault();document.querySelectorAll('.stats-table-card.drag-over').forEach(x=>x.classList.remove('drag-over'));
+ const from=e.dataTransfer.getData('text/plain'),to=card.dataset.statCard;if(!from||!to||from===to)return;
+ const p=statsPrefs(),a=p.order.indexOf(from);if(a<0||p.order.indexOf(to)<0)return;
+ p.order.splice(a,1);p.order.splice(p.order.indexOf(to),0,from);saveStatsPrefs(p);render();
+});
+
 // ---------- PWA ----------
 {const a=document.createElement('link');a.rel='manifest';a.href=BASE+'/manifest.webmanifest';document.head.append(a);
  const b=document.createElement('link');b.rel='apple-touch-icon';b.href=BASE+'/icon-192.png';document.head.append(b)}
 if('serviceWorker'in navigator)navigator.serviceWorker.register(BASE+'/sw.js').catch(()=>{});
-const VER='1.7.0';$('#ver').textContent='Betslip - Update: '+VER;
+const VER='1.8.8';$('#ver').textContent='Betslip - Update: '+VER;
 PUB?initPub():init();
 </script>
 </body>
