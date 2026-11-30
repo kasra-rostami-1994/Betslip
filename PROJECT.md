@@ -10,7 +10,7 @@ A personal sports-betting tracker ("Betslip") for one person (and now a small mu
 - Has a risk view (which live games threaten which bets), full statistics with time-range analysis and charts, a trash/archive system, daily automatic backups, a Telegram bot + push notifications, and the beginnings of a social layer (public profiles, leaderboard, score).
 - Is hosted at **kasrarostami.ir** (personal site built with GitHub + Vercel). Betslip itself is deployed as its own Vercel project, reachable either as a subdomain (`betslip.kasrarostami.ir`, via a CNAME) or as a path (`kasrarostami.ir/betslip`, via `rewrites` in the main site's `vercel.json`/`next.config.js`). Both have been used across this project's history — check which one is currently wired up before assuming.
 
-Current version: **2.1.3** ("Betslip Update 18"). The owner's convention: every shipped change gets a version bump and a one-line summary in the format `Betslip Update : x.y.z - Short Comma Separated List Of Changes (Betslip Update N)`, and a zip of the whole project named `Betslip Update N`. Keep following this convention unless the owner says otherwise.
+Current version: **2.1.4** ("Betslip Update 19"). The owner's convention: every shipped change gets a version bump and a one-line summary in the format `Betslip Update : x.y.z - Short Comma Separated List Of Changes (Betslip Update N)`, and a zip of the whole project named `Betslip Update N`. Keep following this convention unless the owner says otherwise.
 
 
 ### Update 17 — fixture-style bet cards (Preview branch)
@@ -210,3 +210,11 @@ If available in the Cowork environment: `uv tool install graphifyy && graphify i
 - Added status-colored outlines to each fixture card (green/blue/orange/red/neutral) matching its existing status dot, plus a subtle hover highlight.
 - Risk view game groups now use a responsive 3/2/1-column layout, with compact nested ticket rows.
 - No provider/API, backend, database, or settlement behavior was changed. Branch `feat/match-card-betslip-redesign`; Preview only.
+
+
+### Update 19 — active ticket compactness and risk tags
+- Ticket sections rendered in the active tab receive the `active-bet` class; only these ticket headers and fixture cards receive the additional compact sizing.
+- Active ticket date tags and each metric in the header are displayed in individual rounded rectangles for visual separation.
+- Active-tab fixture cards are reduced to roughly two-thirds of their previous dimensions, including crests, center score, metadata, footer and spacing.
+- Five risk label variants now use explicit high-specificity styles with distinct green/lime/yellow/orange/red colors, overriding the generic blue `.tag` styling.
+- No data model, API, or settlement changes. Branch `feat/match-card-betslip-redesign`; Preview only.
