@@ -23,11 +23,25 @@ module.exports = async (q, s) => {
         kv(['GET', 'betslip:tg:lastrun:' + u]),
         read('betslip:tg:lastres:' + u)
       ]);
+      let webhook = null;
+      if (cur.token) {
+        try {
+          const info = await call(cur, 'getWebhookInfo', {});
+          const w = info.result || {};
+          webhook = {
+            active: !!w.url,
+            pending: Number(w.pending_update_count) || 0,
+            lastErrorDate: Number(w.last_error_date) || 0,
+            lastError: String(w.last_error_message || ''),
+            allowedUpdates: Array.isArray(w.allowed_updates) ? w.allowed_updates : []
+          };
+        } catch (e) { webhook = { error: String(e.message || e) }; }
+      }
       return s.json({
         chat: cur.chat || '', on: !!cur.on, hasToken: !!cur.token,
         hook: !!cur.hs, st: cur.st !== false, gl: cur.gl !== false,
         en: cur.en !== false, sum: cur.sum == null ? 15 : cur.sum,
-        lastRun: +lastRun || 0, lastRes
+        lastRun: +lastRun || 0, lastRes, webhook
       });
     }
     if (q.method !== 'PUT') return s.status(405).end();
