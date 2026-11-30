@@ -30,6 +30,7 @@ module.exports = async (q, s) => {
           const w = info.result || {};
           webhook = {
             active: !!w.url,
+            url: String(w.url || ''),
             pending: Number(w.pending_update_count) || 0,
             lastErrorDate: Number(w.last_error_date) || 0,
             lastError: String(w.last_error_message || ''),
