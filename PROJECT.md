@@ -10,7 +10,7 @@ A personal sports-betting tracker ("Betslip") for one person (and now a small mu
 - Has a risk view (which live games threaten which bets), full statistics with time-range analysis and charts, a trash/archive system, daily automatic backups, a Telegram bot + push notifications, and the beginnings of a social layer (public profiles, leaderboard, score).
 - Is hosted at **kasrarostami.ir** (personal site built with GitHub + Vercel). Betslip itself is deployed as its own Vercel project, reachable either as a subdomain (`betslip.kasrarostami.ir`, via a CNAME) or as a path (`kasrarostami.ir/betslip`, via `rewrites` in the main site's `vercel.json`/`next.config.js`). Both have been used across this project's history — check which one is currently wired up before assuming.
 
-Current version: **2.1.1** ("Betslip Update 16"). The owner's convention: every shipped change gets a version bump and a one-line summary in the format `Betslip Update : x.y.z - Short Comma Separated List Of Changes (Betslip Update N)`, and a zip of the whole project named `Betslip Update N`. Keep following this convention unless the owner says otherwise.
+Current version: **2.2.0** ("Betslip Update 17"). The owner's convention: every shipped change gets a version bump and a one-line summary in the format `Betslip Update : x.y.z - Short Comma Separated List Of Changes (Betslip Update N)`, and a zip of the whole project named `Betslip Update N`. Keep following this convention unless the owner says otherwise.
 
 ## 2. Stack & hosting
 
@@ -57,7 +57,11 @@ betslip/
     └── fonts/Yekan.woff2, OFL-Yekan.txt    # self-hosted font + its license
 ```
 
-There is **no build/bundle step** — `public/*.js` files are loaded as plain `<script>` tags in the order listed in `index.html`'s inline bootstrap script. They share one global scope (not modules), so load order matters and every top-level `const`/function name is effectively global across those files.
+There is **no build/bundle step**. The current deployed `public/index.html` is a self-contained entry point: its active application styles and application logic are inline in that file. It loads `public/football-ui.css` after the inline styles for the 2.2.0 visual layer. The separate `public/app.css` and `public/*.js` files are legacy/parallel artifacts and are not loaded by the current `index.html`; do not assume edits to them affect the deployed UI. Confirm actual `<link>` and `<script src>` references in `index.html` before changing frontend source files.
+
+## 3a. Current UI source of truth
+
+`public/index.html` contains the active markup, inline JavaScript application, and base CSS. `public/football-ui.css` contains the 2.2.0 presentation overrides. Keep the latter presentation-only: do not move or rewrite business logic, data handling, result evaluation, or event handlers as part of a visual refresh.
 
 ## 4. Deploying a change
 
