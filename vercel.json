@@ -1,1 +1,10 @@
-{ "functions": { "api/notify.js": { "maxDuration": 30 }, "api/telegram.js": { "maxDuration": 30 }, "api/live.js": { "maxDuration": 30 }, "api/data.js": { "maxDuration": 15 } } }
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/notify.js": { "maxDuration": 30 },
+    "api/telegram.js": { "maxDuration": 30 },
+    "api/live.js": { "maxDuration": 30 },
+    "api/data.js": { "maxDuration": 15 }
+  },
+  "git": { "deploymentEnabled": false }
+}
