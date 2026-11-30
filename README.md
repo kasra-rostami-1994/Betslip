@@ -1,5 +1,5 @@
 # Betslip
-Betslip - Update: 2.1.1 (Betslip Update 16)
+Betslip - Update: 2.1.2 (Betslip Update 17)
 
 Betslip is a static HTML/CSS/vanilla-JS application with Node.js serverless API routes on Vercel and Upstash Redis.
 
@@ -49,3 +49,10 @@ Do not put the cron secret in a query string. If cron-job.org is also configured
 - Soccer Data: requires `SOCCER_DATA_KEY`; never commit the key.
 - Sofascore: unofficial endpoint; may return HTTP 403/challenge and is not guaranteed.
 - Forebet: automated access currently returns HTTP 403; no public API or reuse permission has been verified, so prediction ingestion remains disabled.
+
+## Football-style bet cards — Update 17
+- Each selection is now shown as a fixture card with the league/competition header, home and away team identities, available team crests, live or final score, kickoff/status, selected market, and leg odds.
+- Fixture cards remain visible inside active, archived, shared, and public-profile bets without requiring an extra expand action.
+- Existing bet actions, manual result entry, source diagnostics, selection status, and all financial summary fields remain available.
+- Team crests use the logo URLs already supplied by the live-score feed; missing logos fall back to team initials. No new provider or external API dependency was added.
+- This is a Preview-only design change until explicitly approved for Production.
