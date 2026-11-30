@@ -61,6 +61,7 @@ module.exports = async (q, s) => {
     if (!m || String(m.chat && m.chat.id) !== String(cfg.chat)) return s.status(200).json({ ok: true });
     if (cb) await call(cfg, 'answerCallbackQuery', { callback_query_id: cb.id });
     const match = cb ? String(cb.data || '').match(/^([a-z]+):(\d+)$/i) : String(m.text || '').trim().match(/^(\/\w+)(?:@\w+)?\s*([\s\S]*)$/);
+    if (cb && !match) return s.status(200).json({ ok: true });
     const cmd = cb ? '/' + match[1].toLowerCase() : match ? match[1].toLowerCase() : '/help';
     const arg = cb ? match[2] : match ? match[2].trim() : '';
     if (cmd === '/start' || cmd === '/help') {
