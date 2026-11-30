@@ -261,6 +261,65 @@ footer{padding-top:10px;color:#687891}
  .acts .x{font-size:11px;padding:5px 8px}
 }
 
+
+/* ---------- Analytics dashboard ---------- */
+.stats-dashboard{grid-column:1/-1;display:grid;gap:16px;min-width:0}
+.stats-toolbar,.stats-card-title{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.stats-toolbar h2{font-size:22px;letter-spacing:-.03em}
+.stats-toolbar p{margin:3px 0 0;color:var(--mut);font-size:12px}
+.stats-controls{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.stats-control{display:grid;gap:4px;min-width:112px}
+.stats-control span{font-size:10px;color:var(--mut);padding-inline:3px}
+.stats-control select{width:100%;font-size:12px;padding:7px 10px}
+.stats-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.stats-kpi{min-width:0;padding:14px 15px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,color-mix(in srgb,var(--card) 94%,var(--b)),var(--card))}
+.stats-kpi>span{display:block;color:var(--mut);font-size:11px}
+.stats-kpi>b{display:block;margin-top:5px;font-size:clamp(17px,2vw,22px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stats-kpi>small{display:block;margin-top:3px;font-size:10px;line-height:1.5}
+.stats-chart-card{padding:17px 18px;min-width:0}
+.stats-card-title{align-items:center;margin-bottom:12px}
+.stats-card-title h3{margin-bottom:3px;color:var(--tx);font-size:14px}
+.stats-chart-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.stats-chart-svg{display:block;width:100%;min-width:560px;height:auto;overflow:visible}
+.stats-chart-empty{display:grid;place-items:center;min-height:170px;color:var(--mut);font-size:13px}
+.stats-customizer{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px}
+.stats-customizer summary{cursor:pointer;padding:12px 2px;font-size:12px;font-weight:700}
+.stats-customizer-body{border-top:1px solid var(--line);padding:10px 2px 13px}
+.stats-customizer-body p{margin:0 0 10px;color:var(--mut);font-size:11px}
+.stats-visible-options{display:flex;flex-wrap:wrap;gap:8px 18px}
+.stats-visible-options label{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer}
+.stats-visible-options input{accent-color:var(--b);width:15px;height:15px}
+.stats-table-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;min-width:0}
+.stats-table-grid.layout-one{grid-template-columns:minmax(0,1fr)}
+.stats-table-grid.layout-auto{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.stats-table-card{min-width:0;padding:14px 15px}
+.stats-table-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.stats-table-head h3{margin:0 0 2px;color:var(--tx);font-size:13px}
+.stats-table-head small{font-size:10px}
+.stats-drag-handle{flex:none;padding:4px 8px;font-size:10px;color:var(--mut);border-style:dashed;cursor:grab;touch-action:none}
+.stats-drag-handle:active{cursor:grabbing}
+.stats-table-card.drag-over{outline:2px dashed var(--b);outline-offset:2px}
+.stats-table-scroll{overflow-x:auto}
+.stats-data-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+.stats-data-table th{padding:8px 7px;text-align:right;color:var(--mut);font-size:10px;font-weight:600;border-bottom:1px solid var(--line)}
+.stats-data-table td{padding:9px 7px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);font-variant-numeric:tabular-nums}
+.stats-data-table tbody tr:last-child td{border-bottom:0}
+.stats-data-table .stats-name{white-space:normal;min-width:105px;max-width:210px;font-weight:600}
+.stats-rate{display:inline-block;min-width:45px}
+.stats-mini-bar{display:inline-block;vertical-align:middle;width:48px;height:4px;border-radius:5px;background:var(--line);overflow:hidden;margin-inline-start:5px}
+.stats-mini-bar i{display:block;height:100%;border-radius:5px;background:var(--b)}
+.stats-profit{font-weight:700}
+.stats-empty{text-align:center!important;color:var(--mut);padding:20px!important}
+.stats-active-card{padding:16px 18px}
+.stats-active-card h3{color:var(--tx);font-size:14px;margin-bottom:2px}
+.stats-active-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+.stats-active-grid>div{display:grid;gap:3px;padding:10px 12px;border-radius:11px;background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.stats-active-grid b{font-size:18px;font-variant-numeric:tabular-nums}
+.stats-active-grid span{font-size:10px;color:var(--mut)}
+.stats-no-tables{grid-column:1/-1;padding:22px;text-align:center;color:var(--mut);font-size:12px}
+@media(max-width:760px){.stats-table-grid{grid-template-columns:minmax(0,1fr)}.stats-toolbar{align-items:stretch}.stats-controls{width:100%}.stats-control{flex:1;min-width:100px}.stats-card-title{align-items:stretch}.stats-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-kpi{padding:12px}.stats-chart-svg{min-width:520px}}
+@media(max-width:390px){.stats-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-kpi>b{font-size:16px}.stats-active-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -481,21 +540,170 @@ function brisk(b){let s=0,dead=0,all=1,wr=0,wl=0;const now=Date.now();
 
 const mkt=p=>p.includes('&')?'ترکیبی':/^(1|2|X)$/.test(p)?'برد/مساوی':/^(1X|X2|12)$/.test(p)?'شانس دوگانه':/^[OU]/.test(p)?'مجموع گل':/^[HA][OU]/.test(p)?'گل تیمی':/^B[YN]$/.test(p)?'هر دو گل':/^Q/.test(p)?'صعود':/^AH/.test(p)?'هندیکپ':'گل دقیق';
 const band=o=>o<1.2?'زیر 1.20':o<1.5?'1.20 تا 1.49':o<2?'1.50 تا 1.99':'2.00 به بالا';
-function chart(M){const ks=Object.keys(M).sort();if(!ks.length)return'<p class="sub">هنوز بلیت تمام‌شده‌ای نیست</p>';
- const mx=Math.max(1,...ks.map(k=>Math.abs(M[k]))),w=Math.max(300,ks.length*56),z=75;
- return `<div class="chw"><svg class="ch" viewBox="0 0 ${w} 160" style="min-width:${w}px" role="img" aria-label="سود و زیان ماهانه"><line x1="0" x2="${w}" y1="${z}" y2="${z}" stroke="var(--line)"/>${ks.map((k,i)=>{const v=M[k],h=Math.abs(v)/mx*55,x=i*56+10,y=v>=0?z-h:z;
-  return `<rect x="${x}" y="${y}" width="36" height="${Math.max(h,1)}" rx="4" fill="var(--${v>=0?'g':'r'})"/><text x="${x+18}" y="${v>=0?y-4:y+h+11}" font-size="10" text-anchor="middle" fill="var(--tx)">${v.toFixed(1)}</text><text x="${x+18}" y="154" font-size="10" text-anchor="middle" fill="var(--mut)">${k}</text>`}).join('')}</svg></div>`}
+
+const STATS_PREF_KEY='betslip.stats.layout.v2';
+const STATS_TABLES=[
+ ['market','درستی بر اساس نوع بازار','leg'],
+ ['odds','درستی بر اساس ضریب','leg'],
+ ['league','عملکرد بر اساس لیگ','leg'],
+ ['size','عملکرد بر اساس تعداد بازی بلیت','ticket'],
+ ['weekday','عملکرد بر اساس روز هفته','ticket'],
+ ['tags','عملکرد بر اساس برچسب','ticket']
+];
+const statsDefaults={range:'all',gran:'month',metric:'profit',chart:'bar',layout:'two',order:STATS_TABLES.map(x=>x[0]),visible:{}};
+function statsPrefs(){
+ let saved={};try{saved=JSON.parse(ls.g(STATS_PREF_KEY)||'{}')||{}}catch(e){}
+ const p=Object.assign({},statsDefaults,saved);
+ p.order=Array.isArray(p.order)?p.order.filter(x=>STATS_TABLES.some(t=>t[0]===x)):statsDefaults.order.slice();
+ STATS_TABLES.forEach(t=>{if(!p.order.includes(t[0]))p.order.push(t[0])});
+ p.visible=Object.assign({},p.visible||{});
+ STATS_TABLES.forEach(t=>{if(typeof p.visible[t[0]]!=='boolean')p.visible[t[0]]=true});
+ return p;
+}
+function saveStatsPrefs(p){ls.s(STATS_PREF_KEY,JSON.stringify(p))}
+const statsNum=(n,d)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:d==null?2:d});
+const statsSign=n=>(n>0?'+':'')+statsNum(n);
+const statsDate=t=>new Date(t).toLocaleDateString('fa-IR-u-nu-latn',{month:'short',day:'numeric'});
+const statsMonth=t=>new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'short'}).format(new Date(t));
+function statsBucket(t,gran){
+ const d=new Date(t);
+ if(gran==='day')return{k:d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),label:statsDate(d),time:+new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+ if(gran==='week'){const s=new Date(d.getFullYear(),d.getMonth(),d.getDate());s.setDate(s.getDate()-((s.getDay()+1)%7));return{k:s.getFullYear()+'-'+(s.getMonth()+1)+'-'+s.getDate(),label:'هفتهٔ '+statsDate(s),time:+s}}
+ const s=new Date(d.getFullYear(),d.getMonth(),1);
+ return{k:s.getFullYear()+'-'+(s.getMonth()+1),label:statsMonth(s),time:+s};
+}
+function statsGroup(items,keyOf){
+ const map=new Map();
+ items.forEach(item=>{
+  const key=String(keyOf(item)||'نامشخص');
+  if(!map.has(key))map.set(key,{label:key,count:0,wins:0,profit:0,odds:0,stake:0});
+  const row=map.get(key);row.count++;if(item.won)row.wins++;
+  row.profit+=Number(item.profit)||0;row.odds+=Number(item.odds)||0;row.stake+=Number(item.stake)||0;
+ });
+ return Array.from(map.values()).sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label));
+}
+function statsTableCard(id,title,rows,kind){
+ const head=kind==='leg'?'<th>تعداد شرط</th><th>دقت</th><th>میانگین ضریب</th>':'<th>تعداد بلیت</th><th>درصد برد</th><th>سود / زیان</th>';
+ const body=rows.length?rows.slice(0,20).map(r=>{
+  const rate=r.count?r.wins/r.count*100:0;
+  const last=kind==='leg'?'<td>'+statsNum(r.odds/r.count,2)+'</td>':'<td class="stats-profit" style="color:'+(r.profit>=0?'var(--g)':'var(--r)')+'">'+statsSign(r.profit)+'</td>';
+  return '<tr><td class="stats-name">'+esc(r.label)+'</td><td>'+r.count+'</td><td><span class="stats-rate">'+statsNum(rate,1)+'٪</span><span class="stats-mini-bar"><i style="width:'+Math.max(0,Math.min(100,rate))+'%"></i></span></td>'+last+'</tr>';
+ }).join(''):'<tr><td colspan="4" class="stats-empty">در این بازه داده‌ای برای نمایش وجود ندارد.</td></tr>';
+ return '<article class="card stats-table-card" data-stat-card="'+id+'"><div class="stats-table-head"><div><h3>'+title+'</h3><small>'+rows.length+' گروه · مرتب‌شده بر اساس تعداد نمونه</small></div><button type="button" class="stats-drag-handle" draggable="true" data-stat-drag="'+id+'" title="برای تغییر ترتیب بکشید" aria-label="جابجایی جدول">⠿ جابه‌جایی</button></div><div class="stats-table-scroll"><table class="stats-data-table"><thead><tr><th>دسته‌بندی</th>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div></article>';
+}
+function statsChart(points,metric,type){
+ if(!points.length)return '<div class="stats-chart-empty">برای این بازه هنوز بلیت تمام‌شده‌ای ثبت نشده است.</div>';
+ const W=760,H=270,pl=58,pr=18,pt=18,pb=48,pw=W-pl-pr,ph=H-pt-pb;
+ const values=points.map(p=>p.value);
+ let lo=Math.min.apply(null,values),hi=Math.max.apply(null,values);
+ if(metric==='profit'||metric==='cumulative'){lo=Math.min(0,lo);hi=Math.max(0,hi)}
+ if(lo===hi){lo-=1;hi+=1}
+ const pad=(hi-lo)*.08;if(metric!=='profit'&&metric!=='cumulative'){lo=Math.max(0,lo-pad);hi+=pad}
+ const y=v=>pt+(hi-v)/(hi-lo)*ph;
+ const x=i=>pl+(points.length===1?pw/2:i/(points.length-1)*pw);
+ const zero=(lo<=0&&hi>=0)?y(0):pt+ph;
+ const fmt=v=>statsNum(v,metric==='winRate'||metric==='roi'?1:2)+(metric==='winRate'||metric==='roi'?'٪':'');
+ const ticks=Array.from({length:5},(_,i)=>hi-(hi-lo)*i/4);
+ const grid=ticks.map(v=>'<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)" stroke-dasharray="3 5"/><text x="'+(pl-9)+'" y="'+(y(v)+4)+'" text-anchor="end" fill="var(--mut)" font-size="10">'+fmt(v)+'</text>').join('');
+ const labelStep=Math.max(1,Math.ceil(points.length/8));
+ const labels=points.map((p,i)=>i%labelStep===0||i===points.length-1?'<text x="'+x(i)+'" y="'+(H-17)+'" text-anchor="middle" fill="var(--mut)" font-size="10">'+esc(p.label)+'</text>':'').join('');
+ let marks='';
+ if(type==='bar'){
+  const slot=pw/points.length,bw=Math.max(4,Math.min(34,slot*.58));
+  marks=points.map((p,i)=>{const yy=y(p.value),top=Math.min(yy,zero),height=Math.max(1.5,Math.abs(zero-yy)),color=p.value>=0?'var(--g)':'var(--r)';return '<rect x="'+(x(i)-bw/2)+'" y="'+top+'" width="'+bw+'" height="'+height+'" rx="4" fill="'+(metric==='winRate'?'var(--b)':color)+'"><title>'+esc(p.label)+': '+fmt(p.value)+' · '+p.count+' بلیت</title></rect>'}).join('');
+ }else{
+  const d=points.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.value).toFixed(1)).join(' ');
+  const area=d+' L'+x(points.length-1)+' '+zero+' L'+x(0)+' '+zero+' Z';
+  marks=(type==='area'?'<path d="'+area+'" fill="var(--b)" opacity=".13"/>':'')+'<path d="'+d+'" fill="none" stroke="var(--b)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+points.map((p,i)=>'<circle cx="'+x(i)+'" cy="'+y(p.value)+'" r="3.5" fill="var(--b)" stroke="var(--card)" stroke-width="2"><title>'+esc(p.label)+': '+fmt(p.value)+' · '+p.count+' بلیت</title></circle>').join('');
+ }
+ return '<div class="stats-chart-scroll"><svg class="stats-chart-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="نمودار آماری">'+grid+'<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+zero+'" y2="'+zero+'" stroke="var(--mut)" stroke-opacity=".55"/>'+marks+labels+'</svg></div>';
+}
 function stats2(){
- const H=D.bets.filter(b=>b.arch&&(b.res=='won'||b.res=='lost')),W=H.filter(b=>b.res=='won');
- const st=H.reduce((s,b)=>s+ +b.stake,0),rt=W.reduce((s,b)=>s+b.stake*b.odds,0);
- const k=(t,v,c)=>`<div class="card k"><small>${t}</small><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
- const T={},B={},Lg={},M={};
- D.bets.forEach(b=>b.legs.forEach(l=>{if(!l.fin)return;const ok=ev(l.pick,{...l.fin,st:'post'})[0]=='g';
-  [[T,mkt(l.pick)],[B,band(l.odds)],[Lg,l.lg||'نامشخص']].forEach(([o,n])=>{(o[n]=o[n]||[0,0])[1]++;if(ok)o[n][0]++})}));
- H.forEach(b=>{const d=new Date(b.arch),m=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');M[m]=(M[m]||0)+(b.res=='won'?b.stake*b.odds-b.stake:-b.stake)});
- const tbl=(t,o)=>`<div class="card tb"><h3>${t}</h3>${Object.entries(o).sort((p,q)=>q[1][1]-p[1][1]).map(([n,[w,c]])=>`<div class="tr"><span>${esc(n)}</span><span class="sub">${w} از ${c}</span><b>${Math.round(w/c*100)}%</b></div>`).join('')||'<p class="sub">هنوز داده‌ای نیست</p>'}</div>`;
- return `<div class="kpis">${k('بلیت تمام‌شده',H.length)}${k('برنده',W.length,'var(--g)')}${k('بازنده',H.length-W.length,'var(--r)')}${k('درصد برد',(H.length?Math.round(W.length/H.length*100):0)+'%')}${k('مجموع شرط',st.toFixed(2))}${k('بازگشت',rt.toFixed(2))}${k('سود/زیان',(rt-st).toFixed(2),rt-st>=0?'var(--g)':'var(--r)')}</div>
- <div class="card tb" style="grid-column:1/-1"><h3>سود و زیان ماهانه (USDT، بر اساس ماه بایگانی)</h3>${chart(M)}</div>`+tbl('درصد درستی هر نوع بازار',T)+tbl('درصد درستی بر اساس ضریب',B)+tbl('درصد درستی هر لیگ',Lg)}
+ const P=statsPrefs(),now=Date.now(),limit=P.range==='all'?0:now-(Number(P.range)||0)*864e5;
+ const all=(D.bets||[]).filter(b=>b.arch&&(b.res==='won'||b.res==='lost')).map(b=>{
+  const stake=Number(b.stake)||0,odds=Number(b.odds)||0,won=b.res==='won',time=Number(b.sett||b.arch||b.created)||0,returned=won?stake*odds:0;
+  return{b,stake,odds,won,time,returned,profit:returned-stake};
+ }).filter(x=>x.time>=limit).sort((a,b)=>a.time-b.time);
+ const n=all.length,wins=all.filter(x=>x.won),losses=n-wins.length;
+ const stake=all.reduce((s,x)=>s+x.stake,0),returned=all.reduce((s,x)=>s+x.returned,0),profit=returned-stake,roi=stake?profit/stake*100:0;
+ const avgOdds=n?all.reduce((s,x)=>s+x.odds,0)/n:0,avgStake=n?stake/n:0,avgLegs=n?all.reduce((s,x)=>s+x.b.legs.length,0)/n:0;
+ const best=n?Math.max.apply(null,all.map(x=>x.profit)):0,worst=n?Math.min.apply(null,all.map(x=>x.profit)):0;
+ let run=0,peak=0,drawdown=0,current=0,maxWin=0,maxLoss=0,streakType='';
+ all.forEach(x=>{run+=x.profit;peak=Math.max(peak,run);drawdown=Math.max(drawdown,peak-run);const t=x.won?'win':'loss';if(t===streakType)current++;else{streakType=t;current=1}if(t==='win')maxWin=Math.max(maxWin,current);else maxLoss=Math.max(maxLoss,current)});
+ const currentStreak=all.length?(streakType==='win'?current:-current):0;
+ const legRows=[];
+ all.forEach(x=>x.b.legs.forEach(l=>{
+  if(!l.fin)return;
+  let won=false;try{won=ev(l.pick,Object.assign({},l.fin,{st:'post'}))[0]==='g'}catch(e){}
+  legRows.push({l,b:x.b,won,odds:Number(l.odds)||0});
+ }));
+ const legWins=legRows.filter(x=>x.won).length,legAccuracy=legRows.length?legWins/legRows.length*100:0;
+ const implied=legRows.length?legRows.reduce((s,x)=>s+(x.odds>1?1/x.odds:0),0)/legRows.length*100:0;
+ const active=(D.bets||[]).filter(b=>!b.arch),activeStake=active.reduce((s,b)=>s+(Number(b.stake)||0),0),activeReturn=active.reduce((s,b)=>s+(Number(b.win)||0),0);
+ const gran=P.gran==='auto'?(P.range==='all'||Number(P.range)>90?'month':Number(P.range)>30?'week':'day'):P.gran;
+ const buckets=new Map();
+ all.forEach(x=>{
+  const q=statsBucket(x.time,gran);
+  if(!buckets.has(q.k))buckets.set(q.k,{label:q.label,time:q.time,profit:0,stake:0,returned:0,count:0,wins:0});
+  const v=buckets.get(q.k);v.profit+=x.profit;v.stake+=x.stake;v.returned+=x.returned;v.count++;if(x.won)v.wins++;
+ });
+ const B=Array.from(buckets.values()).sort((a,b)=>a.time-b.time);
+ let cumulative=0;
+ const points=B.map(b=>{cumulative+=b.profit;let value=b.profit;
+  if(P.metric==='cumulative')value=cumulative;
+  else if(P.metric==='winRate')value=b.count?b.wins/b.count*100:0;
+  else if(P.metric==='roi')value=b.stake?b.profit/b.stake*100:0;
+  else if(P.metric==='stake')value=b.stake;
+  else if(P.metric==='return')value=b.returned;
+  return{label:b.label,value,count:b.count,profit:b.profit};
+ });
+ const metricNames={profit:'سود / زیان هر دوره',cumulative:'سود / زیان تجمعی',winRate:'درصد برد',roi:'بازده سرمایه (ROI)',stake:'مبلغ کل شرط‌ها',return:'مبلغ بازگشتی'};
+ const rangeOptions=[['7','۷ روز اخیر'],['30','۳۰ روز اخیر'],['90','۹۰ روز اخیر'],['365','یک سال اخیر'],['all','همهٔ زمان‌ها']];
+ const granOptions=[['auto','خودکار'],['day','روزانه'],['week','هفتگی'],['month','ماهانه']];
+ const metricOptions=[['profit','سود / زیان'],['cumulative','سود / زیان تجمعی'],['winRate','درصد برد'],['roi','ROI'],['stake','مبلغ شرط‌ها'],['return','مبلغ بازگشتی']];
+ const chartOptions=[['bar','ستونی'],['line','خطی'],['area','ناحیه‌ای']];
+ const select=(key,opts,value,label)=>'<label class="stats-control"><span>'+label+'</span><select data-stats-setting="'+key+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===value?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>';
+ const kpi=(value,label,note,color)=>'<article class="stats-kpi"><span>'+label+'</span><b'+(color?' style="color:'+color+'"':'')+'>'+value+'</b>'+(note?'<small>'+note+'</small>':'')+'</article>';
+ const streakLabel=currentStreak>0?currentStreak+' برد پیاپی':currentStreak<0?Math.abs(currentStreak)+' باخت پیاپی':'—';
+ const qualityNote=legRows.length?'برتری نسبت به احتمال ضمنی ضرایب: '+(legAccuracy-implied>0?'+':'')+statsNum(legAccuracy-implied,1)+' واحد درصد':'برای محاسبه به نتایج بازی‌های بایگانی‌شده نیاز است.';
+ const kpis='<div class="stats-kpis">'+
+  kpi(statsNum(n,0),'بلیت تسویه‌شده',wins.length+' برد · '+losses+' باخت')+
+  kpi(statsNum(n?wins.length/n*100:0,1)+'٪','درصد برد','نرخ موفقیت بلیت‌ها')+
+  kpi(statsSign(profit),'سود / زیان','پس از کسر مبلغ شرط',profit>=0?'var(--g)':'var(--r)')+
+  kpi(statsNum(roi,1)+'٪','ROI','سود خالص ÷ مجموع شرط',roi>=0?'var(--g)':'var(--r)')+
+  kpi(statsNum(stake),'مجموع مبلغ شرط','واحد پول حساب')+
+  kpi(statsNum(returned),'مجموع بازگشتی','فقط بلیت‌های برنده')+
+  kpi(statsNum(avgOdds,2),'میانگین ضریب','میانگین ضریب بلیت‌ها')+
+  kpi(statsNum(avgStake),'میانگین مبلغ بلیت','مجموع شرط ÷ تعداد بلیت')+
+  kpi(statsNum(avgLegs,1),'میانگین بازی در بلیت','تعداد بازی‌های هر بلیت')+
+  kpi(statsSign(best),'بهترین نتیجه','سود خالص یک بلیت','var(--g)')+
+  kpi(statsSign(worst),'بدترین نتیجه','زیان خالص یک بلیت','var(--r)')+
+  kpi(streakLabel,'روند فعلی','بلیت‌های متوالی اخیر')+
+  kpi(maxWin+' / '+maxLoss,'بیشترین برد / باخت پیاپی','در بازهٔ انتخاب‌شده')+
+  kpi(statsNum(drawdown),'بیشترین افت سرمایه','از اوج سود تجمعی','var(--r)')+
+  kpi(legRows.length?statsNum(legAccuracy,1)+'٪':'—','دقت بازی‌به‌بازی',legRows.length?statsNum(legWins,0)+' از '+legRows.length+' بازی':'نتیجهٔ بازی‌ها ثبت نشده')+
+  kpi(legRows.length?statsNum(legAccuracy-implied,1)+'٪':'—','برتری نسبت به ضرایب',qualityNote,legAccuracy>=implied?'var(--g)':'var(--o)')+
+ '</div>';
+ const rangeLabel=rangeOptions.find(x=>x[0]===P.range)?.[1]||'همهٔ زمان‌ها';
+ const toolbar='<div class="stats-toolbar"><div><h2>آمار و تحلیل</h2><p>عملکرد بلیت‌ها و کیفیت پیش‌بینی‌ها در یک نگاه</p></div><div class="stats-controls">'+select('range',rangeOptions,P.range,'بازهٔ زمانی')+select('gran',granOptions,P.gran,'تفکیک زمانی')+select('layout',[['two','دو ستونه'],['one','تک‌ستونه'],['auto','خودکار']],P.layout,'چیدمان جدول‌ها')+'</div></div>';
+ const chartCard='<section class="card stats-chart-card"><div class="stats-card-title"><div><h3>'+metricNames[P.metric]+'</h3><small>'+rangeLabel+' · '+B.length+' بازهٔ زمانی · '+n+' بلیت</small></div><div class="stats-controls">'+select('metric',metricOptions,P.metric,'شاخص نمودار')+select('chart',chartOptions,P.chart,'نوع نمودار')+'</div></div>'+statsChart(points,P.metric,P.chart)+'</section>';
+ const legItems=legRows.map(x=>({won:x.won,odds:x.odds}));
+ const ticketItems=all.map(x=>({won:x.won,profit:x.profit,odds:x.odds,stake:x.stake,b:x.b}));
+ const weekdayNames=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+ const tableRows={
+  market:statsGroup(legItems,x=>mkt(x.l?x.l.pick:'')).map(x=>x),
+  odds:statsGroup(legRows,x=>band(x.odds)),
+  league:statsGroup(legRows,x=>x.l.lg||(x.l.fin&&x.l.fin.lg)||'نامشخص'),
+  size:statsGroup(ticketItems,x=>x.b.legs.length===1?'۱ بازی':x.b.legs.length<=3?'۲ تا ۳ بازی':x.b.legs.length<=5?'۴ تا ۵ بازی':'۶ بازی و بیشتر'),
+  weekday:statsGroup(ticketItems,x=>weekdayNames[new Date(x.b.sett||x.b.arch||x.b.created).getDay()]),
+  tags:statsGroup(ticketItems.flatMap(x=>(x.b.tags&&x.b.tags.length?x.b.tags:['بدون برچسب']).map(t=>Object.assign({},x,{tag:t}))),x=>x.tag)
+ };
+ const customizer='<details class="stats-customizer"><summary>مدیریت نمایش و ترتیب جدول‌ها</summary><div class="stats-customizer-body"><p>جدول‌های موردنیاز را روشن یا خاموش کنید. برای تغییر ترتیب، از دستگیرهٔ جابه‌جایی هر جدول استفاده کنید.</p><div class="stats-visible-options">'+STATS_TABLES.map(t=>'<label><input type="checkbox" data-stats-visible="'+t[0]+'"'+(P.visible[t[0]]?' checked':'')+'> '+t[1]+'</label>').join('')+'</div></div></details>';
+ const cards=P.order.filter(id=>P.visible[id]).map(id=>{const t=STATS_TABLES.find(x=>x[0]===id);return t?statsTableCard(t[0],t[1],tableRows[t[0]],t[2]):''}).join('');
+ const activeCard='<section class="card stats-active-card"><div><h3>بلیت‌های فعال</h3><small>این ارقام در سود و زیان تسویه‌شده لحاظ نشده‌اند.</small></div><div class="stats-active-grid">'+
+  '<div><b>'+active.length+'</b><span>بلیت فعال</span></div><div><b>'+statsNum(activeStake)+'</b><span>مجموع مبلغ درگیر</span></div><div><b>'+statsNum(activeReturn)+'</b><span>برد احتمالی در صورت موفقیت همه</span></div><div><b style="color:'+(activeReturn-activeStake>=0?'var(--g)':'var(--r)')+'">'+statsSign(activeReturn-activeStake)+'</b><span>سود احتمالی خالص در صورت برد همه</span></div></div></section>';
+ return '<div class="stats-dashboard">'+toolbar+kpis+chartCard+customizer+'<div class="stats-table-grid layout-'+P.layout+'">'+(cards||'<div class="card stats-no-tables">هیچ جدولی برای نمایش انتخاب نشده است. از بخش مدیریت جدول‌ها، جدول‌های موردنیاز را فعال کنید.</div>')+'</div>'+activeCard+'</div>';
+}
 
 const trashV=()=>{const T=D.trash||[];return(T.length?`<div class="fil"><span>بلیت‌های حذف‌شده ۳۰ روز نگه داشته می‌شوند.</span><a href="#" data-tr="emp">خالی کردن سطل</a></div>`:'<p class="sub emp">سطل خالی است.</p>')+T.map(b=>{const d=Math.floor((Date.now()-b.del)/864e5);
  return `<section class="bet"><div class="bh"><div class="t"><h2>${esc(b.name)}</h2><span class="sub">${d} روز پیش · ${30-d} روز تا حذف نهایی</span></div><div class="sub">${b.legs.length} بازی · ضریب ${(+b.odds).toLocaleString()}</div><div class="acts"><button class="x" data-tr="rs" data-b="${b.id}">بازگردانی</button><button class="x" data-tr="pd" data-b="${b.id}">حذف دائمی</button></div></div></section>`}).join('')};
@@ -774,6 +982,32 @@ $('#mok').onclick=()=>{
  }));
  CC.clear();save();$('#mp').close();render()
 };
+
+/* ---------- Analytics dashboard interactions ---------- */
+document.addEventListener('change',e=>{
+ const setting=e.target.closest('[data-stats-setting]');
+ if(setting){const p=statsPrefs();p[setting.dataset.statsSetting]=setting.value;saveStatsPrefs(p);render();return}
+ const visible=e.target.closest('[data-stats-visible]');
+ if(visible){const p=statsPrefs();p.visible[visible.dataset.statsVisible]=visible.checked;saveStatsPrefs(p);render()}
+});
+document.addEventListener('dragstart',e=>{
+ const handle=e.target.closest('[data-stat-drag]');if(!handle)return;
+ e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',handle.dataset.statDrag);
+});
+document.addEventListener('dragover',e=>{
+ const card=e.target.closest('[data-stat-card]');if(card){e.preventDefault();card.classList.add('drag-over')}
+});
+document.addEventListener('dragleave',e=>{
+ const card=e.target.closest('[data-stat-card]');if(card&&!card.contains(e.relatedTarget))card.classList.remove('drag-over')
+});
+document.addEventListener('drop',e=>{
+ const card=e.target.closest('[data-stat-card]');if(!card)return;
+ e.preventDefault();document.querySelectorAll('.stats-table-card.drag-over').forEach(x=>x.classList.remove('drag-over'));
+ const from=e.dataTransfer.getData('text/plain'),to=card.dataset.statCard;if(!from||!to||from===to)return;
+ const p=statsPrefs(),a=p.order.indexOf(from),b=p.order.indexOf(to);if(a<0||b<0)return;
+ p.order.splice(a,1);p.order.splice(p.order.indexOf(to),0,from);saveStatsPrefs(p);render();
+});
+
 // ---------- PWA ----------
 {const a=document.createElement('link');a.rel='manifest';a.href=BASE+'/manifest.webmanifest';document.head.append(a);
  const b=document.createElement('link');b.rel='apple-touch-icon';b.href=BASE+'/icon-192.png';document.head.append(b)}
