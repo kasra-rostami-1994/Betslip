@@ -320,6 +320,56 @@ footer{padding-top:10px;color:#687891}
 @media(max-width:760px){.stats-table-grid{grid-template-columns:minmax(0,1fr)}.stats-toolbar{align-items:stretch}.stats-controls{width:100%}.stats-control{flex:1;min-width:100px}.stats-card-title{align-items:stretch}.stats-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-kpi{padding:12px}.stats-chart-svg{min-width:520px}}
 @media(max-width:390px){.stats-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-kpi>b{font-size:16px}.stats-active-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+
+/* Analytics refinements: compact cards, collapsible sections, sorting and accessible hover tips */
+.stats-kpis{gap:8px;grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}
+.stats-kpi{padding:10px 12px;border-radius:12px;cursor:help}
+.stats-kpi>span{font-size:10px}
+.stats-kpi>b{font-size:clamp(15px,1.7vw,19px);margin-top:3px}
+.stats-kpi>small{font-size:9px}
+.stats-section{padding:13px 15px;min-width:0}
+.stats-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stats-section-head h3{font-size:13px;margin:0 0 2px;color:var(--tx)}
+.stats-section-head small{font-size:10px;color:var(--mut)}
+.stats-section-body{margin-top:12px}
+.stats-section.is-collapsed .stats-section-body,.stats-table-card.is-collapsed .stats-table-body{display:none}
+.stats-collapse{flex:none;width:27px;height:27px;padding:0;border-radius:8px;font-size:17px;line-height:1;display:grid;place-items:center}
+.stats-table-card{padding:11px 12px;border-radius:13px}
+.stats-table-head{margin-bottom:8px}
+.stats-table-head h3{font-size:12px}
+.stats-table-head small{font-size:9px}
+.stats-table-actions{display:flex;align-items:center;gap:5px}
+.stats-drag-handle{width:27px;height:27px;padding:0;display:grid;place-items:center;font-size:16px;border-radius:8px}
+.stats-reset-sort{font-size:9px;padding:5px 7px;border-radius:7px;color:var(--mut);border:1px solid var(--line);background:transparent}
+.stats-data-table{font-size:11px}
+.stats-data-table th{padding:6px 6px;font-size:9px}
+.stats-data-table td{padding:7px 6px}
+.stats-data-table .stats-name{min-width:85px;max-width:160px;font-size:10px}
+.stats-rate{min-width:38px}
+.stats-mini-bar{width:34px;height:3px}
+.stats-sort-button{padding:2px 0;border:0;background:transparent;color:var(--mut);font:inherit;font-weight:600;white-space:nowrap;cursor:pointer}
+.stats-sort-button:hover,.stats-sort-button.active{color:var(--b)}
+.stats-table-title{min-width:0}
+.stats-table-card.drag-over{box-shadow:0 0 0 2px var(--b)}
+.stats-active-grid>div{cursor:help}
+[data-tip]{position:relative}
+[data-tip]:not(button):hover{z-index:12}
+[data-tip]::after{content:attr(data-tip);position:absolute;z-index:30;right:0;bottom:calc(100% + 8px);width:max-content;max-width:min(280px,80vw);padding:8px 10px;border-radius:8px;background:var(--tx);color:var(--bg);font-size:10px;font-weight:400;line-height:1.7;white-space:normal;text-align:right;box-shadow:0 5px 20px #0003;opacity:0;visibility:hidden;transform:translateY(3px);transition:opacity .15s,transform .15s;pointer-events:none}
+[data-tip]:hover::after,[data-tip]:focus-visible::after{opacity:1;visibility:visible;transform:translateY(0)}
+.stats-sort-button[data-tip]::after{right:50%;transform:translate(50%,3px)}
+.stats-sort-button[data-tip]:hover::after{transform:translate(50%,0)}
+.stats-chart-svg[data-tip]{cursor:help}
+.stats-visible-options label{padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:color-mix(in srgb,var(--bg) 55%,transparent);transition:border-color .15s,background .15s}
+.stats-visible-options label:hover{border-color:var(--b);background:color-mix(in srgb,var(--b) 8%,var(--card))}
+.stats-visible-options input{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;border:1.5px solid var(--mut);border-radius:5px;background:var(--card);display:grid;place-items:center;cursor:pointer;transition:all .15s}
+.stats-visible-options input::after{content:"";width:8px;height:5px;border-left:2px solid white;border-bottom:2px solid white;transform:rotate(-45deg) scale(0);margin-top:-2px;transition:transform .12s}
+.stats-visible-options input:checked{background:var(--b);border-color:var(--b)}
+.stats-visible-options input:checked::after{transform:rotate(-45deg) scale(1)}
+.stats-visible-options input:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.stats-customizer[open]{padding-bottom:3px}
+.stats-customizer-body{padding-top:12px}
+@media(max-width:760px){.stats-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-table-card{padding:10px}.stats-reset-sort{font-size:8px;padding:4px 5px}}
 </style>
 </head>
 <body>
@@ -550,14 +600,15 @@ const STATS_TABLES=[
  ['weekday','عملکرد بر اساس روز هفته','ticket'],
  ['tags','عملکرد بر اساس برچسب','ticket']
 ];
-const statsDefaults={range:'all',gran:'month',metric:'profit',chart:'bar',layout:'two',order:STATS_TABLES.map(x=>x[0]),visible:{}};
+const statsDefaults={range:'all',gran:'month',metric:'profit',chart:'bar',layout:'two',order:STATS_TABLES.map(x=>x[0]),visible:{},collapsed:{},sort:{}};
 function statsPrefs(){
  let saved={};try{saved=JSON.parse(ls.g(STATS_PREF_KEY)||'{}')||{}}catch(e){}
  const p=Object.assign({},statsDefaults,saved);
  p.order=Array.isArray(p.order)?p.order.filter(x=>STATS_TABLES.some(t=>t[0]===x)):statsDefaults.order.slice();
  STATS_TABLES.forEach(t=>{if(!p.order.includes(t[0]))p.order.push(t[0])});
- p.visible=Object.assign({},p.visible||{});
- STATS_TABLES.forEach(t=>{if(typeof p.visible[t[0]]!=='boolean')p.visible[t[0]]=true});
+ p.visible=Object.assign({},p.visible||{});p.collapsed=Object.assign({},p.collapsed||{});p.sort=Object.assign({},p.sort||{});
+ STATS_TABLES.forEach(t=>{if(typeof p.visible[t[0]]!=='boolean')p.visible[t[0]]=true;if(typeof p.collapsed[t[0]]!=='boolean')p.collapsed[t[0]]=false;if(!p.sort[t[0]])p.sort[t[0]]={field:'count',dir:'desc'}});
+ ['kpis','chart','active'].forEach(k=>{if(typeof p.collapsed[k]!=='boolean')p.collapsed[k]=false});
  return p;
 }
 function saveStatsPrefs(p){ls.s(STATS_PREF_KEY,JSON.stringify(p))}
@@ -582,14 +633,23 @@ function statsGroup(items,keyOf){
  });
  return Array.from(map.values()).sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label));
 }
-function statsTableCard(id,title,rows,kind){
- const head=kind==='leg'?'<th>تعداد شرط</th><th>دقت</th><th>میانگین ضریب</th>':'<th>تعداد بلیت</th><th>درصد برد</th><th>سود / زیان</th>';
- const body=rows.length?rows.slice(0,20).map(r=>{
+function statsTableCard(id,title,rows,kind,P){
+ const sort=P.sort[id]||{field:'count',dir:'desc'},dir=sort.dir==='asc'?1:-1;
+ const fields=kind==='leg'?[['label','دسته‌بندی'],['count','تعداد شرط'],['accuracy','دقت'],['odds','میانگین ضریب']]:[['label','دسته‌بندی'],['count','تعداد بلیت'],['accuracy','درصد برد'],['profit','سود / زیان']];
+ const sorted=rows.slice().sort((a,b)=>{
+  let av=sort.field==='label'?a.label:sort.field==='accuracy'?(a.count?a.wins/a.count*100:0):sort.field==='odds'?(a.count?a.odds/a.count:0):a[sort.field];
+  let bv=sort.field==='label'?b.label:sort.field==='accuracy'?(b.count?b.wins/b.count*100:0):sort.field==='odds'?(b.count?b.odds/b.count:0):b[sort.field];
+  if(typeof av==='string')return av.localeCompare(bv,'fa')*dir;
+  return ((Number(av)||0)-(Number(bv)||0))*dir;
+ });
+ const head=fields.map(([key,label])=>'<th><button type="button" class="stats-sort-button'+(sort.field===key?' active':'')+'" data-stat-sort="'+id+'" data-sort-field="'+key+'" data-tip="مرتب‌سازی '+label+'؛ برای تغییر جهت دوباره کلیک کنید">'+label+(sort.field===key?(sort.dir==='asc'?' ↑':' ↓'):' ↕')+'</button></th>').join('');
+ const body=sorted.length?sorted.slice(0,20).map(r=>{
   const rate=r.count?r.wins/r.count*100:0;
-  const last=kind==='leg'?'<td>'+statsNum(r.odds/r.count,2)+'</td>':'<td class="stats-profit" style="color:'+(r.profit>=0?'var(--g)':'var(--r)')+'">'+statsSign(r.profit)+'</td>';
+  const last=kind==='leg'?'<td>'+statsNum(r.count?r.odds/r.count:0,2)+'</td>':'<td class="stats-profit" style="color:'+(r.profit>=0?'var(--g)':'var(--r)')+'">'+statsSign(r.profit)+'</td>';
   return '<tr><td class="stats-name">'+esc(r.label)+'</td><td>'+r.count+'</td><td><span class="stats-rate">'+statsNum(rate,1)+'٪</span><span class="stats-mini-bar"><i style="width:'+Math.max(0,Math.min(100,rate))+'%"></i></span></td>'+last+'</tr>';
  }).join(''):'<tr><td colspan="4" class="stats-empty">در این بازه داده‌ای برای نمایش وجود ندارد.</td></tr>';
- return '<article class="card stats-table-card" data-stat-card="'+id+'"><div class="stats-table-head"><div><h3>'+title+'</h3><small>'+rows.length+' گروه · مرتب‌شده بر اساس تعداد نمونه</small></div><button type="button" class="stats-drag-handle" draggable="true" data-stat-drag="'+id+'" title="برای تغییر ترتیب بکشید" aria-label="جابجایی جدول">⠿ جابه‌جایی</button></div><div class="stats-table-scroll"><table class="stats-data-table"><thead><tr><th>دسته‌بندی</th>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div></article>';
+ const collapsed=!!P.collapsed[id];
+ return '<article class="card stats-table-card'+(collapsed?' is-collapsed':'')+'" data-stat-card="'+id+'"><div class="stats-table-head"><div class="stats-table-title"><h3>'+title+'</h3><small>'+rows.length+' گروه · مرتب‌سازی: '+(fields.find(x=>x[0]===sort.field)?.[1]||'تعداد')+'</small></div><div class="stats-table-actions"><button type="button" class="stats-reset-sort" data-stat-reset="'+id+'" data-tip="بازنشانی مرتب‌سازی این جدول به حالت پیش‌فرض">بازنشانی ترتیب</button><button type="button" class="stats-collapse" data-stat-collapse="'+id+'" aria-expanded="'+(!collapsed)+'" data-tip="'+(collapsed?'باز کردن':'جمع کردن')+' جدول">'+(collapsed?'＋':'−')+'</button><button type="button" class="stats-drag-handle" draggable="true" data-stat-drag="'+id+'" title="برای تغییر جایگاه جدول بکشید" aria-label="جابجایی جدول">⠿</button></div></div><div class="stats-table-body"><div class="stats-table-scroll"><table class="stats-data-table"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div></div></article>';
 }
 function statsChart(points,metric,type){
  if(!points.length)return '<div class="stats-chart-empty">برای این بازه هنوز بلیت تمام‌شده‌ای ثبت نشده است.</div>';
@@ -663,14 +723,15 @@ function stats2(){
  const metricOptions=[['profit','سود / زیان'],['cumulative','سود / زیان تجمعی'],['winRate','درصد برد'],['roi','ROI'],['stake','مبلغ شرط‌ها'],['return','مبلغ بازگشتی']];
  const chartOptions=[['bar','ستونی'],['line','خطی'],['area','ناحیه‌ای']];
  const select=(key,opts,value,label)=>'<label class="stats-control"><span>'+label+'</span><select data-stats-setting="'+key+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===value?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>';
- const kpi=(value,label,note,color)=>'<article class="stats-kpi"><span>'+label+'</span><b'+(color?' style="color:'+color+'"':'')+'>'+value+'</b>'+(note?'<small>'+note+'</small>':'')+'</article>';
+ const kpi=(value,label,note,color,tip)=>'<article class="stats-kpi" data-tip="'+esc(tip||note||label)+'"><span>'+label+'</span><b'+(color?' style="color:'+color+'"':'')+'>'+value+'</b>'+(note?'<small>'+note+'</small>':'')+'</article>';
+ const section=(id,title,subtitle,content)=>{const closed=!!P.collapsed[id];return '<section class="card stats-section'+(closed?' is-collapsed':'')+'" data-stat-section="'+id+'"><div class="stats-section-head"><div><h3>'+title+'</h3><small>'+subtitle+'</small></div><button type="button" class="stats-collapse" data-stat-collapse="'+id+'" aria-expanded="'+(!closed)+'" data-tip="'+(closed?'باز کردن':'جمع کردن')+' بخش">'+(closed?'＋':'−')+'</button></div><div class="stats-section-body">'+content+'</div></section>'};
  const streakLabel=currentStreak>0?currentStreak+' برد پیاپی':currentStreak<0?Math.abs(currentStreak)+' باخت پیاپی':'—';
  const qualityNote=legRows.length?'برتری نسبت به احتمال ضمنی ضرایب: '+(legAccuracy-implied>0?'+':'')+statsNum(legAccuracy-implied,1)+' واحد درصد':'برای محاسبه به نتایج بازی‌های بایگانی‌شده نیاز است.';
  const kpis='<div class="stats-kpis">'+
-  kpi(statsNum(n,0),'بلیت تسویه‌شده',wins.length+' برد · '+losses+' باخت')+
-  kpi(statsNum(n?wins.length/n*100:0,1)+'٪','درصد برد','نرخ موفقیت بلیت‌ها')+
-  kpi(statsSign(profit),'سود / زیان','پس از کسر مبلغ شرط',profit>=0?'var(--g)':'var(--r)')+
-  kpi(statsNum(roi,1)+'٪','ROI','سود خالص ÷ مجموع شرط',roi>=0?'var(--g)':'var(--r)')+
+  kpi(statsNum(n,0),'بلیت تسویه‌شده',wins.length+' برد · '+losses+' باخت',null,'تعداد بلیت‌هایی که نتیجه نهایی آن‌ها برد یا باخت ثبت شده و در محاسبات این بازه قرار گرفته‌اند.')+
+  kpi(statsNum(n?wins.length/n*100:0,1)+'٪','درصد برد','نرخ موفقیت بلیت‌ها',null,'تعداد بلیت‌های برنده تقسیم بر کل بلیت‌های تسویه‌شده، ضربدر ۱۰۰. این شاخص در سطح بلیت محاسبه می‌شود، نه تک‌تک بازی‌ها.')+
+  kpi(statsSign(profit),'سود / زیان','پس از کسر مبلغ شرط',profit>=0?'var(--g)':'var(--r)','مجموع مبالغ بازگشتی بلیت‌های برنده منهای مجموع مبلغ شرط بلیت‌های تسویه‌شده.')+
+  kpi(statsNum(roi,1)+'٪','ROI','سود خالص ÷ مجموع شرط',roi>=0?'var(--g)':'var(--r)','بازده سرمایه: سود یا زیان خالص تقسیم بر کل مبلغ شرط، ضربدر ۱۰۰. امکان مقایسه عملکرد در بازه‌هایی با مبالغ شرط متفاوت را می‌دهد.')+
   kpi(statsNum(stake),'مجموع مبلغ شرط','واحد پول حساب')+
   kpi(statsNum(returned),'مجموع بازگشتی','فقط بلیت‌های برنده')+
   kpi(statsNum(avgOdds,2),'میانگین ضریب','میانگین ضریب بلیت‌ها')+
@@ -686,7 +747,8 @@ function stats2(){
  '</div>';
  const rangeLabel=rangeOptions.find(x=>x[0]===P.range)?.[1]||'همهٔ زمان‌ها';
  const toolbar='<div class="stats-toolbar"><div><h2>آمار و تحلیل</h2><p>عملکرد بلیت‌ها و کیفیت پیش‌بینی‌ها در یک نگاه</p></div><div class="stats-controls">'+select('range',rangeOptions,P.range,'بازهٔ زمانی')+select('gran',granOptions,P.gran,'تفکیک زمانی')+select('layout',[['two','دو ستونه'],['one','تک‌ستونه'],['auto','خودکار']],P.layout,'چیدمان جدول‌ها')+'</div></div>';
- const chartCard='<section class="card stats-chart-card"><div class="stats-card-title"><div><h3>'+metricNames[P.metric]+'</h3><small>'+rangeLabel+' · '+B.length+' بازهٔ زمانی · '+n+' بلیت</small></div><div class="stats-controls">'+select('metric',metricOptions,P.metric,'شاخص نمودار')+select('chart',chartOptions,P.chart,'نوع نمودار')+'</div></div>'+statsChart(points,P.metric,P.chart)+'</section>';
+ const chartContent='<div class="stats-card-title"><div><h3>'+metricNames[P.metric]+'</h3><small>'+rangeLabel+' · '+B.length+' بازهٔ زمانی · '+n+' بلیت</small></div><div class="stats-controls">'+select('metric',metricOptions,P.metric,'شاخص نمودار')+select('chart',chartOptions,P.chart,'نوع نمودار')+'</div></div>'+statsChart(points,P.metric,P.chart);
+ const chartCard=section('chart','نمودار عملکرد','شاخص و نوع نمودار را تغییر دهید؛ برای توضیح هر شاخص روی آن مکث کنید.',chartContent);
  const ticketItems=all.map(x=>({won:x.won,profit:x.profit,odds:x.odds,stake:x.stake,b:x.b}));
  const weekdayNames=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
  const tableRows={
@@ -698,10 +760,11 @@ function stats2(){
   tags:statsGroup(ticketItems.flatMap(x=>(x.b.tags&&x.b.tags.length?x.b.tags:['بدون برچسب']).map(t=>Object.assign({},x,{tag:t}))),x=>x.tag)
  };
  const customizer='<details class="stats-customizer"><summary>مدیریت نمایش و ترتیب جدول‌ها</summary><div class="stats-customizer-body"><p>جدول‌های موردنیاز را روشن یا خاموش کنید. برای تغییر ترتیب، از دستگیرهٔ جابه‌جایی هر جدول استفاده کنید.</p><div class="stats-visible-options">'+STATS_TABLES.map(t=>'<label><input type="checkbox" data-stats-visible="'+t[0]+'"'+(P.visible[t[0]]?' checked':'')+'> '+t[1]+'</label>').join('')+'</div></div></details>';
- const cards=P.order.filter(id=>P.visible[id]).map(id=>{const t=STATS_TABLES.find(x=>x[0]===id);return t?statsTableCard(t[0],t[1],tableRows[t[0]],t[2]):''}).join('');
- const activeCard='<section class="card stats-active-card"><div><h3>بلیت‌های فعال</h3><small>این ارقام در سود و زیان تسویه‌شده لحاظ نشده‌اند.</small></div><div class="stats-active-grid">'+
-  '<div><b>'+active.length+'</b><span>بلیت فعال</span></div><div><b>'+statsNum(activeStake)+'</b><span>مجموع مبلغ درگیر</span></div><div><b>'+statsNum(activeReturn)+'</b><span>برد احتمالی در صورت موفقیت همه</span></div><div><b style="color:'+(activeReturn-activeStake>=0?'var(--g)':'var(--r)')+'">'+statsSign(activeReturn-activeStake)+'</b><span>سود احتمالی خالص در صورت برد همه</span></div></div></section>';
- return '<div class="stats-dashboard">'+toolbar+kpis+chartCard+customizer+'<div class="stats-table-grid layout-'+P.layout+'">'+(cards||'<div class="card stats-no-tables">هیچ جدولی برای نمایش انتخاب نشده است. از بخش مدیریت جدول‌ها، جدول‌های موردنیاز را فعال کنید.</div>')+'</div>'+activeCard+'</div>';
+ const cards=P.order.filter(id=>P.visible[id]).map(id=>{const t=STATS_TABLES.find(x=>x[0]===id);return t?statsTableCard(t[0],t[1],tableRows[t[0]],t[2],P):''}).join('');
+ const activeContent='<div class="stats-active-grid">'+
+  '<div data-tip="تعداد بلیت‌هایی که هنوز تسویه نشده‌اند."><b>'+active.length+'</b><span>بلیت فعال</span></div><div data-tip="مجموع مبلغ شرط‌های بلیت‌های فعال؛ هنوز سود قطعی نیست."><b>'+statsNum(activeStake)+'</b><span>مجموع مبلغ درگیر</span></div><div data-tip="مجموع برد احتمالی ثبت‌شده برای بلیت‌های فعال؛ نتیجه تضمین‌شده نیست."><b>'+statsNum(activeReturn)+'</b><span>برد احتمالی در صورت موفقیت همه</span></div><div data-tip="برد احتمالی منهای مبلغ شرط؛ فقط در صورت برد همه بلیت‌ها."><b style="color:'+(activeReturn-activeStake>=0?'var(--g)':'var(--r)')+'">'+statsSign(activeReturn-activeStake)+'</b><span>سود احتمالی خالص در صورت برد همه</span></div></div>';
+ const activeCard=section('active','بلیت‌های فعال','این ارقام از سود و زیان قطعی جدا هستند.',activeContent);
+ return '<div class="stats-dashboard">'+toolbar+section('kpis','شاخص‌های کلیدی','نمای کلی عملکرد بلیت‌های تسویه‌شده؛ برای معنی هر شاخص روی کارت مکث کنید.',kpis)+chartCard+customizer+'<div class="stats-table-grid layout-'+P.layout+'">'+(cards||'<div class="card stats-no-tables">هیچ جدولی برای نمایش انتخاب نشده است. از بخش مدیریت جدول‌ها، جدول‌های موردنیاز را فعال کنید.</div>')+'</div>'+activeCard+'</div>';
 }
 
 const trashV=()=>{const T=D.trash||[];return(T.length?`<div class="fil"><span>بلیت‌های حذف‌شده ۳۰ روز نگه داشته می‌شوند.</span><a href="#" data-tr="emp">خالی کردن سطل</a></div>`:'<p class="sub emp">سطل خالی است.</p>')+T.map(b=>{const d=Math.floor((Date.now()-b.del)/864e5);
@@ -982,12 +1045,35 @@ $('#mok').onclick=()=>{
  CC.clear();save();$('#mp').close();render()
 };
 
-/* ---------- Analytics dashboard interactions ---------- */
+/* Analytics dashboard interactions */
 document.addEventListener('change',e=>{
  const setting=e.target.closest('[data-stats-setting]');
  if(setting){const p=statsPrefs();p[setting.dataset.statsSetting]=setting.value;saveStatsPrefs(p);render();return}
  const visible=e.target.closest('[data-stats-visible]');
- if(visible){const p=statsPrefs();p.visible[visible.dataset.statsVisible]=visible.checked;saveStatsPrefs(p);render()}
+ if(visible){
+  const p=statsPrefs(),id=visible.dataset.statsVisible;p.visible[id]=visible.checked;saveStatsPrefs(p);
+  const card=document.querySelector('[data-stat-card="'+id+'"]');if(card)card.hidden=!visible.checked;
+  const grid=document.querySelector('.stats-table-grid');
+  const empty=grid&&grid.querySelector('.stats-no-tables');
+  const any=STATS_TABLES.some(t=>p.visible[t[0]]);
+  if(grid){if(!any&&!empty)grid.insertAdjacentHTML('beforeend','<div class="card stats-no-tables">هیچ جدولی برای نمایش انتخاب نشده است.</div>');else if(any&&empty)empty.remove()}
+ }
+});
+document.addEventListener('click',e=>{
+ const collapse=e.target.closest('[data-stat-collapse]');
+ if(collapse){
+  const id=collapse.dataset.statCollapse,p=statsPrefs();p.collapsed[id]=!p.collapsed[id];saveStatsPrefs(p);
+  const root=document.querySelector('[data-stat-section="'+id+'"],[data-stat-card="'+id+'"]');
+  if(root){root.classList.toggle('is-collapsed',p.collapsed[id]);collapse.textContent=p.collapsed[id]?'＋':'−';collapse.setAttribute('aria-expanded',String(!p.collapsed[id]));collapse.dataset.tip=p.collapsed[id]?'باز کردن بخش':'جمع کردن بخش'}
+  return;
+ }
+ const sort=e.target.closest('[data-stat-sort]');
+ if(sort){
+  const p=statsPrefs(),id=sort.dataset.statSort,field=sort.dataset.sortField,old=p.sort[id]||{field:'count',dir:'desc'};
+  p.sort[id]={field,dir:old.field===field&&old.dir==='desc'?'asc':'desc'};saveStatsPrefs(p);render();return;
+ }
+ const reset=e.target.closest('[data-stat-reset]');
+ if(reset){const p=statsPrefs();p.sort[reset.dataset.statReset]={field:'count',dir:'desc'};saveStatsPrefs(p);render()}
 });
 document.addEventListener('dragstart',e=>{
  const handle=e.target.closest('[data-stat-drag]');if(!handle)return;
@@ -1003,7 +1089,7 @@ document.addEventListener('drop',e=>{
  const card=e.target.closest('[data-stat-card]');if(!card)return;
  e.preventDefault();document.querySelectorAll('.stats-table-card.drag-over').forEach(x=>x.classList.remove('drag-over'));
  const from=e.dataTransfer.getData('text/plain'),to=card.dataset.statCard;if(!from||!to||from===to)return;
- const p=statsPrefs(),a=p.order.indexOf(from),b=p.order.indexOf(to);if(a<0||b<0)return;
+ const p=statsPrefs(),a=p.order.indexOf(from);if(a<0||p.order.indexOf(to)<0)return;
  p.order.splice(a,1);p.order.splice(p.order.indexOf(to),0,from);saveStatsPrefs(p);render();
 });
 
