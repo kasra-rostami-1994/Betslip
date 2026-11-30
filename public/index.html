@@ -30,12 +30,12 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),
 .bh{padding:16px 18px}.t{display:flex;justify-content:space-between;align-items:center;gap:8px}
 h2{font-size:16px;margin:0;font-weight:700}h3{font-size:13px;color:var(--mut);margin:0 0 8px;font-weight:600}
 .chip{font-size:12px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:99px;padding:1px 12px;white-space:nowrap}
-.kv{display:flex;gap:22px;margin:12px 0 4px}.kv div{display:flex;flex-direction:column}.kv b{font-size:17px;font-variant-numeric:tabular-nums}
+.kv{display:flex;gap:24px;margin:16px 0 6px}.kv div{display:flex;flex-direction:column}.kv b{font-size:20px;font-variant-numeric:tabular-nums}
 .bar{display:flex;height:4px;border-radius:2px;overflow:hidden;background:var(--line);margin:12px 0 8px;gap:2px}.bar span{display:block}
 .cnt{display:flex;gap:12px;font-size:12px;color:var(--mut)}
 .acts{display:flex;flex-wrap:wrap;gap:2px;margin:10px -8px -8px}
 .legs{border-top:1px solid var(--line)}
-.leg{display:grid;grid-template-columns:10px 1fr auto;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}.leg:last-child{border-bottom:0}
+.leg{display:grid;grid-template-columns:10px 1fr auto;gap:15px;align-items:center;padding:16px 24px;border-bottom:1px solid var(--line)}.leg:last-child{border-bottom:0}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--c,var(--n));display:block}
 .c-b{--c:var(--b)}.c-g{--c:var(--g)}.c-r{--c:var(--r)}.c-o{--c:var(--o)}.c-n{--c:var(--n)}
 .dot.live{animation:p 1.4s infinite;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
@@ -77,16 +77,16 @@ textarea{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:12px}
 /* ---------- Match identity cards: preview ---------- */
 .leg{grid-template-columns:10px minmax(0,1fr) auto;align-items:center}
 .match-info{min-width:0}
-.match-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;margin:0 0 9px;color:var(--mut);font-size:10px;line-height:1.4}
+.match-meta{display:flex;align-items:center;flex-wrap:wrap;gap:7px 10px;margin:0 0 10px;color:var(--mut);font-size:11px;line-height:1.4}
 .league-logo{width:17px;height:17px;object-fit:contain;flex:none;filter:drop-shadow(0 1px 2px #0005)}
 .league-name{font-weight:750;color:#dce8fb;font-size:11px}
 .country-name{padding-inline-start:8px;border-inline-start:1px solid var(--line)}
 .round-name{padding:2px 7px;border:1px solid rgba(77,163,255,.2);border-radius:99px;color:#9bcaff;background:rgba(77,163,255,.07)}
 .match-teams{display:flex;align-items:center;gap:clamp(6px,1.5vw,13px);direction:ltr;min-width:0}
 .team-side{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
-.team-side b{font-size:12px;line-height:1.35;font-weight:700;color:var(--tx);overflow-wrap:anywhere}
+.team-side b{font-size:13px;line-height:1.4;font-weight:700;color:var(--tx);overflow-wrap:anywhere}
 .away-side{justify-content:flex-end}
-.team-logo{width:30px;height:30px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 4px #0005)}
+.team-logo{width:34px;height:34px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 4px #0005)}
 .team-logo.fallback{display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#243d60,#14243b);border:1px solid #385477;color:#c5dcff;font-size:9px;font-weight:800}
 .team-separator{font-size:9px;color:#66758d;text-transform:uppercase;letter-spacing:.08em;flex:none}
 .match-info .pk{margin-top:7px}
