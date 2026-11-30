@@ -426,6 +426,12 @@ footer{padding-top:10px;color:#687891}
  .match-ticket-odds{padding:2px 7px}
 }
 @media(max-width:360px){.match-ticket-teams{grid-template-columns:minmax(0,1fr) 66px minmax(0,1fr);gap:3px}.match-ticket-team .team-logo{width:29px;height:29px}.match-ticket-center .sc b{font-size:16px}}
+
+.match-ticket-date{width:max-content;max-width:100%;margin:0 auto 12px;padding:3px 13px;border-radius:99px;background:linear-gradient(135deg,#1765ee,#0646cf);box-shadow:0 4px 13px rgba(0,75,220,.24);color:#fff;font-size:10px;font-weight:750;line-height:1.7;text-align:center}
+.match-ticket-team small{font-size:9px;color:#8192ac;line-height:1.2}
+.match-ticket-center .sc>small:not(.v):not(.w){display:inline-block;margin-top:4px;padding:2px 8px;border-radius:99px;background:rgba(77,163,255,.12);color:#a9ceff}
+.match-ticket-center .sc>small.v{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:99px;background:rgba(53,212,154,.12)}
+.match-ticket-center .sc>small.w{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:99px;background:rgba(255,180,84,.12)}
 </style>
 </head>
 <body>
@@ -588,9 +594,10 @@ const flagOf=c=>{const s=String(c||'').trim().toUpperCase();return /^[A-Z]{2}$/.
 const initials=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
 const teamLogo=(url,name)=>{const u=safeImg(url),fallback='<span class="team-logo fallback"'+(u?' hidden':'')+'>'+esc(initials(name))+'</span>';return u?'<img class="team-logo" src="'+esc(u)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false">'+fallback:fallback};
 const matchMeta=(x,leagueFallback='')=>{
- const league=x&&(x.lg||leagueFallback||x.tournament)||'';
- return x&&(league||x.country||x.round||x.leagueLogo)
-  ? '<div class="match-meta">'+(x.leagueLogo?'<img class="league-logo" src="'+esc(safeImg(x.leagueLogo))+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'')+(league?'<span class="league-name">'+esc(league)+'</span>':'')+(x.country?'<span class="country-name">'+esc(flagOf(x.countryCode))+' '+esc(x.country)+'</span>':'')+(x.round?'<span class="round-name">'+esc(x.round)+'</span>':'')+'</div>'
+ const league=(x&&(x.lg||x.tournament))||leagueFallback||'';
+ const country=x&&x.country,round=x&&x.round,logo=x&&x.leagueLogo;
+ return league||country||round||logo
+  ? '<div class="match-meta">'+(logo?'<img class="league-logo" src="'+esc(safeImg(logo))+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'')+(league?'<span class="league-name">'+esc(league)+'</span>':'')+(country?'<span class="country-name">'+esc(flagOf(x.countryCode))+' '+esc(country)+'</span>':'')+(round?'<span class="round-name">'+esc(round)+'</span>':'')+'</div>'
   : '';
 };
 const matchIdentity=(x,home,away,leagueFallback='')=>matchMeta(x,leagueFallback)+'<div class="match-teams"><span class="team-side home-side">'+teamLogo(x&&x.homeLogo,home)+'<b>'+esc(home)+'</b></span><span class="team-separator">vs</span><span class="team-side away-side">'+teamLogo(x&&x.awayLogo,away)+'<b>'+esc(away)+'</b></span></div>';
@@ -649,10 +656,11 @@ function view(b,pub){
   const gl=x&&x.goals&&x.goals.length?`<div class="gl">${x.goals.map(g=>'⚽ '+esc(g.m)+' '+esc(g.n)+(g.f?' ('+g.f+')':'')).join(' · ')}</div>`:'';
   return `<article class="match-ticket${FIL&&FIL.g==gk(l)?' hl':''}"><i class="dot c-${z.c}${x?.st=='in'?' live':''}"></i>
   <div class="match-ticket-body">${matchMeta(x,l.lg)}
+   ${x&&x.t?'<div class="match-ticket-date">'+esc(fmtT(x.t))+'</div>':''}
    <div class="match-ticket-teams">
-    <div class="match-ticket-team home">${teamLogo(x&&x.homeLogo,l.home)}<b>${esc(l.home)}</b></div>
+    <div class="match-ticket-team home">${teamLogo(x&&x.homeLogo,l.home)}<b>${esc(l.home)}</b><small>میزبان</small></div>
     <div class="match-ticket-center"><div class="sc"${pub?'':` tabindex="0" role="button" title="${esc(x?.ref?'تطبیق با: '+x.ref+' (کلیک = ورود دستی نتیجه)':'ورود دستی نتیجه')}" data-b="${id}" data-l="${z.i}"`}>${sc}${bd}${lk}</div></div>
-    <div class="match-ticket-team away">${teamLogo(x&&x.awayLogo,l.away)}<b>${esc(l.away)}</b></div>
+    <div class="match-ticket-team away">${teamLogo(x&&x.awayLogo,l.away)}<b>${esc(l.away)}</b><small>میهمان</small></div>
    </div>
    <div class="match-ticket-footer"><span class="match-ticket-pick">${esc(pickTxt(l.pick,l))}${lbl(l.pick,x)?'<span class="match-ticket-settle">'+esc(lbl(l.pick,x))+'</span>':''}</span><span class="match-ticket-odds">ضریب <b>${(+l.odds).toFixed(2)}</b></span></div>${gl}
   </div></article>`};
