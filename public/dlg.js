@@ -115,7 +115,10 @@ async function openTg() {
     const j = await api('/api/settings'); S.tg = j;
     $('#tc').value = j.chat || ''; $('#ton').checked = !!j.on; $('#tt').value = ''; $('#tt').placeholder = j.hasToken ? 'توکن ذخیره شده؛ برای تغییر، توکن جدید را وارد کنید' : 'توکن ربات';
     $('#tst').checked = j.st !== false; $('#tgl').checked = j.gl !== false; $('#ten').checked = j.en !== false; $('#tsm').value = String(j.sum == null ? 15 : j.sum); $('#tmsg').textContent = '';
-    const r = j.lastRes; $('#tlr').textContent = r ? `آخرین اجرای زمان‌بند: ${Math.round((Date.now() - r.at) / 6e4)} دقیقه پیش` + (r.err ? ' · خطا: ' + r.err : ` · بازی‌ها: ${r.games} · پیام‌ها: ${r.sent}`) : 'زمان‌بند هنوز هیچ‌بار اجرا نشده؛ بدون آن اعلان خودکار ارسال نمی‌شود.';
+    const r = j.lastRes, w = j.webhook;
+    const scheduler = r ? `زمان‌بند: ${Math.round((Date.now() - r.at) / 6e4)} دقیقه پیش` + (r.err ? ' · خطا: ' + r.err : ` · بازی‌ها: ${r.games} · پیام‌ها: ${r.sent}`) : 'زمان‌بند هنوز اجرا نشده است.';
+    const webhook = !w ? 'وضعیت Webhook: اطلاعات در دسترس نیست.' : w.error ? 'خطای بررسی Webhook: ' + w.error : `Webhook: ${w.active ? 'فعال' : 'ثبت‌نشده'} · پیام‌های در انتظار: ${w.pending}` + (w.lastError ? ' · آخرین خطای تلگرام: ' + w.lastError : ' · خطای اخیر ثبت نشده است.');
+    $('#tlr').textContent = scheduler + '\\n' + webhook;
     $('#sg').showModal();
   } catch (x) { toast('خطا: ' + x.message); }
 }
