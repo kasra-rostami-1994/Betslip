@@ -1,5 +1,5 @@
 # Betslip
-Betslip - Update: 2.1.4 (Betslip Update 19)
+Betslip - Update: 2.1.5 (Betslip Update 20)
 
 Betslip is a static HTML/CSS/vanilla-JS application with Node.js serverless API routes on Vercel and Upstash Redis.
 
@@ -71,4 +71,11 @@ Do not put the cron secret in a query string. If cron-job.org is also configured
 - Reduced active-ticket fixture cards to approximately two-thirds of their previous visual scale while keeping match details and controls available.
 - Applied explicit, higher-specificity styles for all five risk levels (green, lime, yellow, orange, red) so the generic blue `.tag` style cannot override their colors.
 - Changes are scoped to the active tab for ticket/card sizing; risk-level color rules apply wherever risk tags appear.
+- Preview only; no Production deployment or merge.
+
+
+## Active ticket readability — Update 20
+- Increased active-ticket typography by approximately 1.5–1.8× across ticket titles, metadata, metrics, match teams, scores, selections, odds, and controls; mobile sizes were adjusted separately to remain readable without overflow.
+- Slightly narrowed active ticket containers (97% desktop / 98% mobile) while keeping the existing responsive grid.
+- The larger typography supersedes the overly compact text sizing from Update 19; the fixture-card layout and five risk colors are retained.
 - Preview only; no Production deployment or merge.
