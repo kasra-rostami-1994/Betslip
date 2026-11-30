@@ -10,7 +10,15 @@ A personal sports-betting tracker ("Betslip") for one person (and now a small mu
 - Has a risk view (which live games threaten which bets), full statistics with time-range analysis and charts, a trash/archive system, daily automatic backups, a Telegram bot + push notifications, and the beginnings of a social layer (public profiles, leaderboard, score).
 - Is hosted at **kasrarostami.ir** (personal site built with GitHub + Vercel). Betslip itself is deployed as its own Vercel project, reachable either as a subdomain (`betslip.kasrarostami.ir`, via a CNAME) or as a path (`kasrarostami.ir/betslip`, via `rewrites` in the main site's `vercel.json`/`next.config.js`). Both have been used across this project's history — check which one is currently wired up before assuming.
 
-Current version: **2.1.1** ("Betslip Update 16"). The owner's convention: every shipped change gets a version bump and a one-line summary in the format `Betslip Update : x.y.z - Short Comma Separated List Of Changes (Betslip Update N)`, and a zip of the whole project named `Betslip Update N`. Keep following this convention unless the owner says otherwise.
+Current version: **2.1.2** ("Betslip Update 17"). The owner's convention: every shipped change gets a version bump and a one-line summary in the format `Betslip Update : x.y.z - Short Comma Separated List Of Changes (Betslip Update N)`, and a zip of the whole project named `Betslip Update N`. Keep following this convention unless the owner says otherwise.
+
+
+### Update 17 — fixture-style bet cards (Preview branch)
+- The production entry point is `public/index.html` (the deployed page is a self-contained HTML document with its active CSS and browser logic inline). Do not assume the parallel `public/*.js` modules are the active page implementation without checking the entry point.
+- Each bet leg is rendered as a compact football fixture card: competition metadata, team crests (when provided by the existing ESPN event normalization), home/away team names, score or kickoff/status, selected market, and individual odds.
+- Legs are visible by default in active, archived, shared, and public-profile bet views. The existing manual score-entry interaction, source diagnostics, and mapping controls are retained.
+- Logo URLs are accepted only over HTTPS and missing/broken crests fall back to initials. No provider/API dependency or data migration was introduced.
+- Current implementation branch: `feat/match-card-betslip-redesign`. Preview only; do not merge or deploy to Production without the owner's explicit approval.
 
 ## 2. Stack & hosting
 
