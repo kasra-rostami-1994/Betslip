@@ -30,12 +30,12 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),
 .bh{padding:16px 18px}.t{display:flex;justify-content:space-between;align-items:center;gap:8px}
 h2{font-size:16px;margin:0;font-weight:700}h3{font-size:13px;color:var(--mut);margin:0 0 8px;font-weight:600}
 .chip{font-size:12px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:99px;padding:1px 12px;white-space:nowrap}
-.kv{display:flex;gap:22px;margin:12px 0 4px}.kv div{display:flex;flex-direction:column}.kv b{font-size:17px;font-variant-numeric:tabular-nums}
+.kv{display:flex;gap:24px;margin:16px 0 6px}.kv div{display:flex;flex-direction:column}.kv b{font-size:20px;font-variant-numeric:tabular-nums}
 .bar{display:flex;height:4px;border-radius:2px;overflow:hidden;background:var(--line);margin:12px 0 8px;gap:2px}.bar span{display:block}
 .cnt{display:flex;gap:12px;font-size:12px;color:var(--mut)}
 .acts{display:flex;flex-wrap:wrap;gap:2px;margin:10px -8px -8px}
 .legs{border-top:1px solid var(--line)}
-.leg{display:grid;grid-template-columns:10px 1fr auto;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}.leg:last-child{border-bottom:0}
+.leg{display:grid;grid-template-columns:10px 1fr auto;gap:15px;align-items:center;padding:16px 24px;border-bottom:1px solid var(--line)}.leg:last-child{border-bottom:0}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--c,var(--n));display:block}
 .c-b{--c:var(--b)}.c-g{--c:var(--g)}.c-r{--c:var(--r)}.c-o{--c:var(--o)}.c-n{--c:var(--n)}
 .dot.live{animation:p 1.4s infinite;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
@@ -58,6 +58,12 @@ footer{text-align:center;padding:0 0 40px}
 .leg.hl{background:color-mix(in srgb,var(--b) 9%,transparent)}
 [data-g],[data-gb]{cursor:pointer}.pub .tool{display:none}
 .tag{font-size:11px;color:var(--b);background:color-mix(in srgb,var(--b) 14%,transparent);border-radius:99px;padding:0 8px;margin-inline-start:4px;white-space:nowrap}
+.risk-tag{font-weight:800;border:1px solid transparent;padding:3px 9px}
+.risk-1{color:#55dca3;background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.28)}
+.risk-2{color:#a6dc72;background:rgba(163,230,53,.11);border-color:rgba(163,230,53,.25)}
+.risk-3{color:#f3d36b;background:rgba(250,204,21,.11);border-color:rgba(250,204,21,.27)}
+.risk-4{color:#ffad62;background:rgba(249,115,22,.12);border-color:rgba(249,115,22,.28)}
+.risk-5{color:#ff7185;background:rgba(244,63,94,.13);border-color:rgba(244,63,94,.30)}
 .chw{overflow-x:auto}.ch{display:block}
 .dts{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.dts .tag{margin:0}
 button.card{text-align:start;font:inherit;color:var(--tx)}button.card.on{border-color:var(--tx)}
@@ -71,16 +77,16 @@ textarea{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:12px}
 /* ---------- Match identity cards: preview ---------- */
 .leg{grid-template-columns:10px minmax(0,1fr) auto;align-items:center}
 .match-info{min-width:0}
-.match-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;margin:0 0 9px;color:var(--mut);font-size:10px;line-height:1.4}
+.match-meta{display:flex;align-items:center;flex-wrap:wrap;gap:7px 10px;margin:0 0 10px;color:var(--mut);font-size:11px;line-height:1.4}
 .league-logo{width:17px;height:17px;object-fit:contain;flex:none;filter:drop-shadow(0 1px 2px #0005)}
 .league-name{font-weight:750;color:#dce8fb;font-size:11px}
 .country-name{padding-inline-start:8px;border-inline-start:1px solid var(--line)}
 .round-name{padding:2px 7px;border:1px solid rgba(77,163,255,.2);border-radius:99px;color:#9bcaff;background:rgba(77,163,255,.07)}
 .match-teams{display:flex;align-items:center;gap:clamp(6px,1.5vw,13px);direction:ltr;min-width:0}
 .team-side{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
-.team-side b{font-size:12px;line-height:1.35;font-weight:700;color:var(--tx);overflow-wrap:anywhere}
+.team-side b{font-size:13px;line-height:1.4;font-weight:700;color:var(--tx);overflow-wrap:anywhere}
 .away-side{justify-content:flex-end}
-.team-logo{width:30px;height:30px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 4px #0005)}
+.team-logo{width:34px;height:34px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 4px #0005)}
 .team-logo.fallback{display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#243d60,#14243b);border:1px solid #385477;color:#c5dcff;font-size:9px;font-weight:800}
 .team-separator{font-size:9px;color:#66758d;text-transform:uppercase;letter-spacing:.08em;flex:none}
 .match-info .pk{margin-top:7px}
@@ -157,8 +163,8 @@ button.pri:hover{background:linear-gradient(135deg,#58a3ff,#2f6fe3);transform:tr
 .tool{gap:9px;padding:16px 0 4px}
 .tool select{min-width:150px}
 main{
- grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));
- gap:18px;padding:18px 0 100px;
+ grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));
+ gap:22px;padding:22px 0 110px;
 }
 .bet,.card{
  background:linear-gradient(155deg,rgba(19,29,47,.98),rgba(13,20,33,.98));
@@ -173,8 +179,8 @@ main{
 }
 .bet.lost{border-color:rgba(255,100,124,.42)}
 .bet.won{border-color:rgba(53,212,154,.42)}
-.bh{padding:18px 20px}
-h2{font-size:15px;letter-spacing:-.015em}
+.bh{padding:24px 26px}
+h2{font-size:17px;letter-spacing:-.015em}
 h3{font-size:12px;letter-spacing:.02em}
 .chip{padding:4px 11px;border:1px solid color-mix(in srgb,var(--c) 25%,transparent)}
 .dts{gap:6px;margin-top:10px}
@@ -185,7 +191,7 @@ h3{font-size:12px;letter-spacing:.02em}
 .kv{gap:clamp(14px,2.2vw,28px);margin:17px 0 7px;flex-wrap:wrap}
 .kv div{gap:2px}
 .kv small{font-size:11px}
-.kv b{font-size:20px;letter-spacing:-.025em}
+.kv b{font-size:23px;letter-spacing:-.025em}
 .bar{height:5px;border-radius:99px;background:#202c40;margin:15px 0 10px}
 .cnt{gap:14px;flex-wrap:wrap;font-size:11px}
 .acts{gap:5px;margin:14px -4px -5px}
@@ -195,7 +201,7 @@ h3{font-size:12px;letter-spacing:.02em}
 }
 .acts .x:hover{color:#fff;border-color:rgba(77,163,255,.45);background:rgba(77,163,255,.08)}
 .legs{border-top:1px solid rgba(117,145,190,.15);background:rgba(5,10,19,.20)}
-.leg{grid-template-columns:10px minmax(0,1fr) auto;gap:13px;padding:14px 20px}
+.leg{grid-template-columns:10px minmax(0,1fr) auto;gap:15px;padding:18px 26px}
 .leg:last-child{border-bottom:0}
 .leg:hover{background:rgba(77,163,255,.035)}
 .nm{font-size:13px;font-weight:650;line-height:1.5}
@@ -391,7 +397,7 @@ footer{padding-top:10px;color:#687891}
 <dialog id="ad"><form onsubmit="return false">
  <b id="adt">افزودن بلیت</b>
  <select id="md"><option value="p">چسباندن متن بلیت (از سایت شرط‌بندی)</option><option value="f">فرم دستی، بازی به بازی</option><option value="m">متنی دستی (هر خط یک بازی)</option></select>
- <input id="nm" placeholder="نام بلیت"><input id="tgs" placeholder="برچسب‌ها (با کاما جدا کنید: ریسکی، امن)"><input id="nt" placeholder="یادداشت (اختیاری)">
+ <input id="nm" placeholder="نام بلیت"><select id="tgs" aria-label="سطح ریسک بلیت"><option value="بسیار امن">بسیار امن</option><option value="امن">امن</option><option value="متعادل" selected>متعادل</option><option value="پرریسک">پرریسک</option><option value="بسیار پرریسک">بسیار پرریسک</option></select><input id="nt" placeholder="یادداشت (اختیاری)">
  <div id="mf" hidden class="row"><input id="sk" placeholder="مبلغ (USDT)"><input id="od" placeholder="ضریب کل (خالی = حاصل‌ضرب)"><input id="ch" placeholder="کش‌اوت"></div>
  <div id="ff" hidden>
   <div class="row"><input id="fh" placeholder="تیم میزبان"><input id="fa" placeholder="تیم میهمان"><input id="fo" placeholder="ضریب"></div>
@@ -442,7 +448,7 @@ async function api(p,o={}){const r=await fetch(BASE+p,{...o,headers:{'content-ty
  if(r.status==401){const e=new Error('رمز اشتباه است');e.u=1;throw e}if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 const banner=m=>{const e=$('#err');e.style.display=m?'block':'none';e.textContent=m||''};
 const save=()=>{clearTimeout(tmr);tmr=setTimeout(()=>api('/api/data',{method:'PUT',body:JSON.stringify(D)}).then(()=>banner('')).catch(e=>banner('ذخیره نشد: '+e.message)),700)};
-async function init(){try{D=await api('/api/data');D.trash=(D.trash||[]).filter(b=>Date.now()-b.del<30*864e5);render();api('/api/settings').then(j=>{TGON=!!(j.on&&j.hasToken)}).catch(()=>{});await live();if(!started){started=1;sched()}}
+async function init(){try{D=await api('/api/data');D.trash=(D.trash||[]).filter(b=>Date.now()-b.del<30*864e5);let migrated=0;[...(D.bets||[]),...(D.trash||[])].forEach(b=>{if(normalizeBetRisk(b))migrated++});if(migrated)save();render();api('/api/settings').then(j=>{TGON=!!(j.on&&j.hasToken)}).catch(()=>{});await live();if(!started){started=1;sched()}}
  catch(e){if(e.u){$('#lg').showModal()}else banner('خطا در اتصال به سرور یا دیتابیس: '+e.message)}}
 let needMore=0;
 const unmatchedLegs=()=>{const seen=new Set(),out=[];D.bets.filter(b=>!b.arch).forEach(b=>b.legs.forEach(l=>{if(l.fin||l.ov||LV.some(e=>mt(l,e)))return;const k=l.home+'|'+l.away;if(!seen.has(k)){seen.add(k);out.push(l)}}));return out.slice(0,8)};
@@ -546,7 +552,35 @@ const COL={g:'var(--g)',b:'var(--b)',o:'var(--o)',r:'var(--r)',n:'var(--line)'};
 
 // ---------- نمایش ----------
 const stt=x=>x.st=='post'?(x.aet?'پایان ۹۰′ (وقت اضافه بود)':'پایان'):x.over?'۹۰′ تمام؛ وقت اضافه':esc(x.clk||'زنده');
-const tagsH=b=>(b.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('');
+const RISK_LEVELS=[
+ {label:'بسیار امن',className:'risk-1'},
+ {label:'امن',className:'risk-2'},
+ {label:'متعادل',className:'risk-3'},
+ {label:'پرریسک',className:'risk-4'},
+ {label:'بسیار پرریسک',className:'risk-5'}
+];
+const RISK_ALIASES={
+ 'بسیار امن':0,'خیلی امن':0,'very safe':0,'very-safe':0,'safest':0,
+ 'امن':1,'کم ریسک':1,'کم‌ریسک':1,'safe':1,'low risk':1,
+ 'متعادل':2,'متوسط':2,'معمولی':2,'moderate':2,'medium':2,'balanced':2,
+ 'ریسکی':3,'پرریسک':3,'پر ریسک':3,'risky':3,'high risk':3,
+ 'بسیار پرریسک':4,'خیلی ریسکی':4,'بسیار ریسکی':4,'خیلی پرخطر':4,'پرخطر':4,'very risky':4,'very-risky':4,'extreme':4
+};
+function normalizeRiskTag(value){
+ const values=(Array.isArray(value)?value:[value]).filter(v=>v!=null).map(v=>String(v).trim().toLowerCase()).filter(Boolean);
+ const levels=values.map(v=>RISK_ALIASES[v]).filter(Number.isInteger);
+ return RISK_LEVELS[levels.length?Math.max(...levels):2].label;
+}
+function normalizeBetRisk(b){
+ const level=normalizeRiskTag(b.tags);
+ const changed=!Array.isArray(b.tags)||b.tags.length!==1||b.tags[0]!==level;
+ b.tags=[level];
+ return changed;
+}
+const tagsH=b=>{
+ const level=normalizeRiskTag(b.tags),item=RISK_LEVELS.find(x=>x.label===level)||RISK_LEVELS[2];
+ return `<span class="tag risk-tag ${item.className}" data-risk-level="${item.className}">${esc(level)}</span>`;
+};
 const gk=l=>fold(l.home)+'|'+fold(l.away);
 function view(b,pub){
  const L=b.legs.map((l,i)=>{const x=cons(l),[c,dead]=ev(l.pick,x);
@@ -874,10 +908,10 @@ function mkBet(legs){const odds=num($('#od').value)||+legs.reduce((p,l)=>p*l.odd
 function setMode(){const m=$('#md').value;$('#mf').hidden=m=='p';$('#ff').hidden=m!='f';$('#tx').hidden=m=='f';$('#md').hidden=!!EDIT;
  $('#nm').placeholder=m=='p'?'نام بلیت (اختیاری؛ خالی = نام سایت شرط‌بندی)':'نام بلیت';
  $('#hint').textContent=EDIT?'بازی را «ویرایش» یا «حذف» کنید یا بازی تازه اضافه کنید. برای محاسبهٔ خودکار ضریب از روی بازی‌ها، فیلد ضریب کل را خالی بگذارید.':m=='f'?'برای هر بازی: نام تیم‌ها، ضریب و یک یا چند شرط (ترکیبی) را بزنید، سپس «افزودن این بازی».':m=='m'?'هر خط: Home - Away | پیش‌بینی | ضریب (کدها: 1، X، 2، 1X، X2، O2.5، U3.5، BY، T3، S2-1، Q1، 1&O2.5 …)':'متن بلیت را همان‌طور که از سایت کپی کرده‌اید بچسبانید؛ چند بلیت پشت‌سرهم هم قبول است.'}
-function resetAd(){DL=[];CUR=[];EL=null;['nm','sk','od','ch','tx','fh','fa','fo','fv','tgs','nt'].forEach(k=>$('#'+k).value='');
+function resetAd(){DL=[];CUR=[];EL=null;['nm','sk','od','ch','tx','fh','fa','fo','fv','nt'].forEach(k=>$('#'+k).value='');$('#tgs').value='متعادل';
  $('#adt').textContent=EDIT?'ویرایش بلیت':'افزودن بلیت';$('#ok').textContent=EDIT?'ذخیره تغییرات':'ثبت بلیت';$('#md').value=EDIT?'f':'p';flist()}
-function openEdit(b){EDIT=b;resetAd();DL=[...b.legs];$('#nm').value=b.name;$('#sk').value=b.stake;$('#od').value=b.odds;$('#ch').value=b.cash??'';$('#tgs').value=(b.tags||[]).join('، ');$('#nt').value=b.note||'';setMode();flist();$('#fc').onchange();$('#ad').showModal()}
-const tg=()=>$('#tgs').value.split(/[,،]/).map(s=>s.trim()).filter(Boolean);
+function openEdit(b){EDIT=b;resetAd();DL=[...b.legs];$('#nm').value=b.name;$('#sk').value=b.stake;$('#od').value=b.odds;$('#ch').value=b.cash??'';$('#tgs').value=normalizeRiskTag(b.tags);$('#nt').value=b.note||'';setMode();flist();$('#fc').onchange();$('#ad').showModal()}
+const tg=()=>[normalizeRiskTag($('#tgs').value)];
 let OV=null;
 function openOv(b,i){const l=b.legs[i],o=l.ov||l.fin;OV={l};$('#ovt').textContent=l.home+' – '+l.away;$('#ovh').textContent='';
  $('#oh').value=o?o.h:'';$('#oa').value=o?o.a:'';$('#om').value=(l.ov&&l.ov.m)||'';$('#os').value=(l.ov&&l.ov.f)||(!l.ov&&l.fin)?'fin':'live';
@@ -929,8 +963,8 @@ $('#fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
  try{const j=JSON.parse(await f.text());if(!j||!Array.isArray(j.bets)||j.bets.some(b=>!b||!Array.isArray(b.legs)))throw 0;
   const ids=new Set(D.bets.concat(D.trash||[]).map(b=>b.id)),add=j.bets.filter(b=>!ids.has(b.id));
   if(!confirm(add.length+' بلیت جدید از '+j.bets.length+' بلیتِ فایل افزوده شود؟ (بلیت‌های تکراری نادیده گرفته می‌شوند)'))return;
-  add.forEach((b,i)=>{b.id=b.id||Date.now().toString(36)+i;D.bets.push(b)});
-  (j.trash||[]).forEach(b=>{if(b&&b.id&&!ids.has(b.id)&&!add.includes(b)){D.trash=D.trash||[];D.trash.push(b)}});
+  add.forEach((b,i)=>{b.id=b.id||Date.now().toString(36)+i;normalizeBetRisk(b);D.bets.push(b)});
+  (j.trash||[]).forEach(b=>{if(b&&b.id&&!ids.has(b.id)&&!add.includes(b)){D.trash=D.trash||[];normalizeBetRisk(b);D.trash.push(b)}});
   save();render();live()}catch(x){banner('فایل JSON معتبر نیست.')}};
 $('#stg').onclick=async()=>{try{const j=await api('/api/settings');
  $('#tc').value=j.chat||'';$('#ton').checked=!!j.on;$('#tt').value='';$('#tt').placeholder=j.hasToken?'توکن ذخیره شده؛ برای تغییر، توکن جدید را وارد کنید':'توکن ربات';
@@ -1101,7 +1135,7 @@ document.addEventListener('drop',e=>{
 {const a=document.createElement('link');a.rel='manifest';a.href=BASE+'/manifest.webmanifest';document.head.append(a);
  const b=document.createElement('link');b.rel='apple-touch-icon';b.href=BASE+'/icon-192.png';document.head.append(b)}
 if('serviceWorker'in navigator)navigator.serviceWorker.register(BASE+'/sw.js').catch(()=>{});
-const VER='1.8.8';$('#ver').textContent='Betslip - Update: '+VER;
+const VER='2.1.1';$('#ver').textContent='Betslip - Update: '+VER;
 PUB?initPub():init();
 </script>
 </body>

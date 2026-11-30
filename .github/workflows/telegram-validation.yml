@@ -10,6 +10,7 @@ on:
       - "api/telegram.js"
       - "api/notify.js"
       - "public/dlg.js"
+      - "public/index.html"
       - ".github/workflows/telegram-validation.yml"
   workflow_dispatch:
 jobs:
@@ -28,3 +29,15 @@ jobs:
           node --check api/notify.js
           node --check public/dlg.js
           node -e "JSON.parse(require('fs').readFileSync('package.json', 'utf8'))"
+
+      - name: Validate inline Betslip application script
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path("public/index.html").read_text(encoding="utf-8")
+          if html.count("<script>") != 1 or html.count("</script>") != 1:
+              raise SystemExit("Expected exactly one inline application script")
+          script = html.split("<script>", 1)[1].split("</script>", 1)[0]
+          Path("/tmp/betslip-inline.js").write_text(script, encoding="utf-8")
+          PY
+          node --check /tmp/betslip-inline.js

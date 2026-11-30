@@ -1,5 +1,5 @@
 # Betslip
-Betslip - Update: 2.1.0 (Betslip Update 15)
+Betslip - Update: 2.1.1 (Betslip Update 16)
 
 Betslip is a static HTML/CSS/vanilla-JS application with Node.js serverless API routes on Vercel and Upstash Redis.
 
@@ -35,6 +35,12 @@ Do not put the cron secret in a query string. If cron-job.org is also configured
 - `/api/notify?auto=1` is the quiet client-side ping; it does not send a forced digest.
 - Webhook updates are authenticated with Telegram's `X-Telegram-Bot-Api-Secret-Token` header and deduplicated by update ID.
 - The scheduler isolates per-user failures and records the error in that user's status.
+
+## Bet risk levels and card layout
+- Every bet has exactly one risk label: بسیار امن، امن، متعادل، پرریسک, or بسیار پرریسک.
+- Risk labels are selected from a fixed dropdown and use a consistent green-to-red color scale on bet cards.
+- Existing labels are normalized on the next sign-in/load; when a legacy bet had multiple recognized labels, the highest-risk label is retained. Unknown legacy labels default to متعادل.
+- Desktop bet cards use a larger two-column layout; mobile remains single-column.
 
 ## Football data providers
 - SportScore: public widget feed; visible attribution is shown in the site footer.
