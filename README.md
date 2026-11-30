@@ -1,5 +1,5 @@
 # Betslip
-Betslip - Update: 2.1.3 (Betslip Update 18)
+Betslip - Update: 2.1.4 (Betslip Update 19)
 
 Betslip is a static HTML/CSS/vanilla-JS application with Node.js serverless API routes on Vercel and Upstash Redis.
 
@@ -64,3 +64,11 @@ Do not put the cron secret in a query string. If cron-job.org is also configured
 - Match-card borders now use the same result/prediction status color as the status indicator; live matches retain the animated dot. Hovering a fixture card adds a subtle brighter highlight.
 - Risk tab game groups use a three-column desktop layout, two columns on medium screens, and one column on narrow screens; their nested ticket rows are more compact.
 - No API, database, or settlement logic changed. Preview only.
+
+
+## Active ticket density and risk label colors — Update 19
+- Reduced active-ticket header spacing and typography, and placed each ticket metric/date/status metadata item in a separate rounded rectangle.
+- Reduced active-ticket fixture cards to approximately two-thirds of their previous visual scale while keeping match details and controls available.
+- Applied explicit, higher-specificity styles for all five risk levels (green, lime, yellow, orange, red) so the generic blue `.tag` style cannot override their colors.
+- Changes are scoped to the active tab for ticket/card sizing; risk-level color rules apply wherever risk tags appear.
+- Preview only; no Production deployment or merge.
