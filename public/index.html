@@ -486,6 +486,65 @@ footer{padding-top:10px;color:#687891}
  .match-ticket-team b{font-size:11px}
  .match-ticket-center .sc b{font-size:16px}
 }
+
+/* ---------- Active ticket density + segmented metadata: Update 19 ---------- */
+.active-bet .bh{padding:12px 14px}
+.active-bet .t{gap:6px}
+.active-bet .tl{gap:5px;flex-wrap:wrap;min-width:0}
+.active-bet h2{font-size:14px}
+.active-bet .chip{font-size:10px;padding:2px 8px;border-radius:8px}
+.active-bet .dts{gap:5px;margin-top:8px}
+.active-bet .dts .tag,.active-bet .tl>.tag{display:inline-flex;align-items:center;min-height:23px;padding:3px 8px;margin:0;border:1px solid rgba(117,145,190,.2);border-radius:8px;background:rgba(117,145,190,.08);font-size:9px;line-height:1.4}
+.active-bet .tl>.risk-tag{font-size:10px;font-weight:800}
+.active-bet .kv{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 7px}
+.active-bet .kv>div{min-width:74px;padding:6px 9px;border:1px solid rgba(117,145,190,.19);border-radius:9px;background:linear-gradient(145deg,rgba(117,145,190,.09),rgba(117,145,190,.035))}
+.active-bet .kv small{font-size:9px;color:#91a2bd;line-height:1.5}
+.active-bet .kv b{font-size:15px;line-height:1.35}
+.active-bet .bar{margin:8px 0 6px;height:3px}
+.active-bet .cnt{gap:8px;flex-wrap:wrap;font-size:10px}
+.active-bet .acts{margin:8px -5px -5px;gap:3px}
+.active-bet .acts .x{font-size:10px;padding:5px 8px}
+.active-bet .match-ticket{padding:7px 8px;grid-template-columns:6px minmax(0,1fr);gap:6px;border-radius:10px}
+.active-bet .match-ticket>.dot{width:5px;height:5px}
+.active-bet .match-ticket .match-meta{gap:3px 5px;margin-bottom:5px;font-size:8px;line-height:1.25}
+.active-bet .match-ticket .league-name{font-size:8px}
+.active-bet .match-ticket .country-name,.active-bet .match-ticket .round-name{font-size:7px}
+.active-bet .match-ticket .league-logo{width:13px;height:13px}
+.active-bet .match-ticket-date{margin-bottom:5px;padding:1px 8px;font-size:7px}
+.active-bet .match-ticket-teams{grid-template-columns:minmax(0,1fr) 53px minmax(0,1fr);gap:3px}
+.active-bet .match-ticket-team{gap:2px}
+.active-bet .match-ticket-team .team-logo{width:23px;height:23px}
+.active-bet .match-ticket-team b{font-size:9px;line-height:1.25}
+.active-bet .match-ticket-team small{font-size:7px}
+.active-bet .match-ticket-center .sc{padding:3px 1px;border-radius:7px}
+.active-bet .match-ticket-center .sc b{font-size:12px;line-height:1.2}
+.active-bet .match-ticket-center .sc small{font-size:7px;line-height:1.2}
+.active-bet .match-ticket-center .sc .source-wrap{margin-top:1px}
+.active-bet .match-ticket-center .source-trigger,.active-bet .match-ticket-center .map-action{font-size:7px}
+.active-bet .match-ticket-footer{gap:5px;margin-top:5px;padding-top:4px}
+.active-bet .match-ticket-pick{font-size:8px;line-height:1.35}
+.active-bet .match-ticket-settle{font-size:7px}
+.active-bet .match-ticket-odds{padding:1px 5px;border-radius:6px;font-size:7px}
+.active-bet .match-ticket-odds b{font-size:9px;margin-inline-start:2px}
+.active-bet .match-ticket .gl{margin-top:4px;font-size:7px}
+.active-bet .legs{gap:6px;margin-top:9px;padding-top:8px}
+.active-bet .match-ticket:hover{transform:translateY(-1px)}
+/* Explicit specificity keeps the five risk levels distinct from the generic .tag style. */
+#app .risk-tag.risk-1{color:#55dca3!important;background:rgba(52,211,153,.12)!important;border-color:rgba(52,211,153,.42)!important}
+#app .risk-tag.risk-2{color:#a6dc72!important;background:rgba(163,230,53,.11)!important;border-color:rgba(163,230,53,.40)!important}
+#app .risk-tag.risk-3{color:#f3d36b!important;background:rgba(250,204,21,.11)!important;border-color:rgba(250,204,21,.42)!important}
+#app .risk-tag.risk-4{color:#ffad62!important;background:rgba(249,115,22,.12)!important;border-color:rgba(249,115,22,.44)!important}
+#app .risk-tag.risk-5{color:#ff7185!important;background:rgba(244,63,94,.13)!important;border-color:rgba(244,63,94,.46)!important}
+@media(max-width:520px){
+ .active-bet .bh{padding:10px 10px}
+ .active-bet .kv{gap:5px}
+ .active-bet .kv>div{min-width:65px;padding:5px 7px}
+ .active-bet .kv b{font-size:13px}
+ .active-bet .match-ticket-teams{grid-template-columns:minmax(0,1fr) 47px minmax(0,1fr)}
+ .active-bet .match-ticket-team .team-logo{width:20px;height:20px}
+ .active-bet .match-ticket-team b{font-size:8px}
+ .active-bet .match-ticket-center .sc b{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -722,7 +781,7 @@ function view(b,pub){
   <button class="x" data-a="sh" data-b="${id}">${b.share?'کپی لینک':'اشتراک‌گذاری'}</button>${b.share?`<button class="x" data-a="us" data-b="${id}">لغو اشتراک</button>`:''}
   <button class="x" data-a="${b.arch?'un':'ar'}" data-b="${id}">${b.arch?'بازگردانی':'بایگانی'}</button><button class="x" data-a="del" data-b="${id}">حذف</button></div>`;
  const ck=SEL&&!pub?`<input type="checkbox" class="ck" data-b="${id}" aria-label="انتخاب بلیت"${SEL.has(id)?' checked':''}>`:'';
- return `<section class="bet ${lost?'lost':won?'won':''}"><div class="bh">
+ return `<section class="bet ${tab=='act'?'active-bet ':''}${lost?'lost':won?'won':''}"><div class="bh">
  <div class="t"><div class="tl">${ck}<h2>${esc(b.name)}${b.share&&!pub?' 🔗':''}</h2>${pub?'':tagsH(b)}${b.auto&&!pub?'<span class="tag" title="به‌صورت خودکار بایگانی شد">خودکار</span>':''}</div><span class="chip" style="--c:${chip[1]}">${chip[0]}</span></div>
  <div class="dts">${dchips}</div>
  <div class="kv"><div><small>ضریب</small><b>${(+b.odds).toLocaleString()}</b></div>${pub?'':`<div><small>مبلغ</small><b>${b.stake}</b></div><div><small>برد احتمالی</small><b>${(+b.win).toLocaleString()}</b></div>${fa!=1&&!lost?`<div><small>برد تسویه‌شده</small><b>${(b.win*fa).toLocaleString(undefined,{maximumFractionDigits:2})}</b></div>`:''}`}<div><small>احتمال تقریبی</small><b>${pr>0&&pr<.01?'<1':Math.round(pr*100)}%</b></div></div>
@@ -1249,7 +1308,7 @@ document.addEventListener('drop',e=>{
 {const a=document.createElement('link');a.rel='manifest';a.href=BASE+'/manifest.webmanifest';document.head.append(a);
  const b=document.createElement('link');b.rel='apple-touch-icon';b.href=BASE+'/icon-192.png';document.head.append(b)}
 if('serviceWorker'in navigator)navigator.serviceWorker.register(BASE+'/sw.js').catch(()=>{});
-const VER='2.1.3';$('#ver').textContent='Betslip - Update: '+VER;
+const VER='2.1.4';$('#ver').textContent='Betslip - Update: '+VER;
 PUB?initPub():init();
 </script>
 </body>
