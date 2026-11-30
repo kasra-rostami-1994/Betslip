@@ -687,7 +687,6 @@ function stats2(){
  const rangeLabel=rangeOptions.find(x=>x[0]===P.range)?.[1]||'همهٔ زمان‌ها';
  const toolbar='<div class="stats-toolbar"><div><h2>آمار و تحلیل</h2><p>عملکرد بلیت‌ها و کیفیت پیش‌بینی‌ها در یک نگاه</p></div><div class="stats-controls">'+select('range',rangeOptions,P.range,'بازهٔ زمانی')+select('gran',granOptions,P.gran,'تفکیک زمانی')+select('layout',[['two','دو ستونه'],['one','تک‌ستونه'],['auto','خودکار']],P.layout,'چیدمان جدول‌ها')+'</div></div>';
  const chartCard='<section class="card stats-chart-card"><div class="stats-card-title"><div><h3>'+metricNames[P.metric]+'</h3><small>'+rangeLabel+' · '+B.length+' بازهٔ زمانی · '+n+' بلیت</small></div><div class="stats-controls">'+select('metric',metricOptions,P.metric,'شاخص نمودار')+select('chart',chartOptions,P.chart,'نوع نمودار')+'</div></div>'+statsChart(points,P.metric,P.chart)+'</section>';
- const legItems=legRows.map(x=>({won:x.won,odds:x.odds}));
  const ticketItems=all.map(x=>({won:x.won,profit:x.profit,odds:x.odds,stake:x.stake,b:x.b}));
  const weekdayNames=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
  const tableRows={
@@ -1012,7 +1011,7 @@ document.addEventListener('drop',e=>{
 {const a=document.createElement('link');a.rel='manifest';a.href=BASE+'/manifest.webmanifest';document.head.append(a);
  const b=document.createElement('link');b.rel='apple-touch-icon';b.href=BASE+'/icon-192.png';document.head.append(b)}
 if('serviceWorker'in navigator)navigator.serviceWorker.register(BASE+'/sw.js').catch(()=>{});
-const VER='1.8.7';$('#ver').textContent='Betslip - Update: '+VER;
+const VER='1.8.8';$('#ver').textContent='Betslip - Update: '+VER;
 PUB?initPub():init();
 </script>
 </body>
