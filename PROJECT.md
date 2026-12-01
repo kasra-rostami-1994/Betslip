@@ -3,10 +3,12 @@
 Read this whole file before making any change. It is written so a new agent (e.g. Claude in Cowork / Claude Code) can continue work without re-deriving the architecture or asking the owner to re-explain it. The owner communicates in **Persian**; the UI, all commit-style change summaries, and replies to the owner should be in Persian. Code, identifiers and comments in the codebase are a mix of English code with Persian comments/strings — keep that convention.
 
 ## 0. Owner-approved Git and deployment workflow (highest priority)
-- The sole source of truth for new work is the latest `main` branch. Start each independent task from the current `main`; do not base new work on an old feature branch or an unmerged PR unless the owner explicitly instructs otherwise.
-- Never create a Vercel deployment of any kind (Preview or Production) until the owner has reviewed the completed changes and explicitly approved creating a deployment. A request to implement, finish, test, or prepare a change is not deployment approval.
-- Do not merge a PR or promote a deployment without the owner's explicit approval.
-- Complete the requested scope, validate it without deploying, and report the exact branch/commit and checks. Ask for approval before any deployment action.
+- **Production is the source of truth for new work.** Before starting a task, identify the latest successful Vercel Production deployment and its exact Git branch and commit SHA. Base new work on that deployed state, not automatically on `main` and not on an arbitrary older feature branch or unmerged PR.
+- **Keep `main` synchronized with Production.** After a change has been explicitly approved, successfully deployed to Production, and verified as the current Production version, merge the exact Production change into `main`. Do not merge unfinished or unapproved work into `main`. If the merge has conflicts or would overwrite unrelated work, stop and ask the owner before resolving or proceeding.
+- Never create a Vercel deployment of any kind (Preview or Production) until the owner has reviewed the completed changes and explicitly approved creating that deployment. A request to implement, finish, test, or prepare a change is not deployment approval.
+- Do not merge a PR, merge changes into `main`, or promote a deployment without the owner's explicit approval. For the normal release sequence, obtain approval for deployment first; after Production succeeds, obtain/confirm approval before the corresponding merge into `main`.
+- Complete the requested scope and validate it without deploying. Report the exact source Production branch/SHA, working branch/SHA, and checks. Ask for explicit approval before Preview, Production, or merge actions.
+- If the latest Production deployment cannot be reliably identified, do not guess or fall back to `main`; inspect deployment history and ask the owner if ambiguity remains.
 
 ## 1. What this is
 
