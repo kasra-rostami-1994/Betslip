@@ -19,7 +19,7 @@ module.exports = async (q, s) => {
   const SOFA_BASE = 'https://api.sofascore.com/api/v1';
   const SOFA_FALLBACK = 'https://www.sofascore.com/api/v1';
   const sofaGet = async (path) => {
-    const headers = { Accept: 'application/json, text/plain, */*', Referer: 'https://www.sofascore.com/', Origin: 'https://www.sofascore.com' };
+    const headers = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36', Accept: 'application/json, text/plain, */*', Referer: 'https://www.sofascore.com/', Origin: 'https://www.sofascore.com' };
     let last;
     for (const base of [SOFA_BASE, SOFA_FALLBACK]) {
       try { return await get(base + path, headers); }
