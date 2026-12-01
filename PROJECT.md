@@ -10,7 +10,15 @@ A personal sports-betting tracker ("Betslip") for one person (and now a small mu
 - Has a risk view (which live games threaten which bets), full statistics with time-range analysis and charts, a trash/archive system, daily automatic backups, a Telegram bot + push notifications, and the beginnings of a social layer (public profiles, leaderboard, score).
 - Is hosted at **kasrarostami.ir** (personal site built with GitHub + Vercel). Betslip itself is deployed as its own Vercel project, reachable either as a subdomain (`betslip.kasrarostami.ir`, via a CNAME) or as a path (`kasrarostami.ir/betslip`, via `rewrites` in the main site's `vercel.json`/`next.config.js`). Both have been used across this project's history — check which one is currently wired up before assuming.
 
-Current version: **2.1.1** ("Betslip Update 16"). The owner's convention: every shipped change gets a version bump and a one-line summary in the format `Betslip Update : x.y.z - Short Comma Separated List Of Changes (Betslip Update N)`, and a zip of the whole project named `Betslip Update N`. Keep following this convention unless the owner says otherwise.
+Current version: **2.1.6** ("Betslip Update 21"). The owner's convention: every shipped change gets a version bump and a one-line summary in the format `Betslip Update : x.y.z - Short Comma Separated List Of Changes (Betslip Update N)`, and a zip of the whole project named `Betslip Update N`. Keep following this convention unless the owner says otherwise.
+
+
+### Update 17 — fixture-style bet cards (Preview branch)
+- The production entry point is `public/index.html` (the deployed page is a self-contained HTML document with its active CSS and browser logic inline). Do not assume the parallel `public/*.js` modules are the active page implementation without checking the entry point.
+- Each bet leg is rendered as a compact football fixture card: competition metadata, team crests (when provided by the existing ESPN event normalization), home/away team names, score or kickoff/status, selected market, and individual odds.
+- Legs are visible by default in active, archived, shared, and public-profile bet views. The existing manual score-entry interaction, source diagnostics, and mapping controls are retained.
+- Logo URLs are accepted only over HTTPS and missing/broken crests fall back to initials. No provider/API dependency or data migration was introduced.
+- Current implementation branch: `feat/match-card-betslip-redesign`. Preview only; do not merge or deploy to Production without the owner's explicit approval.
 
 ## 2. Stack & hosting
 
@@ -194,3 +202,33 @@ If available in the Cowork environment: `uv tool install graphifyy && graphify i
 - Complete end-to-end Telegram verification on Preview using the owner's bot token and chat ID; verify webhook commands and at least one scheduled notification before calling the feature production-ready.
 - Previously discussed but not yet built: trash-bin *undo toast* instead of requiring a trip to the trash tab; expanding the social layer (the owner wants, eventually, to let users compare stats with each other beyond the current read-only public profile/leaderboard — current `vis`/`profile` model is meant as the foundation for that, not the final feature); possibly a proper design-system pass per the frontend-design skill if one is ever run against this.
 - The owner's house style for talking to them about this project: Persian language, concise but complete, be upfront about what was/wasn't actually tested, end feature-shipping replies with a one-line version/changelog summary, package deliverables as a zip named `Betslip Update N`.
+
+
+### Update 18 — ticket controls and compact fixture cards
+- Restored the per-ticket `جزئیات بازی‌ها / بستن جزئیات` control using the existing `OPEN` set and local-storage key; shared/public tickets stay expanded.
+- Reduced fixture-card padding, crest dimensions, score block, metadata, and footer spacing.
+- Added status-colored outlines to each fixture card (green/blue/orange/red/neutral) matching its existing status dot, plus a subtle hover highlight.
+- Risk view game groups now use a responsive 3/2/1-column layout, with compact nested ticket rows.
+- No provider/API, backend, database, or settlement behavior was changed. Branch `feat/match-card-betslip-redesign`; Preview only.
+
+
+### Update 19 — active ticket compactness and risk tags
+- Ticket sections rendered in the active tab receive the `active-bet` class; only these ticket headers and fixture cards receive the additional compact sizing.
+- Active ticket date tags and each metric in the header are displayed in individual rounded rectangles for visual separation.
+- Active-tab fixture cards are reduced to roughly two-thirds of their previous dimensions, including crests, center score, metadata, footer and spacing.
+- Five risk label variants now use explicit high-specificity styles with distinct green/lime/yellow/orange/red colors, overriding the generic blue `.tag` styling.
+- No data model, API, or settlement changes. Branch `feat/match-card-betslip-redesign`; Preview only.
+
+
+### Update 20 — active ticket readability correction
+- Increased active-ticket text sizing by approximately 1.5–1.8× across the title, status/risk/date metadata, metric labels and values, fixture metadata, team names, scores, selections, odds, and action controls.
+- Added separate mobile typography values so the larger text remains readable within narrow screens.
+- Slightly narrowed active ticket containers to 97% of their grid width (98% on mobile), preserving the responsive layout.
+- This intentionally corrects the overly small typography introduced in Update 19. Existing fixture layout, risk colors, and all behavior remain unchanged.
+- Branch `feat/match-card-betslip-redesign`; Preview only. No merge or Production deployment.
+
+
+### Update 21 — live result box fit
+- Only the centered score/status box in active-ticket fixture cards was enlarged: center column 68px desktop / 64px mobile, with a 48px minimum box height and adjusted internal padding.
+- No typography or any other component/card dimensions were changed. Existing ticket widths, match cards, risk colors, and behavior are retained.
+- Preview validation followed by requested Production promotion.

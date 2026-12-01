@@ -1,5 +1,5 @@
 # Betslip
-Betslip - Update: 2.1.1 (Betslip Update 16)
+Betslip - Update: 2.1.5 (Betslip Update 20)
 
 Betslip is a static HTML/CSS/vanilla-JS application with Node.js serverless API routes on Vercel and Upstash Redis.
 
@@ -49,3 +49,39 @@ Do not put the cron secret in a query string. If cron-job.org is also configured
 - Soccer Data: requires `SOCCER_DATA_KEY`; never commit the key.
 - Sofascore: unofficial endpoint; may return HTTP 403/challenge and is not guaranteed.
 - Forebet: automated access currently returns HTTP 403; no public API or reuse permission has been verified, so prediction ingestion remains disabled.
+
+## Football-style bet cards — Update 17
+- Each selection is now shown as a fixture card with the league/competition header, home and away team identities, available team crests, live or final score, kickoff/status, selected market, and leg odds.
+- Fixture cards remain visible inside active, archived, shared, and public-profile bets without requiring an extra expand action.
+- Existing bet actions, manual result entry, source diagnostics, selection status, and all financial summary fields remain available.
+- Team crests use the logo URLs already supplied by the live-score feed; missing logos fall back to team initials. No new provider or external API dependency was added.
+- This is a Preview-only design change until explicitly approved for Production.
+
+
+## Bet card interaction and density — Update 18
+- Restored per-ticket expand/collapse controls; each ticket remembers its open state in local storage, while public shared tickets remain expanded.
+- Reduced fixture-card spacing, team crests, score block, and metadata sizing for a denser ticket view.
+- Match-card borders now use the same result/prediction status color as the status indicator; live matches retain the animated dot. Hovering a fixture card adds a subtle brighter highlight.
+- Risk tab game groups use a three-column desktop layout, two columns on medium screens, and one column on narrow screens; their nested ticket rows are more compact.
+- No API, database, or settlement logic changed. Preview only.
+
+
+## Active ticket density and risk label colors — Update 19
+- Reduced active-ticket header spacing and typography, and placed each ticket metric/date/status metadata item in a separate rounded rectangle.
+- Reduced active-ticket fixture cards to approximately two-thirds of their previous visual scale while keeping match details and controls available.
+- Applied explicit, higher-specificity styles for all five risk levels (green, lime, yellow, orange, red) so the generic blue `.tag` style cannot override their colors.
+- Changes are scoped to the active tab for ticket/card sizing; risk-level color rules apply wherever risk tags appear.
+- Preview only; no Production deployment or merge.
+
+
+## Active ticket readability — Update 20
+- Increased active-ticket typography by approximately 1.5–1.8× across ticket titles, metadata, metrics, match teams, scores, selections, odds, and controls; mobile sizes were adjusted separately to remain readable without overflow.
+- Slightly narrowed active ticket containers (97% desktop / 98% mobile) while keeping the existing responsive grid.
+- The larger typography supersedes the overly compact text sizing from Update 19; the fixture-card layout and five risk colors are retained.
+- Preview only; no Production deployment or merge.
+
+
+## Live result box fit — Update 21
+- Slightly widened only the centered score/status column inside active-ticket fixture cards (68px desktop, 64px mobile) and increased the result box's minimum height/padding so live status text fits cleanly.
+- No font sizes, team/logo sizes, ticket widths, card spacing, or other component dimensions were changed.
+- Version 2.1.6. Preview validation before Production promotion.
