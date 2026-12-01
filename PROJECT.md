@@ -25,7 +25,7 @@ Current version: **2.1.6** ("Betslip Update 21"). The owner's convention: every 
 - **No build step.** Plain HTML/CSS/vanilla JS on the client, plain Node.js serverless functions on the server (Vercel's `api/*.js` convention — each file exports `module.exports = async (req, res) => {...}`, not Express).
 - **Database: Upstash Redis**, connected via Vercel's integration, accessed over its REST API (no Redis client library — a tiny `fetch`-based wrapper in `_lib.js`). The owner asked whether a separate database (MongoDB) was needed for the social features; the answer given and implemented was **no** — Redis hashes are enough at this scale, and it's deliberately kept inside the Vercel+Upstash setup.
 - **Hosting: Vercel**, deployed from a **GitHub repo**. The owner has no local dev environment — every change ships as a zip they copy/paste (or re-upload) into GitHub via the web UI, so **always produce complete, ready-to-paste file contents, never diffs/patches the owner has to apply by hand.**
-- **Live football results**: ESPN's undocumented public scoreboard API, Sofascore's undocumented API, football-data.org (needs free API key), API-Football (needs free API key, rate-limited so only called as a last resort and cached), TheSportsDB (free public key). All merged/voted on in `api/live.js`.
+- **Live football results**: ESPN's undocumented public scoreboard API; Sofascore's unofficial API (community-documented endpoints, no official SLA/auth/rate-limit guarantees); football-data.org (needs free API key), API-Football (needs free API key, rate-limited so only called as a last resort and cached), TheSportsDB (free public key). All normalized and merged in `api/live.js`.
 - **Telegram**: a bot (BotFather token) with a webhook (`api/telegram.js`) for on-demand commands, plus a separate polling/cron endpoint (`api/notify.js`) for push notifications, triggered externally (GitHub Actions workflow and/or cron-job.org) because Vercel's own cron on the Hobby plan is too coarse.
 - **Font**: Yekan (Persian typeface), self-hosted as `public/fonts/Yekan.woff2` (MIT-licensed `typeface-yekan` npm package), loaded via `@font-face` in `app.css`.
 
@@ -136,9 +136,21 @@ A bet contains `id`, `name`, `stake`, `odds`, `win`, optional `cash`, `tags`, `n
 | `/api/share` | GET | none | `?t=token` → public-safe view of one bet (name/odds/legs only, never stake/cash/note/tags). |
 | `/api/profile` | GET/PUT | mixed | `?board=1` → leaderboard (public profiles only). `?u=username` → that user's public profile + public bets. No query + Bearer → own profile (GET/PUT). |
 | `/api/settings` | GET/PUT | Bearer | Telegram config. PUT with `hook:true` registers the Telegram webhook + bot command list. PUT with `test:true` sends a test message. |
-| `/api/live` | GET | none | Merges ESPN (general + ~30 per-league queries), Sofascore, football-data.org, API-Football (`?apif=1` only), TheSportsDB. `?q=searchterm` → debug mode, returns raw matching events from all sources. |
+| `/api/live` | GET | none | Merges ESPN (general + ~30 per-league queries), Sofascore, football-data.org, API-Football (`?apif=1` only), TheSportsDB. `?q=searchterm` → debug mode, returns raw matching events from all sources. `?sofaEventId=ID` → on-demand Sofascore event details, incidents, and graph points (requires `SOFASCORE_ENABLED=true`). |
 | `/api/notify` | GET | CRON_SECRET or Bearer | The push-notification engine. Cron mode (`Authorization: Bearer CRON_SECRET` or `?key=`) loops every opted-in user. User mode (`?me=1`) runs once for the calling user — used by the in-app "run test" button. `?auto=1` is the quiet client-side ping (every ~55s while the tab is open and a live/soon game exists) that keeps notifications flowing without waiting on the external cron. Has a per-user idle-skip (`betslip:nx:<user>`) so it doesn't re-fetch `/api/live` for users with nothing live/soon — reduces Redis+API load. |
 | `/api/telegram` | POST | webhook secret token | The bot. See §9. |
+
+### Sofascore adapter (`api/live.js`)
+
+The community-maintained Sofascore API reference uses the base URL `https://api.sofascore.com/api/v1`. Betslip calls it server-side; the browser never calls Sofascore directly.
+
+- **Scheduled fixtures/results:** `GET /sport/football/scheduled-events/{YYYY-MM-DD}`. The adapter requests the current date and the next three days, then normalizes team names, kickoff timestamps, match status, regulation/current scores, winner, competition, country, round, and team/competition crest URLs into Betslip's shared live-event shape.
+- **Event details (on demand):** `GET /event/{eventId}`.
+- **Incidents (on demand):** `GET /event/{eventId}/incidents` — cards and other match incidents.
+- **Match graph (on demand):** `GET /event/{eventId}/graph` — graph points and period metadata.
+- **Inspection route:** `GET /api/live?sofaEventId={eventId}` fetches the three event endpoints above in parallel. The event response is required; incidents/graph failures are returned as warnings so partial detail data remains usable. This path is only called explicitly and does not add per-match requests to normal polling.
+- The upstream reference also documents tournament/category discovery, seasons, standings, and events by round. Betslip does not currently query those endpoints because its live-score workflow needs scheduled fixtures and optional event inspection, not a separate league browser.
+- Sofascore is **not an official supported API**. The documentation is community-maintained and does not establish authentication requirements, rate limits, uptime, terms of use, or an SLA. HTTP 403/challenge responses remain possible. The adapter tries the documented API host first and the website host as a fallback; provider failures are isolated from other sources.
 
 ## 8. Client architecture (`public/*.js`, load order matters, no modules/bundler)
 
