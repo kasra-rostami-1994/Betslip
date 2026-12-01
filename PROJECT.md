@@ -46,7 +46,7 @@ betslip/
 │   ├── share.js                 # GET /api/share?t=TOKEN — public read of one shared bet
 │   ├── profile.js               # GET/PUT /api/profile — profile, public profile, leaderboard
 │   ├── settings.js               # GET/PUT /api/settings — Telegram config per user
-│   ├── live.js                   # GET /api/live — merged live results from 5 sources
+│   ├── live.js                   # GET /api/live — normalized live results from multiple providers
 │   ├── notify.js                  # GET /api/notify — push-notification engine (cron-driven)
 │   └── telegram.js                 # POST /api/telegram — bot webhook (on-demand commands)
 └── public/                    # static site, no bundler — index.html loads these in order:
