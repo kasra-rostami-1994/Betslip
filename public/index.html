@@ -380,6 +380,227 @@ footer{padding-top:10px;color:#687891}
 .stats-customizer-body{padding-top:12px}
 @media(max-width:760px){.stats-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-table-card{padding:10px}.stats-reset-sort{font-size:8px;padding:4px 5px}}
 
+/* ---------- Fixture-style bet legs: Update 17 ---------- */
+.legs{display:grid;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(117,145,190,.16);background:transparent}
+.match-ticket{display:grid;grid-template-columns:9px minmax(0,1fr);gap:12px;align-items:stretch;padding:14px 15px;border:1px solid rgba(117,145,190,.17);border-radius:15px;background:linear-gradient(145deg,rgba(22,34,55,.88),rgba(12,20,34,.94));box-shadow:inset 0 1px 0 rgba(255,255,255,.025);min-width:0}
+.match-ticket.hl{border-color:rgba(77,163,255,.55);background:linear-gradient(145deg,rgba(32,68,112,.38),rgba(12,20,34,.96))}
+.match-ticket>.dot{align-self:center;width:7px;height:7px;border-radius:50%;transform:none}
+.match-ticket-body{min-width:0}
+.match-ticket .match-meta{margin:0 0 12px;gap:6px 9px}
+.match-ticket .league-name{font-size:11px;color:#e4edfc;font-weight:750}
+.match-ticket .country-name{font-size:10px;color:#91a2bd}
+.match-ticket .round-name{font-size:10px}
+.match-ticket .league-logo{width:19px;height:19px}
+.match-ticket-teams{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr);align-items:center;gap:10px;direction:ltr}
+.match-ticket-team{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;text-align:center}
+.match-ticket-team b{display:block;width:100%;font-size:13px;line-height:1.4;font-weight:750;color:#f1f5fc;overflow-wrap:anywhere;text-align:center}
+.match-ticket-team .team-logo{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 3px 7px rgba(0,0,0,.35))}
+.match-ticket-team .team-logo.fallback{display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#294a76,#14243b);border:1px solid #46648c;color:#d6e7ff;font-size:11px}
+.match-ticket-center{display:flex;align-items:center;justify-content:center;min-width:0}
+.match-ticket-center .sc{min-width:0;width:100%;max-width:none;padding:7px 3px;border:1px solid rgba(117,145,190,.17);border-radius:12px;background:rgba(4,10,20,.48);cursor:default}
+.match-ticket-center .sc[role=button]{cursor:pointer}
+.match-ticket-center .sc b{font-size:21px;font-weight:850;line-height:1.25;letter-spacing:.02em;color:#fff}
+.match-ticket-center .sc small{font-size:10px;line-height:1.45;color:#9eacc2}
+.match-ticket-center .sc small.v{color:#53dfa7}.match-ticket-center .sc small.w{color:#ffc06b}
+.match-ticket-center .sc .source-wrap{display:block;margin-top:3px}
+.match-ticket-center .source-trigger{font-size:9px}
+.match-ticket-center .map-action{font-size:9px;margin-top:3px;padding:1px 6px}
+.match-ticket-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:9px;border-top:1px solid rgba(117,145,190,.12);min-width:0}
+.match-ticket-pick{font-size:12px;line-height:1.6;color:#b9c8df;min-width:0;overflow-wrap:anywhere}
+.match-ticket-settle{color:#93a6c2;font-size:10px;margin-inline-start:5px}
+.match-ticket-odds{flex:none;padding:3px 9px;border:1px solid rgba(77,163,255,.24);border-radius:8px;background:rgba(45,115,223,.10);color:#9bcaff;font-size:10px;white-space:nowrap}
+.match-ticket-odds b{font-size:13px;color:#fff;margin-inline-start:4px;font-variant-numeric:tabular-nums}
+.match-ticket .gl{margin-top:8px;font-size:10px;color:#91a2bd}
+.match-ticket.lost{border-color:rgba(255,100,124,.32)}
+.match-ticket.won{border-color:rgba(53,212,154,.30)}
+@media(max-width:520px){
+ .match-ticket{padding:11px 10px;gap:9px;border-radius:13px}
+ .match-ticket-teams{grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);gap:5px}
+ .match-ticket-team{gap:5px}
+ .match-ticket-team .team-logo{width:33px;height:33px}
+ .match-ticket-team b{font-size:11px}
+ .match-ticket-center .sc{padding:6px 2px}
+ .match-ticket-center .sc b{font-size:18px}
+ .match-ticket-footer{margin-top:9px;padding-top:7px}
+ .match-ticket-pick{font-size:11px}
+ .match-ticket-odds{padding:2px 7px}
+}
+@media(max-width:360px){.match-ticket-teams{grid-template-columns:minmax(0,1fr) 66px minmax(0,1fr);gap:3px}.match-ticket-team .team-logo{width:29px;height:29px}.match-ticket-center .sc b{font-size:16px}}
+
+.match-ticket-date{width:max-content;max-width:100%;margin:0 auto 12px;padding:3px 13px;border-radius:99px;background:linear-gradient(135deg,#1765ee,#0646cf);box-shadow:0 4px 13px rgba(0,75,220,.24);color:#fff;font-size:10px;font-weight:750;line-height:1.7;text-align:center}
+.match-ticket-team small{font-size:9px;color:#8192ac;line-height:1.2}
+.match-ticket-center .sc>small:not(.v):not(.w){display:inline-block;margin-top:4px;padding:2px 8px;border-radius:99px;background:rgba(77,163,255,.12);color:#a9ceff}
+.match-ticket-center .sc>small.v{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:99px;background:rgba(53,212,154,.12)}
+.match-ticket-center .sc>small.w{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:99px;background:rgba(255,180,84,.12)}
+
+/* ---------- Fixture card refinements: Update 18 ---------- */
+.match-ticket{padding:10px 12px;gap:9px;border-radius:13px;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.match-ticket.status-g{border-color:color-mix(in srgb,var(--g) 58%,rgba(117,145,190,.17))}
+.match-ticket.status-b{border-color:color-mix(in srgb,var(--b) 62%,rgba(117,145,190,.17))}
+.match-ticket.status-o{border-color:color-mix(in srgb,var(--o) 62%,rgba(117,145,190,.17))}
+.match-ticket.status-r{border-color:color-mix(in srgb,var(--r) 62%,rgba(117,145,190,.17))}
+.match-ticket.status-n{border-color:rgba(117,145,190,.24)}
+.match-ticket.is-live.status-g{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--g) 10%,transparent)}
+.match-ticket.is-live.status-b{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--b) 13%,transparent)}
+.match-ticket.is-live.status-o{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--o) 12%,transparent)}
+.match-ticket.is-live.status-r{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--r) 12%,transparent)}
+.match-ticket:hover{background:linear-gradient(145deg,rgba(42,59,85,.96),rgba(20,31,49,.98));border-color:rgba(148,190,255,.58);box-shadow:0 7px 20px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.045);transform:translateY(-1px)}
+.match-ticket.status-g:hover{border-color:var(--g)}.match-ticket.status-b:hover{border-color:var(--b)}.match-ticket.status-o:hover{border-color:var(--o)}.match-ticket.status-r:hover{border-color:var(--r)}
+.match-ticket .match-meta{margin-bottom:8px}
+.match-ticket-date{margin-bottom:8px;padding:2px 11px;font-size:9px}
+.match-ticket-teams{grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr);gap:7px}
+.match-ticket-team{gap:4px}
+.match-ticket-team .team-logo{width:34px;height:34px}
+.match-ticket-team b{font-size:12px}
+.match-ticket-team small{font-size:8px}
+.match-ticket-center .sc{padding:5px 2px;border-radius:10px}
+.match-ticket-center .sc b{font-size:18px}
+.match-ticket-center .sc small{font-size:9px}
+.match-ticket-footer{margin-top:8px;padding-top:7px}
+.match-ticket-pick{font-size:11px}
+.match-ticket-odds{padding:2px 7px;font-size:9px}
+.match-ticket-odds b{font-size:12px}
+.acts .x[data-a="tg"]{color:#b9d8ff;border-color:rgba(77,163,255,.28);background:rgba(77,163,255,.08)}
+#app:has(.risk-match){grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:14px}
+#app:has(.risk-match)>.bet{min-width:0;padding:13px;border-radius:14px}
+#app:has(.risk-match)>.bet>.bh{padding:7px 5px 10px}
+#app:has(.risk-match) .risk-match{gap:7px;align-items:flex-start}
+#app:has(.risk-match) .risk-match .team-logo{width:23px;height:23px}
+#app:has(.risk-match) .risk-match .team-side{gap:4px}
+#app:has(.risk-match) .risk-match .team-side b{font-size:11px}
+#app:has(.risk-match) .risk-match .match-meta{gap:4px 6px;margin-bottom:6px;font-size:9px}
+#app:has(.risk-match) .risk-match .league-name{font-size:10px}
+#app:has(.risk-match) .risk-match .pk{font-size:10px;margin-top:4px}
+#app:has(.risk-match) .risk-match>.chip{font-size:9px;padding:3px 7px}
+#app:has(.risk-match)>.bet>.sub{font-size:10px;line-height:1.6}
+#app:has(.risk-match) .legs{margin-top:7px}
+#app:has(.risk-match) .leg{grid-template-columns:7px minmax(0,1fr) auto;gap:7px;padding:8px 9px;border-radius:9px}
+#app:has(.risk-match) .leg .nm{font-size:10px;line-height:1.5}
+#app:has(.risk-match) .leg .pk{font-size:9px;line-height:1.5}
+@media(max-width:1050px){#app:has(.risk-match){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#app:has(.risk-match){grid-template-columns:minmax(0,1fr);gap:11px}}
+@media(max-width:520px){
+ .match-ticket{padding:9px 9px;gap:8px}
+ .match-ticket-teams{grid-template-columns:minmax(0,1fr) 68px minmax(0,1fr);gap:4px}
+ .match-ticket-team .team-logo{width:29px;height:29px}
+ .match-ticket-team b{font-size:11px}
+ .match-ticket-center .sc b{font-size:16px}
+}
+
+/* ---------- Active ticket density + segmented metadata: Update 19 ---------- */
+.active-bet .bh{padding:12px 14px}
+.active-bet .t{gap:6px}
+.active-bet .tl{gap:5px;flex-wrap:wrap;min-width:0}
+.active-bet h2{font-size:14px}
+.active-bet .chip{font-size:10px;padding:2px 8px;border-radius:8px}
+.active-bet .dts{gap:5px;margin-top:8px}
+.active-bet .dts .tag,.active-bet .tl>.tag{display:inline-flex;align-items:center;min-height:23px;padding:3px 8px;margin:0;border:1px solid rgba(117,145,190,.2);border-radius:8px;background:rgba(117,145,190,.08);font-size:9px;line-height:1.4}
+.active-bet .tl>.risk-tag{font-size:10px;font-weight:800}
+.active-bet .kv{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 7px}
+.active-bet .kv>div{min-width:74px;padding:6px 9px;border:1px solid rgba(117,145,190,.19);border-radius:9px;background:linear-gradient(145deg,rgba(117,145,190,.09),rgba(117,145,190,.035))}
+.active-bet .kv small{font-size:9px;color:#91a2bd;line-height:1.5}
+.active-bet .kv b{font-size:15px;line-height:1.35}
+.active-bet .bar{margin:8px 0 6px;height:3px}
+.active-bet .cnt{gap:8px;flex-wrap:wrap;font-size:10px}
+.active-bet .acts{margin:8px -5px -5px;gap:3px}
+.active-bet .acts .x{font-size:10px;padding:5px 8px}
+.active-bet .match-ticket{padding:7px 8px;grid-template-columns:6px minmax(0,1fr);gap:6px;border-radius:10px}
+.active-bet .match-ticket>.dot{width:5px;height:5px}
+.active-bet .match-ticket .match-meta{gap:3px 5px;margin-bottom:5px;font-size:8px;line-height:1.25}
+.active-bet .match-ticket .league-name{font-size:8px}
+.active-bet .match-ticket .country-name,.active-bet .match-ticket .round-name{font-size:7px}
+.active-bet .match-ticket .league-logo{width:13px;height:13px}
+.active-bet .match-ticket-date{margin-bottom:5px;padding:1px 8px;font-size:7px}
+.active-bet .match-ticket-teams{grid-template-columns:minmax(0,1fr) 53px minmax(0,1fr);gap:3px}
+.active-bet .match-ticket-team{gap:2px}
+.active-bet .match-ticket-team .team-logo{width:23px;height:23px}
+.active-bet .match-ticket-team b{font-size:9px;line-height:1.25}
+.active-bet .match-ticket-team small{font-size:7px}
+.active-bet .match-ticket-center .sc{padding:3px 1px;border-radius:7px}
+.active-bet .match-ticket-center .sc b{font-size:12px;line-height:1.2}
+.active-bet .match-ticket-center .sc small{font-size:7px;line-height:1.2}
+.active-bet .match-ticket-center .sc .source-wrap{margin-top:1px}
+.active-bet .match-ticket-center .source-trigger,.active-bet .match-ticket-center .map-action{font-size:7px}
+.active-bet .match-ticket-footer{gap:5px;margin-top:5px;padding-top:4px}
+.active-bet .match-ticket-pick{font-size:8px;line-height:1.35}
+.active-bet .match-ticket-settle{font-size:7px}
+.active-bet .match-ticket-odds{padding:1px 5px;border-radius:6px;font-size:7px}
+.active-bet .match-ticket-odds b{font-size:9px;margin-inline-start:2px}
+.active-bet .match-ticket .gl{margin-top:4px;font-size:7px}
+.active-bet .legs{gap:6px;margin-top:9px;padding-top:8px}
+.active-bet .match-ticket:hover{transform:translateY(-1px)}
+/* Explicit specificity keeps the five risk levels distinct from the generic .tag style. */
+#app .risk-tag.risk-1{color:#55dca3!important;background:rgba(52,211,153,.12)!important;border-color:rgba(52,211,153,.42)!important}
+#app .risk-tag.risk-2{color:#a6dc72!important;background:rgba(163,230,53,.11)!important;border-color:rgba(163,230,53,.40)!important}
+#app .risk-tag.risk-3{color:#f3d36b!important;background:rgba(250,204,21,.11)!important;border-color:rgba(250,204,21,.42)!important}
+#app .risk-tag.risk-4{color:#ffad62!important;background:rgba(249,115,22,.12)!important;border-color:rgba(249,115,22,.44)!important}
+#app .risk-tag.risk-5{color:#ff7185!important;background:rgba(244,63,94,.13)!important;border-color:rgba(244,63,94,.46)!important}
+@media(max-width:520px){
+ .active-bet .bh{padding:10px 10px}
+ .active-bet .kv{gap:5px}
+ .active-bet .kv>div{min-width:65px;padding:5px 7px}
+ .active-bet .kv b{font-size:13px}
+ .active-bet .match-ticket-teams{grid-template-columns:minmax(0,1fr) 47px minmax(0,1fr)}
+ .active-bet .match-ticket-team .team-logo{width:20px;height:20px}
+ .active-bet .match-ticket-team b{font-size:8px}
+ .active-bet .match-ticket-center .sc b{font-size:11px}
+}
+
+/* ---------- Active ticket readability correction: Update 20 ---------- */
+.active-bet{width:97%;justify-self:center}
+.active-bet .bh{padding:14px 16px}
+.active-bet h2{font-size:18px}
+.active-bet .chip{font-size:13px;padding:3px 10px}
+.active-bet .dts .tag,.active-bet .tl>.tag{font-size:12px;min-height:27px;padding:4px 9px}
+.active-bet .tl>.risk-tag{font-size:13px}
+.active-bet .kv>div{padding:7px 10px}
+.active-bet .kv small{font-size:12px}
+.active-bet .kv b{font-size:20px}
+.active-bet .cnt{font-size:12px}
+.active-bet .acts .x{font-size:12px;padding:6px 9px}
+.active-bet .match-ticket{padding:9px 10px;gap:7px}
+.active-bet .match-ticket .match-meta{font-size:11px;gap:4px 6px}
+.active-bet .match-ticket .league-name{font-size:11px}
+.active-bet .match-ticket .country-name,.active-bet .match-ticket .round-name{font-size:9px}
+.active-bet .match-ticket .league-logo{width:16px;height:16px}
+.active-bet .match-ticket-date{font-size:10px;padding:2px 9px}
+.active-bet .match-ticket-teams{grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);gap:4px}
+.active-bet .match-ticket-team{gap:3px}
+.active-bet .match-ticket-team .team-logo{width:28px;height:28px}
+.active-bet .match-ticket-team b{font-size:13px;line-height:1.35}
+.active-bet .match-ticket-team small{font-size:9px}
+.active-bet .match-ticket-center .sc{padding:4px 2px}
+.active-bet .match-ticket-center .sc b{font-size:17px}
+.active-bet .match-ticket-center .sc small{font-size:10px}
+.active-bet .match-ticket-center .source-trigger,.active-bet .match-ticket-center .map-action{font-size:9px}
+.active-bet .match-ticket-footer{gap:6px;margin-top:7px;padding-top:6px}
+.active-bet .match-ticket-pick{font-size:12px;line-height:1.45}
+.active-bet .match-ticket-settle{font-size:9px}
+.active-bet .match-ticket-odds{font-size:10px;padding:2px 6px}
+.active-bet .match-ticket-odds b{font-size:13px}
+.active-bet .match-ticket .gl{font-size:9px}
+@media(max-width:520px){
+ .active-bet{width:98%}
+ .active-bet .bh{padding:11px 11px}
+ .active-bet .kv small{font-size:11px}
+ .active-bet .kv b{font-size:17px}
+ .active-bet .match-ticket-teams{grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr)}
+ .active-bet .match-ticket-team .team-logo{width:24px;height:24px}
+ .active-bet .match-ticket-team b{font-size:11px}
+ .active-bet .match-ticket-center .sc b{font-size:15px}
+ .active-bet .match-ticket-pick{font-size:11px}
+ .active-bet .match-ticket-odds b{font-size:12px}
+}
+
+
+/* ---------- Live result box fit correction: Update 21 ---------- */
+.active-bet .match-ticket-teams{grid-template-columns:minmax(0,1fr) 68px minmax(0,1fr)}
+.active-bet .match-ticket-center .sc{min-height:48px;padding:5px 3px;display:flex;flex-direction:column;justify-content:center}
+@media(max-width:520px){
+ .active-bet .match-ticket-teams{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)}
+}
+
+
 /* ---------- Header wireframe layout ---------- */
 header .wrap{display:block;min-height:0;padding-block:10px 8px}
 .header-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto;direction:rtl;align-items:center;gap:clamp(10px,1.5vw,22px);min-height:54px}
@@ -398,7 +619,8 @@ header .wrap{display:block;min-height:0;padding-block:10px 8px}
 .header-status #rf{flex:none;width:31px;height:29px;padding:1px 6px;border-radius:99px}
 .header-status .api-label{flex:none;font-size:12px;color:var(--tx);white-space:nowrap}
 .header-status #upd{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;padding:4px 9px;font-size:11px;scrollbar-width:thin}
-.pub header .header-main{display:flex;justify-content:flex-start}
+.pub header .wrap>.header-main,.pub header .wrap>.header-status{display:flex!important}
+.pub header .header-main{justify-content:flex-start}
 .pub header .header-main .tabs,.pub header .header-actions,.pub header .header-status #rf,.pub header .header-status .api-label{display:none!important}
 .pub header .header-status{margin-top:0;padding-top:0;border-top:0}
 @media(max-width:760px){
@@ -419,6 +641,7 @@ header .wrap{display:block;min-height:0;padding-block:10px 8px}
  .header-main .tabs button{font-size:11px;padding:6px 8px}
  .header-status .api-label{font-size:9px}
 }
+
 
 </style>
 </head>
@@ -595,14 +818,14 @@ const safeImg=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
 const flagOf=c=>{const s=String(c||'').trim().toUpperCase();return /^[A-Z]{2}$/.test(s)?String.fromCodePoint(...[...s].map(x=>127397+x.charCodeAt(0))):''};
 const initials=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
 const teamLogo=(url,name)=>{const u=safeImg(url),fallback='<span class="team-logo fallback"'+(u?' hidden':'')+'>'+esc(initials(name))+'</span>';return u?'<img class="team-logo" src="'+esc(u)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false">'+fallback:fallback};
-const matchIdentity=(x,home,away,leagueFallback='')=>{
- const league=x&&(x.lg||leagueFallback||x.tournament)||'';
- const meta=x&&(league||x.country||x.round||x.leagueLogo)
-  ? '<div class="match-meta">'+(x.leagueLogo?'<img class="league-logo" src="'+esc(safeImg(x.leagueLogo))+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'')+(league?'<span class="league-name">'+esc(league)+'</span>':'')+(x.country?'<span class="country-name">'+esc(flagOf(x.countryCode))+' '+esc(x.country)+'</span>':'')+(x.round?'<span class="round-name">'+esc(x.round)+'</span>':'')+'</div>'
+const matchMeta=(x,leagueFallback='')=>{
+ const league=(x&&(x.lg||x.tournament))||leagueFallback||'';
+ const country=x&&x.country,round=x&&x.round,logo=x&&x.leagueLogo;
+ return league||country||round||logo
+  ? '<div class="match-meta">'+(logo?'<img class="league-logo" src="'+esc(safeImg(logo))+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'')+(league?'<span class="league-name">'+esc(league)+'</span>':'')+(country?'<span class="country-name">'+esc(flagOf(x.countryCode))+' '+esc(country)+'</span>':'')+(round?'<span class="round-name">'+esc(round)+'</span>':'')+'</div>'
   : '';
- return meta+'<div class="match-teams"><span class="team-side home-side">'+teamLogo(x&&x.homeLogo,home)+'<b>'+esc(home)+'</b></span><span class="team-separator">vs</span><span class="team-side away-side">'+teamLogo(x&&x.awayLogo,away)+'<b>'+esc(away)+'</b></span></div>';
 };
-
+const matchIdentity=(x,home,away,leagueFallback='')=>matchMeta(x,leagueFallback)+'<div class="match-teams"><span class="team-side home-side">'+teamLogo(x&&x.homeLogo,home)+'<b>'+esc(home)+'</b></span><span class="team-separator">vs</span><span class="team-side away-side">'+teamLogo(x&&x.awayLogo,away)+'<b>'+esc(away)+'</b></span></div>';
 const COL={g:'var(--g)',b:'var(--b)',o:'var(--o)',r:'var(--r)',n:'var(--line)'};
 
 // ---------- نمایش ----------
@@ -656,14 +879,21 @@ function view(b,pub){
   const lk=pub?'':at&&!l.ov&&!l.fin?`<a href="#" class="lk map-action" data-k="map" data-b="${id}" data-l="${z.i}">${Array.isArray(l.map)&&l.map.length?'ویرایش منابع بازی':'انتخاب دستی بازی'}</a>`:x?.man&&x.st=='in'?`<a href="#" class="map-action" data-k="fin" data-b="${id}" data-l="${z.i}">ثبت نتیجهٔ نهایی</a>`:'';
   const bd=x?.man?'<small>منبع: دستی</small>':x?.fin?'<small>منبع: ذخیره‌شده</small>':x?.src?`<span class="source-wrap"><button type="button" class="source-trigger" aria-expanded="false">منابع</button><span class="source-pop" role="tooltip"><strong>${x.cf?'منابع و نتایج متفاوت':'منابع دریافت نتیجه'}</strong>${x.src.map(q=>`<span class="source-group"><span class="source-names">${q[0].split('+').map(n=>`<i>${esc(n)}</i>`).join('')}</span><small>${esc(q[1])}</small></span>`).join('')}</span></span>`:'';
   const gl=x&&x.goals&&x.goals.length?`<div class="gl">${x.goals.map(g=>'⚽ '+esc(g.m)+' '+esc(g.n)+(g.f?' ('+g.f+')':'')).join(' · ')}</div>`:'';
-  return `<div class="leg${FIL&&FIL.g==gk(l)?' hl':''}"><i class="dot c-${z.c}${x?.st=='in'?' live':''}"></i>
-  <div class="match-info">${matchIdentity(x,l.home,l.away,l.lg)}<div class="pk">${esc(pickTxt(l.pick,l))} · ${(+l.odds).toFixed(2)}${lbl(l.pick,x)}</div>${gl}</div>
-  <div class="sc"${pub?'':` tabindex="0" role="button" title="${esc(x?.ref?'تطبیق با: '+x.ref+' (کلیک = ورود دستی نتیجه)':'ورود دستی نتیجه')}" data-b="${id}" data-l="${z.i}"`}>${sc}${bd}${lk}</div></div>`};
+  return `<article class="match-ticket status-${z.c}${x?.st=='in'?' is-live':''}${FIL&&FIL.g==gk(l)?' hl':''}"><i class="dot c-${z.c}${x?.st=='in'?' live':''}"></i>
+  <div class="match-ticket-body">${matchMeta(x,l.lg)}
+   ${x&&x.t?'<div class="match-ticket-date">'+esc(fmtT(x.t))+'</div>':''}
+   <div class="match-ticket-teams">
+    <div class="match-ticket-team home">${teamLogo(x&&x.homeLogo,l.home)}<b>${esc(l.home)}</b><small>میزبان</small></div>
+    <div class="match-ticket-center"><div class="sc"${pub?'':` tabindex="0" role="button" title="${esc(x?.ref?'تطبیق با: '+x.ref+' (کلیک = ورود دستی نتیجه)':'ورود دستی نتیجه')}" data-b="${id}" data-l="${z.i}"`}>${sc}${bd}${lk}</div></div>
+    <div class="match-ticket-team away">${teamLogo(x&&x.awayLogo,l.away)}<b>${esc(l.away)}</b><small>میهمان</small></div>
+   </div>
+   <div class="match-ticket-footer"><span class="match-ticket-pick">${esc(pickTxt(l.pick,l))}${lbl(l.pick,x)?'<span class="match-ticket-settle">'+esc(lbl(l.pick,x))+'</span>':''}</span><span class="match-ticket-odds">ضریب <b>${(+l.odds).toFixed(2)}</b></span></div>${gl}
+  </div></article>`};
  const acts=pub?'':`<div class="acts"><button class="x" data-a="tg" data-b="${id}" aria-expanded="${open}">${open?'بستن جزئیات ▴':'جزئیات بازی‌ها ▾'}</button><button class="x" data-a="ed" data-b="${id}">ویرایش</button><button class="x" data-a="co" data-b="${id}">کش‌اوت</button>
   <button class="x" data-a="sh" data-b="${id}">${b.share?'کپی لینک':'اشتراک‌گذاری'}</button>${b.share?`<button class="x" data-a="us" data-b="${id}">لغو اشتراک</button>`:''}
   <button class="x" data-a="${b.arch?'un':'ar'}" data-b="${id}">${b.arch?'بازگردانی':'بایگانی'}</button><button class="x" data-a="del" data-b="${id}">حذف</button></div>`;
  const ck=SEL&&!pub?`<input type="checkbox" class="ck" data-b="${id}" aria-label="انتخاب بلیت"${SEL.has(id)?' checked':''}>`:'';
- return `<section class="bet ${lost?'lost':won?'won':''}"><div class="bh">
+ return `<section class="bet ${tab=='act'?'active-bet ':''}${lost?'lost':won?'won':''}"><div class="bh">
  <div class="t"><div class="tl">${ck}<h2>${esc(b.name)}${b.share&&!pub?' 🔗':''}</h2>${pub?'':tagsH(b)}${b.auto&&!pub?'<span class="tag" title="به‌صورت خودکار بایگانی شد">خودکار</span>':''}</div><span class="chip" style="--c:${chip[1]}">${chip[0]}</span></div>
  <div class="dts">${dchips}</div>
  <div class="kv"><div><small>ضریب</small><b>${(+b.odds).toLocaleString()}</b></div>${pub?'':`<div><small>مبلغ</small><b>${b.stake}</b></div><div><small>برد احتمالی</small><b>${(+b.win).toLocaleString()}</b></div>${fa!=1&&!lost?`<div><small>برد تسویه‌شده</small><b>${(b.win*fa).toLocaleString(undefined,{maximumFractionDigits:2})}</b></div>`:''}`}<div><small>احتمال تقریبی</small><b>${pr>0&&pr<.01?'<1':Math.round(pr*100)}%</b></div></div>
@@ -1190,7 +1420,7 @@ document.addEventListener('drop',e=>{
 {const a=document.createElement('link');a.rel='manifest';a.href=BASE+'/manifest.webmanifest';document.head.append(a);
  const b=document.createElement('link');b.rel='apple-touch-icon';b.href=BASE+'/icon-192.png';document.head.append(b)}
 if('serviceWorker'in navigator)navigator.serviceWorker.register(BASE+'/sw.js').catch(()=>{});
-const VER='2.1.1';$('#ver').textContent='Betslip - Update: '+VER;
+const VER='2.1.6';$('#ver').textContent='Betslip - Update: '+VER;
 PUB?initPub():init();
 </script>
 </body>
