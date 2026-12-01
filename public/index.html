@@ -379,13 +379,68 @@ footer{padding-top:10px;color:#687891}
 .stats-customizer[open]{padding-bottom:3px}
 .stats-customizer-body{padding-top:12px}
 @media(max-width:760px){.stats-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-table-card{padding:10px}.stats-reset-sort{font-size:8px;padding:4px 5px}}
+
+/* ---------- Header wireframe layout ---------- */
+header .wrap{display:block;min-height:0;padding-block:10px 8px}
+.header-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto;direction:rtl;align-items:center;gap:clamp(10px,1.5vw,22px);min-height:54px}
+.header-main .brand{white-space:nowrap}
+.header-main .tabs{justify-self:center;min-width:0}
+.header-actions{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.header-actions>button,.account-menu>summary{min-height:38px;padding:6px 13px;border:1px solid #34445e;border-radius:11px;background:rgba(16,23,37,.82);color:var(--tx);font:inherit;font-size:13px;font-weight:650;cursor:pointer;list-style:none}
+.header-actions>#add{background:linear-gradient(135deg,#398dff,#245acb);border-color:#3b82f6;color:#fff}
+.account-menu{position:relative}
+.account-menu>summary::-webkit-details-marker{display:none}
+.account-menu>summary:after{content:"⌄";margin-inline-start:8px;color:var(--mut)}
+.account-menu[open]>summary{border-color:#5d83b7}
+.account-menu-panel{position:absolute;z-index:20;top:calc(100% + 8px);inset-inline-end:0;display:grid;gap:6px;min-width:155px;padding:9px;background:#111b2b;border:1px solid #34445e;border-radius:12px;box-shadow:0 12px 32px #0007}
+.account-menu-panel button{width:100%;text-align:right;white-space:nowrap}
+.header-status{display:flex;align-items:center;gap:10px;direction:rtl;min-height:39px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(117,145,190,.16);min-width:0}
+.header-status #rf{flex:none;width:31px;height:29px;padding:1px 6px;border-radius:99px}
+.header-status .api-label{flex:none;font-size:12px;color:var(--tx);white-space:nowrap}
+.header-status #upd{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;padding:4px 9px;font-size:11px;scrollbar-width:thin}
+.pub header .header-main{display:flex;justify-content:flex-start}
+.pub header .header-main .tabs,.pub header .header-actions,.pub header .header-status #rf,.pub header .header-status .api-label{display:none!important}
+.pub header .header-status{margin-top:0;padding-top:0;border-top:0}
+@media(max-width:760px){
+ header .wrap{padding-block:9px 7px}
+ .header-main{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .header-main .brand{font-size:16px}
+ .header-main .brand:before{width:30px;height:30px}
+ .header-main .tabs{grid-column:1/-1;grid-row:2;justify-self:stretch;width:100%;overflow-x:auto;max-width:100%}
+ .header-main .tabs button{white-space:nowrap;padding:6px 11px}
+ .header-actions{grid-column:2;grid-row:1;gap:5px}
+ .header-actions>button,.account-menu>summary{min-height:34px;padding:5px 9px;font-size:11px}
+ .header-status{gap:7px;margin-top:7px;padding-top:7px}
+ .header-status .api-label{font-size:10px}
+ .header-status #upd{font-size:10px}
+}
+@media(max-width:420px){
+ .header-actions>button,.account-menu>summary{padding-inline:7px;font-size:10px}
+ .header-main .tabs button{font-size:11px;padding:6px 8px}
+ .header-status .api-label{font-size:9px}
+}
+
 </style>
 </head>
 <body>
-<header><div class="wrap"><span class="brand">Betslip</span>
- <nav class="tabs" id="tabs"><button data-t="act" class="on">فعال</button><button data-t="his">تاریخچه</button><button data-t="risk">ریسک</button><button data-t="st">آمار</button><button data-t="trash">سطل</button></nav>
- <span class="sp"></span><span class="sub" id="upd">در حال دریافت…</span>
- <button id="rf" title="به‌روزرسانی">↻</button><button id="add" class="pri">+ بلیت</button><button id="exp">خروجی JSON</button><button id="imp">ورود JSON</button><input type="file" id="fi" accept="application/json,.json" hidden><button id="stg" title="اعلان تلگرام">⚙</button><button id="out">خروج</button></div></header>
+<header>
+ <div class="wrap">
+  <div class="header-main">
+   <span class="brand">Betslip</span>
+   <nav class="tabs" id="tabs"><button data-t="act" class="on">فعال</button><button data-t="his">تاریخچه</button><button data-t="risk">ریسک</button><button data-t="st">آمار</button><button data-t="trash">سطل</button></nav>
+   <div class="header-actions">
+    <details class="account-menu"><summary>اطلاعات کاربری</summary><div class="account-menu-panel"><button id="exp">خروجی JSON</button><button id="imp">ورود JSON</button><input type="file" id="fi" accept="application/json,.json" hidden><button id="out">خروج از حساب</button></div></details>
+    <button id="stg" title="تنظیمات و اعلان تلگرام">تنظیمات</button>
+    <button id="add" class="pri">اضافه کردن بلیت</button>
+   </div>
+  </div>
+  <div class="header-status">
+   <button id="rf" title="به‌روزرسانی اطلاعات API">↻</button>
+   <strong class="api-label">لیست API ها + مشخصات هر API:</strong>
+   <span class="sub" id="upd">در حال دریافت…</span>
+  </div>
+ </div>
+</header>
 <div class="wrap"><div id="err"></div>
 <div class="legend"><span style="--c:var(--b)"><i></i>زنده و مطابق پیش‌بینی</span><span style="--c:var(--g)"><i></i>تمام‌شده و درست</span><span style="--c:var(--r)"><i></i>اشتباه</span><span style="--c:var(--o)"><i></i>زنده و نزدیک</span><span><i></i>شروع نشده</span><span>نتایج بر اساس وقت قانونی (۹۰ دقیقه)</span></div>
 <div class="tool" id="tool"><select id="srt"><option value="risk">بیشترین ریسک</option><option value="new">جدیدترین</option><option value="old">قدیمی‌ترین</option><option value="odds">بیشترین ضریب</option><option value="win">بیشترین برد احتمالی</option></select><select id="tg" hidden></select><button id="sel">انتخاب گروهی</button></div>
