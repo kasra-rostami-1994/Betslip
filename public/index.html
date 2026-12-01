@@ -617,8 +617,15 @@ header .wrap{display:block;min-height:0;padding-block:10px 8px}
 .account-menu-panel button{width:100%;text-align:right;white-space:nowrap}
 .header-status{display:flex;align-items:center;gap:10px;direction:rtl;min-height:39px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(117,145,190,.16);min-width:0}
 .header-status #rf{flex:none;width:31px;height:29px;padding:1px 6px;border-radius:99px}
-.header-status .api-label{flex:none;font-size:12px;color:var(--tx);white-space:nowrap}
-.header-status #upd{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;padding:4px 9px;font-size:11px;scrollbar-width:thin}
+.api-list{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;flex:1}
+.api-item{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:3px 9px;border:1px solid rgba(117,145,190,.2);border-radius:9px;background:rgba(16,23,37,.78);font-size:11px;white-space:nowrap}
+.api-item .api-dot{width:8px;height:8px;flex:none;border-radius:50%;background:var(--api-color);box-shadow:0 0 0 3px color-mix(in srgb,var(--api-color) 15%,transparent)}
+.api-item.ok{--api-color:#35d49a}
+.api-item.fail{--api-color:#ff647c}
+.api-count{padding:1px 6px;border-radius:6px;background:rgba(117,145,190,.13);color:#d8e4f7;font-size:10px;font-variant-numeric:tabular-nums}
+.header-status #upd{flex:none;white-space:nowrap;padding:4px 7px;font-size:10px;color:var(--mut)}
+@media(max-width:760px){.header-status{align-items:flex-start;flex-wrap:wrap}.api-list{order:2;flex-basis:100%}.header-status #upd{margin-inline-start:auto}}
+@media(max-width:420px){.api-item{font-size:10px;gap:6px;padding:3px 7px}.api-count{font-size:9px}}
 .pub header .wrap>.header-main,.pub header .wrap>.header-status{display:flex!important}
 .pub header .header-main{justify-content:flex-start}
 .pub header .header-main .tabs,.pub header .header-actions,.pub header .header-status #rf,.pub header .header-status .api-label{display:none!important}
@@ -659,8 +666,8 @@ header .wrap{display:block;min-height:0;padding-block:10px 8px}
   </div>
   <div class="header-status">
    <button id="rf" title="به‌روزرسانی اطلاعات API">↻</button>
-   <strong class="api-label">لیست API ها + مشخصات هر API:</strong>
-   <span class="sub" id="upd">در حال دریافت…</span>
+   <div class="api-list" id="api-list" aria-live="polite"><span class="sub">در حال دریافت اطلاعات منابع…</span></div>
+   <span class="sub" id="upd"></span>
   </div>
  </div>
 </header>
@@ -1142,7 +1149,9 @@ function bulk(){const bar=$('#bulk');bar.hidden=!SEL||PUB;if(!SEL)return;const n
 function render(){
  CC.clear();
  if(!PUB)autoArch();
- $('#upd').textContent=(at?'به‌روزرسانی '+at.toLocaleTimeString('fa-IR')+' · ':'')+SRC.map(s=>(SN[s.n]||s.n)+(s.ok?' ✓'+s.c:' ✗')).join(' ');
+ const apiList=$('#api-list');
+ if(apiList)apiList.innerHTML=SRC.length?SRC.map(x=>'<span class="api-item '+(x.ok?'ok':'fail')+'" title="'+esc(x.ok?'دریافت موفق':'عدم دسترسی: '+(x.e||'خطای نامشخص'))+'"><i class="api-dot" aria-hidden="true"></i><b>'+esc(SN[x.n]||x.n)+'</b><span class="api-count">'+(x.ok?Number(x.c)||0:0)+' بازی</span></span>').join(''):'<span class="sub">در انتظار دریافت وضعیت منابع…</span>';
+ $('#upd').textContent=at?'آخرین بررسی '+at.toLocaleTimeString('fa-IR'):'';
  if(PUB){$('#app').innerHTML=view(D.bets[0],1);return}
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));
  tagOpts();$('#tool').hidden=!(tab=='act'||tab=='his');$('#srt').value=SORT;$('#sel').textContent=SEL?'خروج از انتخاب':'انتخاب گروهی';
