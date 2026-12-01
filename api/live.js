@@ -16,7 +16,88 @@ module.exports = async (q, s) => {
   // Keep a useful recent-results window as well as upcoming fixtures.
   const days = Array.from({ length: 11 }, (_, i) => new Date(Date.now() + (i - 7) * 864e5));
   const nearDays = days.slice(7);
+  const SOFA_BASE = 'https://api.sofascore.com/api/v1';
+  const SOFA_FALLBACK = 'https://www.sofascore.com/api/v1';
+  const sofaGet = async (path) => {
+    const headers = { Accept: 'application/json, text/plain, */*', Referer: 'https://www.sofascore.com/', Origin: 'https://www.sofascore.com' };
+    let last;
+    for (const base of [SOFA_BASE, SOFA_FALLBACK]) {
+      try { return await get(base + path, headers); }
+      catch (err) { last = err; }
+    }
+    throw last || new Error('Sofascore unavailable');
+  };
+  const mapSofaEvent = (e) => {
+    if (!e || !e.homeTeam || !e.awayTeam || !e.startTimestamp) return null;
+    const status = e.status || {}, type = String(status.type || '').toLowerCase();
+    const description = String(status.description || '');
+    const code = Number(status.code);
+    const finished = type === 'finished';
+    const inProgress = type === 'inprogress';
+    const hs = e.homeScore || {}, as = e.awayScore || {};
+    const hasNormalTime = hs.normaltime != null && as.normaltime != null;
+    const useNormalTime = finished && hasNormalTime;
+    const extraTime = [110, 120].includes(code) || /after extra time|after penalties|penalty shootout/i.test(description);
+    const periodStart = Number((e.time && e.time.currentPeriodStartTimestamp) || e.currentPeriodStartTimestamp || 0);
+    const minute = inProgress && periodStart
+      ? Math.max(0, Math.floor(Date.now() / 1000 - periodStart) + (code === 7 ? 45 : 0))
+      : 0;
+    const unique = e.tournament && e.tournament.uniqueTournament;
+    const category = e.tournament && e.tournament.category;
+    const score = (side) => {
+      const value = useNormalTime ? side.normaltime : (side.current != null ? side.current : side.display);
+      return value == null ? 0 : Number(value) || 0;
+    };
+    return {
+      home: e.homeTeam.name || e.homeTeam.shortName || '',
+      away: e.awayTeam.name || e.awayTeam.shortName || '',
+      t: new Date(Number(e.startTimestamp) * 1000).toISOString(),
+      st: finished ? 'post' : inProgress ? 'in' : 'pre',
+      h: score(hs),
+      a: score(as),
+      clk: description,
+      min: minute,
+      over: useNormalTime ? 1 : 0,
+      aet: finished && extraTime ? 1 : 0,
+      w: e.winnerCode === 1 ? 1 : e.winnerCode === 2 ? 2 : 0,
+      lg: (e.tournament && e.tournament.name) || '',
+      tournament: (unique && unique.name) || (e.tournament && e.tournament.name) || '',
+      round: (e.roundInfo && (e.roundInfo.name || (e.roundInfo.round ? 'Round ' + e.roundInfo.round : ''))) || '',
+      country: (category && category.name) || '',
+      countryCode: (category && category.alpha2) || '',
+      homeLogo: e.homeTeam.id ? 'https://www.sofascore.com/api/v1/team/' + e.homeTeam.id + '/image' : '',
+      awayLogo: e.awayTeam.id ? 'https://www.sofascore.com/api/v1/team/' + e.awayTeam.id + '/image' : '',
+      leagueLogo: unique && unique.id ? 'https://www.sofascore.com/api/v1/unique-tournament/' + unique.id + '/image' : '',
+      providerId: e.id || null,
+      customId: e.customId || '',
+      statusCode: Number.isFinite(code) ? code : null
+    };
+  };
   const rng = iso(days[0]).replace(/-/g, '') + '-' + iso(days[days.length - 1]).replace(/-/g, '');
+  // Optional Sofascore event inspection: /api/live?sofaEventId=123
+  // Uses the documented event, incidents, and graph endpoints only on explicit request.
+  const sofaEventId = q.query && q.query.sofaEventId;
+  if (sofaEventId != null) {
+    const id = String(sofaEventId);
+    if (!/^\d{1,12}$/.test(id)) return s.status(400).json({ error: 'Invalid Sofascore event ID' });
+    if (process.env.SOFASCORE_ENABLED !== 'true') return s.status(503).json({ error: 'Sofascore source is disabled' });
+    const results = await Promise.allSettled([
+      sofaGet('/event/' + id),
+      sofaGet('/event/' + id + '/incidents'),
+      sofaGet('/event/' + id + '/graph')
+    ]);
+    if (results[0].status !== 'fulfilled') {
+      return s.status(502).json({ provider: 'Sofascore', error: String(results[0].reason && results[0].reason.message || 'Event lookup failed') });
+    }
+    return s.json({
+      provider: 'Sofascore',
+      event: results[0].value.event || null,
+      incidents: results[1].status === 'fulfilled' ? (results[1].value.incidents || []) : [],
+      graphPoints: results[2].status === 'fulfilled' ? (results[2].value.graphPoints || []) : [],
+      warnings: results.slice(1).map((r, i) => r.status === 'rejected' ? (i === 0 ? 'incidents' : 'graph') + ': ' + String(r.reason && r.reason.message || 'request failed') : null).filter(Boolean),
+      at: Date.now()
+    });
+  }
   const B = 'https://site.api.espn.com/apis/site/v2/sports/soccer/';
   const src = {
     espn: async () => {
@@ -28,20 +109,11 @@ module.exports = async (q, s) => {
       if (!out.size) throw new Error('بدون نتیجه');
       return [...out.values()];
     },
-    sofa: async () => { // endpoint غیررسمی؛ تلاش روی دامنه‌های رسمی www و api
-      const H = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36', Accept: 'application/json, text/plain, */*', Referer: 'https://www.sofascore.com/', Origin: 'https://www.sofascore.com' };
-      const js = await Promise.all(nearDays.map(async (d) => {
-        let last;
-        for (const host of ['https://www.sofascore.com', 'https://api.sofascore.com']) {
-          try { return await get(host + '/api/v1/sport/football/scheduled-events/' + iso(d), H); }
-          catch (e) { last = e; }
-        }
-        throw last || new Error('Sofascore unavailable');
-      }));
-      return js.flatMap((j) => (j.events || []).map((e) => {
-        const T = e.status.type, cp = e.time && e.time.currentPeriodStartTimestamp, hs = e.homeScore || {}, as = e.awayScore || {}, nt = hs.normaltime != null;
-        return { home: e.homeTeam.name, away: e.awayTeam.name, t: new Date(e.startTimestamp * 1000).toISOString(), st: T == 'finished' ? 'post' : T == 'inprogress' ? 'in' : 'pre', h: (nt ? hs.normaltime : hs.current) || 0, a: (nt ? as.normaltime : as.current) || 0, clk: e.status.description || '', min: T == 'inprogress' && cp ? Math.floor((Date.now() / 1000 - cp) / 60) + (e.status.code == 7 ? 45 : 0) : 0, over: nt ? 1 : 0, aet: nt && T == 'finished' ? 1 : 0, w: e.winnerCode == 1 ? 1 : e.winnerCode == 2 ? 2 : 0, lg: (e.tournament && e.tournament.name) || '', homeLogo: e.homeTeam.id ? 'https://www.sofascore.com/api/v1/team/' + e.homeTeam.id + '/image' : '', awayLogo: e.awayTeam.id ? 'https://www.sofascore.com/api/v1/team/' + e.awayTeam.id + '/image' : '', leagueLogo: e.tournament && e.tournament.uniqueTournament && e.tournament.uniqueTournament.id ? 'https://www.sofascore.com/api/v1/unique-tournament/' + e.tournament.uniqueTournament.id + '/image' : '', country: e.tournament && e.tournament.category && e.tournament.category.name || '', countryCode: e.tournament && e.tournament.category && e.tournament.category.alpha2 || '', tournament: e.tournament && e.tournament.uniqueTournament && e.tournament.uniqueTournament.name || (e.tournament && e.tournament.name) || '', round: e.roundInfo && (e.roundInfo.name || (e.roundInfo.round ? 'Round ' + e.roundInfo.round : '')) || '' };
-      }));
+    sofa: async () => {
+      // Documented Sofascore scheduled-events endpoint. Keep this unofficial provider
+      // isolated so a failure never prevents other football sources from loading.
+      const js = await Promise.all(nearDays.map((d) => sofaGet('/sport/football/scheduled-events/' + iso(d))));
+      return js.flatMap((j) => (j.events || []).map(mapSofaEvent).filter(Boolean));
     },
     fd: async () => { // اختیاری: football-data.org
       if (!process.env.FOOTBALL_DATA_KEY) throw new Error('بدون کلید');
