@@ -2,6 +2,12 @@
 
 Read this whole file before making any change. It is written so a new agent (e.g. Claude in Cowork / Claude Code) can continue work without re-deriving the architecture or asking the owner to re-explain it. The owner communicates in **Persian**; the UI, all commit-style change summaries, and replies to the owner should be in Persian. Code, identifiers and comments in the codebase are a mix of English code with Persian comments/strings — keep that convention.
 
+## 0. Owner-approved Git and deployment workflow (highest priority)
+- The sole source of truth for new work is the latest `main` branch. Start each independent task from the current `main`; do not base new work on an old feature branch or an unmerged PR unless the owner explicitly instructs otherwise.
+- Never create a Vercel deployment of any kind (Preview or Production) until the owner has reviewed the completed changes and explicitly approved creating a deployment. A request to implement, finish, test, or prepare a change is not deployment approval.
+- Do not merge a PR or promote a deployment without the owner's explicit approval.
+- Complete the requested scope, validate it without deploying, and report the exact branch/commit and checks. Ask for approval before any deployment action.
+
 ## 1. What this is
 
 A personal sports-betting tracker ("Betslip") for one person (and now a small multi-user base) who places accumulator bets on **sportsbet.io** (stakes in USDT). The site:
