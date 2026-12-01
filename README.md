@@ -47,7 +47,7 @@ Do not put the cron secret in a query string. If cron-job.org is also configured
 - OpenLigaDB: public Bundesliga/DFB data source.
 - TheSportsDB: public v1 key `123`.
 - Soccer Data: requires `SOCCER_DATA_KEY`; never commit the key.
-- Sofascore: unofficial endpoint; may return HTTP 403/challenge and is not guaranteed.
+- Sofascore: community-documented unofficial API (`https://api.sofascore.com/api/v1`). Betslip uses `/sport/football/scheduled-events/{date}` for the live feed and supports on-demand `/event/{id}`, `/event/{id}/incidents`, and `/event/{id}/graph` inspection via `/api/live?sofaEventId={id}`. No official SLA, auth, rate-limit, or availability guarantees; HTTP 403/challenge responses remain possible.
 - Forebet: automated access currently returns HTTP 403; no public API or reuse permission has been verified, so prediction ingestion remains disabled.
 
 ## Football-style bet cards — Update 17
