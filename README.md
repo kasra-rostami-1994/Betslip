@@ -1,7 +1,12 @@
 # Betslip
-Betslip - Update: 2.1.5 (Betslip Update 20)
+Betslip - Update: 2.1.7 (Betslip Update 22)
 
 Betslip is a static HTML/CSS/vanilla-JS application with Node.js serverless API routes on Vercel and Upstash Redis.
+
+## Vercel Web Analytics — Update 22
+- Enabled Vercel Web Analytics for the static HTML application using Vercel's native `/_vercel/insights/script.js` endpoint and the required client queue shim in `public/index.html`.
+- No npm package or framework migration is required; the project is static HTML/CSS/vanilla JavaScript with Vercel serverless API routes.
+- Footer version: 2.1.7. Analytics data collection starts only after this change is deployed to Vercel.
 
 ## Required environment
 - `INVITE_CODE`: optional registration gate; set it before allowing public signups.
