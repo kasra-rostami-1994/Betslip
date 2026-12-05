@@ -1131,7 +1131,7 @@ function binfo(b){const L=b.legs.map(l=>{const x=cons(l),[c,d]=ev(l.pick,x);retu
  const lost=L.some(z=>z.d),won=L.every(z=>z.c=='g');
  return{pr:lost?0:won?1:L.filter(z=>z.c!='g').reduce((p,z)=>p/z.l.odds,1),win:b.win*L.reduce((p,z)=>p*fac(z.l,z.x),1)}}
 let CO=null;
-function openCo(b){CO=b;$('#cot').textContent='ماشین‌حساب کش‌اوت · '+b.name;$('#cov').value=b.cash??'';coCalc();$('#co').showModal()}
+function openCo(b){CO=b;$('#cot').innerHTML='<span>ماشین‌حساب کش‌اوت · </span><span class="user-content">'+esc(b.name)+'</span>';$('#cov').value=b.cash??'';coCalc();$('#co').showModal()}
 function coCalc(){const{pr,win}=binfo(CO),o=num($('#cov').value),E=pr*win;
  $('#cor').innerHTML=`احتمال تقریبی برد: <b>${(pr*100).toFixed(1)}٪</b> (خوش‌بینانه است؛ حاشیهٔ سود سایت لحاظ نشده)<br>برد در صورت نگه‌داشتن: <b>${win.toFixed(2)}</b> · ارزش مورد انتظار نگه‌داشتن: <b>${E.toFixed(2)}</b>`+
  (o>0?`<br>پیشنهاد کش‌اوت: <b>${o}</b> · احتمال لازم برای ارزش نگه‌داشتن: <b>${win?(o/win*100).toFixed(1):'—'}٪</b><br><b style="color:var(--${o>=E?'g':'o'})">${o>=E?'کش‌اوت از ارزش مورد انتظارِ نگه‌داشتن بیشتر است':'نگه‌داشتن ارزش مورد انتظار بیشتری دارد'} (اختلاف ${(o-E).toFixed(2)})</b><br><span class="sub">راهنمای تقریبی است، نه توصیهٔ مالی.</span>`:'<br><span class="sub">مبلغ پیشنهادی سایت را وارد کنید.</span>')}
