@@ -1,7 +1,7 @@
 {
   "name": "betslip",
   "private": true,
-  "version": "2.1.9",
+  "version": "2.1.10",
   "engines": {
     "node": ">=20"
   }
