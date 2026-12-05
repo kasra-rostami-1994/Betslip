@@ -630,7 +630,7 @@ header .wrap{display:block;min-height:0;padding-block:10px 8px}
 .pub header .header-main .tabs,.pub header .header-actions,.pub header .header-status #rf,.pub header .header-status .api-label{display:none!important}
 .pub header .header-status{margin-top:0;padding-top:0;border-top:0}
 .pub header .header-actions{display:flex!important;margin-inline-start:auto}
-.pub header .header-actions>:not(#langToggle){display:none!important}
+.pub header .header-actions>:not(#langToggle):not(#dateToggle){display:none!important}
 @media(max-width:760px){
  header .wrap{padding-block:9px 7px}
  .header-main{grid-template-columns:minmax(0,1fr) auto;gap:8px}
@@ -661,10 +661,10 @@ html[dir="ltr"] .source-pop{text-align:left}
 html[dir="ltr"] .opt{text-align:left}
 html[dir="ltr"] .nm,html[dir="ltr"] .gl{text-align:left}
 html[dir="ltr"] .match-ticket-pick{text-align:left}
-#langToggle{min-height:38px;padding:6px 12px;border:1px solid #34445e;border-radius:11px;background:rgba(16,23,37,.82);color:var(--tx);font:inherit;font-size:12px;font-weight:750;cursor:pointer;letter-spacing:.02em}
-#langToggle:hover{border-color:#5d83b7;background:#17253a}
-@media(max-width:760px){#langToggle{min-height:34px;padding:5px 9px;font-size:11px}}
-@media(max-width:420px){#langToggle{padding-inline:7px;font-size:10px}}
+#langToggle,#dateToggle{min-height:38px;padding:6px 12px;border:1px solid #34445e;border-radius:11px;background:rgba(16,23,37,.82);color:var(--tx);font:inherit;font-size:12px;font-weight:750;cursor:pointer;letter-spacing:.02em}
+#langToggle:hover,#dateToggle:hover{border-color:#5d83b7;background:#17253a}
+@media(max-width:760px){#langToggle,#dateToggle{min-height:34px;padding:5px 9px;font-size:11px}}
+@media(max-width:420px){#langToggle,#dateToggle{padding-inline:7px;font-size:10px}}
 </style>
 
 <script>
@@ -680,6 +680,7 @@ html[dir="ltr"] .match-ticket-pick{text-align:left}
    <nav class="tabs" id="tabs"><button data-t="act" class="on">فعال</button><button data-t="his">تاریخچه</button><button data-t="risk">ریسک</button><button data-t="st">آمار</button><button data-t="trash">سطل</button></nav>
    <div class="header-actions">
     <button id="langToggle" type="button" aria-label="Switch to English" title="Switch to English">English</button>
+     <button id="dateToggle" type="button" aria-label="Change calendar system" title="Change calendar system">تاریخ: شمسی</button>
     <details class="account-menu"><summary>اطلاعات کاربری</summary><div class="account-menu-panel"><button id="exp">خروجی JSON</button><button id="imp">ورود JSON</button><input type="file" id="fi" accept="application/json,.json" hidden><button id="out">خروج از حساب</button></div></details>
     <button id="stg" title="تنظیمات و اعلان تلگرام">تنظیمات</button>
     <button id="add" class="pri">اضافه کردن بلیت</button>
@@ -844,7 +845,14 @@ const pickTxt=(p,l)=>p.split('&').map(q=>pt1(q,l)).join(' + ');
 const OCL={HW:'نیم‌برد',P:'بازگشت وجه',HL:'نیم‌باخت'};
 const lbl=(p,x)=>{if(!x||p.includes('&')||p[0]=='Q'||!(x.st=='post'||x.over))return'';const o=chk(p,x.h,x.a)[3];return OCL[o]?' · '+OCL[o]:''};
 const fac=(l,x)=>{if(!x||l.pick.includes('&')||l.pick[0]=='Q'||!(x.st=='post'||x.over))return 1;const o=chk(l.pick,x.h,x.a)[3],O=+l.odds;return o=='HW'?(O+1)/2/O:o=='P'?1/O:o=='HL'?.5/O:1};
-const uiLocale=()=>window.BetslipI18n?.getLanguage()==='en'?'en-US':'fa-IR';
+const DATE_SYSTEM_KEY='betslip:date-system';
+let dateSystem='jalali';
+try{const saved=localStorage.getItem(DATE_SYSTEM_KEY);dateSystem=saved==='gregorian'||saved==='jalali'?saved:(window.BetslipI18n?.getLanguage()==='en'?'gregorian':'jalali')}catch(_){dateSystem=window.BetslipI18n?.getLanguage()==='en'?'gregorian':'jalali'}
+const uiLocale=()=>{const en=window.BetslipI18n?.getLanguage()==='en';return dateSystem==='jalali'?(en?'en-US-u-ca-persian':'fa-IR-u-ca-persian'):(en?'en-US-u-ca-gregory':'fa-IR-u-ca-gregory')};
+const updateDateToggle=()=>{const b=$('#dateToggle');if(!b)return;const en=window.BetslipI18n?.getLanguage()==='en',label=dateSystem==='jalali'?(en?'Jalali':'شمسی'):(en?'Gregorian':'میلادی');b.textContent=en?'Calendar: '+label:'تقویم: '+label;b.title=en?'Switch calendar system':'تغییر نوع تقویم';b.setAttribute('aria-label',b.title)};
+$('#dateToggle')?.addEventListener('click',()=>{dateSystem=dateSystem==='jalali'?'gregorian':'jalali';try{localStorage.setItem(DATE_SYSTEM_KEY,dateSystem)}catch(_){}updateDateToggle();window.dispatchEvent(new CustomEvent('betslip:datechange'))});
+window.addEventListener('betslip:languagechange',updateDateToggle);
+updateDateToggle();
 const fmtT=t=>t&&!isNaN(t)?t.toLocaleString(uiLocale(),{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'زمان نامشخص';
 const safeImg=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
 const flagOf=c=>{const s=String(c||'').trim().toUpperCase();return /^[A-Z]{2}$/.test(s)?String.fromCodePoint(...[...s].map(x=>127397+x.charCodeAt(0))):''};
@@ -968,8 +976,8 @@ function statsPrefs(){
 function saveStatsPrefs(p){ls.s(STATS_PREF_KEY,JSON.stringify(p))}
 const statsNum=(n,d)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:d==null?2:d});
 const statsSign=n=>(n>0?'+':'')+statsNum(n);
-const statsDate=t=>new Date(t).toLocaleDateString(uiLocale()==='en-US'?'en-US':'fa-IR-u-nu-latn',{month:'short',day:'numeric'});
-const statsMonth=t=>new Intl.DateTimeFormat(uiLocale()==='en-US'?'en-US':'fa-IR-u-ca-persian',{year:'numeric',month:'short'}).format(new Date(t));
+const statsDate=t=>new Date(t).toLocaleDateString(uiLocale(),{month:'short',day:'numeric'});
+const statsMonth=t=>new Intl.DateTimeFormat(uiLocale(),{year:'numeric',month:'short'}).format(new Date(t));
 function statsBucket(t,gran){
  const d=new Date(t);
  if(gran==='day')return{k:d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),label:statsDate(d),time:+new Date(d.getFullYear(),d.getMonth(),d.getDate())};
@@ -1454,8 +1462,9 @@ document.addEventListener('drop',e=>{
 {const a=document.createElement('link');a.rel='manifest';a.href=BASE+'/manifest.webmanifest';document.head.append(a);
  const b=document.createElement('link');b.rel='apple-touch-icon';b.href=BASE+'/icon-192.png';document.head.append(b)}
 if('serviceWorker'in navigator)navigator.serviceWorker.register(BASE+'/sw.js').catch(()=>{});
-window.addEventListener('betslip:languagechange',()=>{if(D)render()});
-const VER='2.1.8';$('#ver').textContent='Betslip - Update: '+VER;
+window.addEventListener('betslip:languagechange',()=>{updateDateToggle();if(D)render()});
+window.addEventListener('betslip:datechange',()=>{if(D)render()});
+const VER='2.1.9';$('#ver').textContent='Betslip - Update: '+VER;
 PUB?initPub():init();
 </script>
 </body>
