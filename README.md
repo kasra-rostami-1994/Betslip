@@ -1,5 +1,5 @@
 # Betslip
-Betslip - Update: 2.1.7 (Betslip Update 22)
+Betslip - Update: 2.1.8 (Betslip Update 23)
 
 Betslip is a static HTML/CSS/vanilla-JS application with Node.js serverless API routes on Vercel and Upstash Redis.
 
@@ -7,6 +7,15 @@ Betslip is a static HTML/CSS/vanilla-JS application with Node.js serverless API 
 - Enabled Vercel Web Analytics for the static HTML application using Vercel's native `/_vercel/insights/script.js` endpoint and the required client queue shim in `public/index.html`.
 - No npm package or framework migration is required; the project is static HTML/CSS/vanilla JavaScript with Vercel serverless API routes.
 - Footer version: 2.1.7. Analytics data collection starts only after this change is deployed to Vercel.
+
+## Persian and English interface — Update 23
+- Added a persistent Persian / English language selector in the site header.
+- English mode switches the document to left-to-right layout; Persian remains right-to-left and is the default for new visitors.
+- Added a centralized browser-side translation dictionary for navigation, bet entry and editing, match/result dialogs, risk views, statistics, trash, Telegram settings, tooltips, alerts, and confirmation prompts.
+- The selected language is saved locally in the browser and restored on later visits; switching languages does not modify bet records or account data.
+- Match names, competition names, and user-entered bet names/notes are preserved as entered.
+- Date and time labels follow the selected language and locale.
+- Footer and package version: 2.1.8. This change is on a feature branch and has not been deployed.
 
 ## Required environment
 - `INVITE_CODE`: optional registration gate; set it before allowing public signups.
