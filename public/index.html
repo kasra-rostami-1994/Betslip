@@ -897,7 +897,8 @@ function normalizeBetRisk(b){
 }
 const tagsH=b=>{
  const level=normalizeRiskTag(b.tags),item=RISK_LEVELS.find(x=>x.label===level)||RISK_LEVELS[2];
- return `<span class="tag risk-tag ${item.className}" data-risk-level="${item.className}">${esc(level)}</span>`;
+ const label=document.documentElement.lang==='en'?(window.BetslipI18n?.t(level)||level):level;
+ return `<span class="tag risk-tag ${item.className}" data-risk-level="${item.className}">${esc(label)}</span>`;
 };
 const gk=l=>fold(l.home)+'|'+fold(l.away);
 function view(b,pub){
@@ -1465,7 +1466,7 @@ document.addEventListener('drop',e=>{
 if('serviceWorker'in navigator)navigator.serviceWorker.register(BASE+'/sw.js').catch(()=>{});
 window.addEventListener('betslip:languagechange',()=>{updateDateToggle();if(D)render()});
 window.addEventListener('betslip:datechange',()=>{if(D)render()});
-const VER='2.1.11';$('#ver').textContent='Betslip - Update: '+VER;
+const VER='2.1.12';$('#ver').textContent='Betslip - Update: '+VER;
 PUB?initPub():init();
 </script>
 </body>
