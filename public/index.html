@@ -629,6 +629,8 @@ header .wrap{display:block;min-height:0;padding-block:10px 8px}
 .pub header .header-main{justify-content:flex-start}
 .pub header .header-main .tabs,.pub header .header-actions,.pub header .header-status #rf,.pub header .header-status .api-label{display:none!important}
 .pub header .header-status{margin-top:0;padding-top:0;border-top:0}
+.pub header .header-actions{display:flex!important;margin-inline-start:auto}
+.pub header .header-actions>:not(#langToggle){display:none!important}
 @media(max-width:760px){
  header .wrap{padding-block:9px 7px}
  .header-main{grid-template-columns:minmax(0,1fr) auto;gap:8px}
