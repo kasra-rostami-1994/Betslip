@@ -156,7 +156,7 @@
     'نگه‌داشتن ارزش مورد انتظار بیشتری دارد':'Holding has a higher expected value','احتمال لازم برای ارزش نگه‌داشتن:':'Win probability needed to justify holding:',
     'دریافت نتایج زنده ناموفق بود':'Failed to retrieve live results','نتایج بر اساس وقت قانونی':'Results based on regular time',
     'انتخاب گروهی':'Bulk select','فیلتر':'Filter','بازی‌های بلیت‌های فعال':'Matches in active bets',
-    'در این بازه داده‌ای برای نمایش وجود ندارد.':'No data is available for this period.'
+    'در این بازه داده‌ای برای نمایش وجود ندارد.':'No data is available for this period.',
     'جزئیات بازی‌ها':'Match details','بستن جزئیات':'Hide details','کپی لینک':'Copy link','اشتراک‌گذاری':'Share',
     'بازگردانی':'Restore','بایگانی':'Archive','همهٔ برچسب‌ها':'All tags','فیلتر:':'Filter:','حذف فیلتر':'Clear filter',
     'بلیتی نیست. با «+ بلیت» شروع کنید.':'No bets yet. Start with “+ Add bet”.','سطل خالی است.':'Trash is empty.',
@@ -216,8 +216,7 @@
     'رویداد منابع:':'Source events:','بازی‌های بلیت‌های فعال:':'Matches in active bets:','پیام ارسال‌شده:':'Messages sent:',
     'پایان (دستی)':'Finished (manual)','زنده (دستی)':'Live (manual)','عدم دسترسی:':'Unavailable:','بلیت فعالی نیست.':'No active bets.',
     'نتایج بر اساس وقت قانونی':'Results based on regular time','بلیت‌های حذف‌شده ۳۰ روز نگه داشته می‌شوند.':'Deleted bets are kept for 30 days.',
-    'پایان':'Finished','زنده':'Live','تعویق/لغو':'Postponed/cancelled'
-
+    'پایان':'Finished','زنده':'Live','تعویق/لغو':'Postponed/cancelled',
     'ماشین‌حساب کش‌اوت · ':'Cash-out calculator · ','انتخاب منابع':'Select sources',
     'برای همیشه حذف شود؟':'Delete permanently?','بلیت به سطل زباله برود؟ (۳۰ روز قابل بازگردانی است)':'Move this bet to trash? (It can be restored for 30 days)',
     'هنوز تمام نشده؛ بایگانی شود؟':'This bet is not finished. Archive it anyway?',
@@ -242,8 +241,7 @@
     'در انتظار دریافت وضعیت منابع…':'Waiting for source status…','در حال دریافت اطلاعات منابع…':'Loading data sources…',
     'بلیت فعالی نیست.':'No active bets.','بلیتی نیست. با «+ بلیت» شروع کنید.':'No bets yet. Start with “+ Add bet”.',
     'دریافت نتایج زنده ناموفق بود':'Failed to retrieve live results','خطا در اتصال به سرور یا دیتابیس:':'Server or database connection error:',
-    'رمز اشتباه است':'Incorrect password','ذخیره نشد:':'Could not save:','فایل JSON معتبر نیست.':'Invalid JSON file.'
-
+    'رمز اشتباه است':'Incorrect password','ذخیره نشد:':'Could not save:','فایل JSON معتبر نیست.':'Invalid JSON file.',
     '+ شرط':'+ Market','شرط‌ها':'Markets','شرط':'Market','ثبت‌نام':'Sign up','ورود':'Sign in',
     'نام بلیت':'Bet name','سطح ریسک بلیت':'Bet risk level','یادداشت (اختیاری)':'Note (optional)',
     'رمز (حداقل ۸ کاراکتر)':'Password (at least 8 characters)','ضریب کل (خالی = حاصل‌ضرب)':'Total odds (blank = product)',
@@ -256,16 +254,14 @@
     'حساب ندارید؟ ثبت‌نام':'No account? Sign up','حساب دارید؟ ورود':'Already have an account? Sign in',
     'به‌روزرسانی اطلاعات API':'Refresh API data','در حال دریافت اطلاعات منابع…':'Loading data sources…',
     'انتخاب منابع':'Select sources','انصراف':'Cancel','ثبت منابع انتخاب‌شده':'Save selected sources',
-    'افزودن این بازی به بلیت':'Add this match to the bet','ثبت بلیت':'Save bet','بستن':'Close'
-
+    'افزودن این بازی به بلیت':'Add this match to the bet','ثبت بلیت':'Save bet','بستن':'Close',
     'برد ':'Win ','گل‌های ':'Goals for ','مجموع گل ':'Total goals ','صعود ':'To qualify ','هندیکپ ':'Handicap ',
     'بالای ':'Over ','زیر ':'Under ','دقیقاً ':'Exactly ','نتیجهٔ دقیق ':'Correct score ',
     '۱ بازی':'1 match','۲ تا ۳ بازی':'2 to 3 matches','۴ تا ۵ بازی':'4 to 5 matches','۶ بازی و بیشتر':'6 or more matches',
     'زیر 1.20':'Under 1.20','1.20 تا 1.49':'1.20 to 1.49','1.50 تا 1.99':'1.50 to 1.99','2.00 به بالا':'2.00 and above',
     'پایان (دستی)':'Finished (manual)','زنده (دستی)':'Live (manual)','بازی اشتباه (زنده)':'incorrect live match',
     'بازی زنده':'live match','بازی‌ها':'matches','بازی':'match','از دست رفته':'Lost','برنده شد':'Won',
-    'در انتظار':'Pending','تعویق/لغو شده':'Postponed/cancelled','میزبان':'Home','میهمان':'Away'
-
+    'در انتظار':'Pending','تعویق/لغو شده':'Postponed/cancelled','میزبان':'Home','میهمان':'Away',
     'تعداد بلیت‌هایی که نتیجه نهایی آن‌ها برد یا باخت ثبت شده و در محاسبات این بازه قرار گرفته‌اند.':'Number of bets with a recorded win or loss included in this date range.',
     'تعداد بلیت‌های برنده تقسیم بر کل بلیت‌های تسویه‌شده، ضربدر ۱۰۰. این شاخص در سطح بلیت محاسبه می‌شود، نه تک‌تک بازی‌ها.':'Winning bets divided by all settled bets, multiplied by 100. This metric is calculated per bet, not per individual match.',
     'مجموع مبالغ بازگشتی بلیت‌های برنده منهای مجموع مبلغ شرط بلیت‌های تسویه‌شده.':'Total returns from winning bets minus the total stakes of settled bets.',
@@ -297,8 +293,7 @@
     'زنده و مطابق پیش‌بینی':'Live and on track','تمام‌شده و درست':'Finished — correct','زنده و نزدیک':'Live — close',
     'اشتباه':'Incorrect','شروع نشده':'Not started','در انتظار':'Pending','در انتظار شروع':'Awaiting start',
     'منابع':'Sources','منابع دریافت نتیجه':'Result sources','منابع و نتایج متفاوت':'Sources disagree on the result',
-    'ثبت نتیجهٔ نهایی':'Enter final result','انتخاب دستی بازی':'Select match manually','ویرایش منابع بازی':'Edit match sources'
-
+    'ثبت نتیجهٔ نهایی':'Enter final result','انتخاب دستی بازی':'Select match manually','ویرایش منابع بازی':'Edit match sources',
     'مرتب‌سازی':'Sort','برای تغییر جهت دوباره کلیک کنید':'Click again to reverse the sort order',
     'باز کردن':'Expand','جمع کردن':'Collapse','جدول':'table','بخش':'section',
     'عدم دسترسی:':'Unavailable:','دریافت موفق':'Received successfully'
