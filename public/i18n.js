@@ -244,6 +244,20 @@
     'دریافت نتایج زنده ناموفق بود':'Failed to retrieve live results','خطا در اتصال به سرور یا دیتابیس:':'Server or database connection error:',
     'رمز اشتباه است':'Incorrect password','ذخیره نشد:':'Could not save:','فایل JSON معتبر نیست.':'Invalid JSON file.'
 
+    '+ شرط':'+ Market','شرط‌ها':'Markets','شرط':'Market','ثبت‌نام':'Sign up','ورود':'Sign in',
+    'نام بلیت':'Bet name','سطح ریسک بلیت':'Bet risk level','یادداشت (اختیاری)':'Note (optional)',
+    'رمز (حداقل ۸ کاراکتر)':'Password (at least 8 characters)','ضریب کل (خالی = حاصل‌ضرب)':'Total odds (blank = product)',
+    'پیشنهاد کش‌اوت سایت (USDT)':'Bookmaker cash-out offer (USDT)','دقیقه (اختیاری)':'Minute (optional)',
+    'گل میزبان':'Home goals','گل میهمان':'Away goals','تیم میزبان':'Home team','تیم میهمان':'Away team',
+    'میزبان صعود کرد':'Home team advanced','میهمان صعود کرد':'Away team advanced',
+    'انتخاب گروهی':'Bulk select','بیشترین برد احتمالی':'Highest potential return','بیشترین ضریب':'Highest odds',
+    'نتایج بر اساس وقت قانونی (۹۰ دقیقه)':'Results are based on 90 minutes of regular time',
+    'توکن ذخیره شده؛ برای تغییر، توکن جدید را وارد کنید':'Token saved. Enter a new token to replace it',
+    'حساب ندارید؟ ثبت‌نام':'No account? Sign up','حساب دارید؟ ورود':'Already have an account? Sign in',
+    'به‌روزرسانی اطلاعات API':'Refresh API data','در حال دریافت اطلاعات منابع…':'Loading data sources…',
+    'انتخاب منابع':'Select sources','انصراف':'Cancel','ثبت منابع انتخاب‌شده':'Save selected sources',
+    'افزودن این بازی به بلیت':'Add this match to the bet','ثبت بلیت':'Save bet','بستن':'Close'
+
   };
   const keys = Object.keys(translations).sort((a,b)=>b.length-a.length);
   const digitMap = {'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٫':'.','٬':','};
