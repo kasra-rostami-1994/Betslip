@@ -1,5 +1,5 @@
 # Betslip
-Betslip - Update: 2.1.10 (Betslip Update 25)
+Betslip - Update: 2.1.12 (Betslip Update 27)
 
 Betslip is a static HTML/CSS/vanilla-JS application with Node.js serverless API routes on Vercel and Upstash Redis.
 
@@ -111,3 +111,13 @@ Do not put the cron secret in a query string. If cron-job.org is also configured
 - The selected calendar is saved locally per browser and applies to match kickoff dates, timestamps, archive dates, and analytics date labels without changing stored timestamps or bet data.
 - The default preserves the previous behavior (Persian UI starts with Jalali; English UI starts with Gregorian) until the user selects a calendar explicitly.
 - Version 2.1.9. Preview only; no Production deployment or merge.
+
+
+### Update 26 — Risk tab localization fix (2.1.11)
+- Risk-tab status labels are now selected directly from the active document language during rendering, rather than relying on the generic mutation-based translator.
+- No risk calculations, sorting, colors, or bet data were changed.
+
+
+### Update 27 — Direct localization for bet risk tags (2.1.12)
+- Bet-card risk tags now resolve their visible label directly from the active language dictionary when rendered, including the Risk tab's ticket cards.
+- The fix does not depend on the mutation observer and does not change stored risk values, risk scoring, colors, or ordering.
