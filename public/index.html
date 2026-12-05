@@ -1464,7 +1464,7 @@ document.addEventListener('drop',e=>{
 if('serviceWorker'in navigator)navigator.serviceWorker.register(BASE+'/sw.js').catch(()=>{});
 window.addEventListener('betslip:languagechange',()=>{updateDateToggle();if(D)render()});
 window.addEventListener('betslip:datechange',()=>{if(D)render()});
-const VER='2.1.9';$('#ver').textContent='Betslip - Update: '+VER;
+const VER='2.1.10';$('#ver').textContent='Betslip - Update: '+VER;
 PUB?initPub():init();
 </script>
 </body>
