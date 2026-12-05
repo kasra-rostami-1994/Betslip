@@ -99,3 +99,10 @@ Do not put the cron secret in a query string. If cron-job.org is also configured
 - Slightly widened only the centered score/status column inside active-ticket fixture cards (68px desktop, 64px mobile) and increased the result box's minimum height/padding so live status text fits cleanly.
 - No font sizes, team/logo sizes, ticket widths, card spacing, or other component dimensions were changed.
 - Version 2.1.6. Preview validation before Production promotion.
+
+ 
+## Independent calendar preference — Update 22
+- Added a separate Persian (Jalali) / Gregorian calendar selector beside the language switch; language and calendar can now be combined independently.
+- The selected calendar is saved locally per browser and applies to match kickoff dates, timestamps, archive dates, and analytics date labels without changing stored timestamps or bet data.
+- The default preserves the previous behavior (Persian UI starts with Jalali; English UI starts with Gregorian) until the user selects a calendar explicitly.
+- Version 2.1.9. Preview only; no Production deployment or merge.
