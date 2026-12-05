@@ -299,6 +299,10 @@
     'منابع':'Sources','منابع دریافت نتیجه':'Result sources','منابع و نتایج متفاوت':'Sources disagree on the result',
     'ثبت نتیجهٔ نهایی':'Enter final result','انتخاب دستی بازی':'Select match manually','ویرایش منابع بازی':'Edit match sources'
 
+    'مرتب‌سازی':'Sort','برای تغییر جهت دوباره کلیک کنید':'Click again to reverse the sort order',
+    'باز کردن':'Expand','جمع کردن':'Collapse','جدول':'table','بخش':'section',
+    'عدم دسترسی:':'Unavailable:','دریافت موفق':'Received successfully'
+
   };
   const keys = Object.keys(translations).sort((a,b)=>b.length-a.length);
   const digitMap = {'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٫':'.','٬':','};
