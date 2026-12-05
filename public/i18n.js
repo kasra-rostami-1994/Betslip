@@ -258,6 +258,14 @@
     'انتخاب منابع':'Select sources','انصراف':'Cancel','ثبت منابع انتخاب‌شده':'Save selected sources',
     'افزودن این بازی به بلیت':'Add this match to the bet','ثبت بلیت':'Save bet','بستن':'Close'
 
+    'برد ':'Win ','گل‌های ':'Goals for ','مجموع گل ':'Total goals ','صعود ':'To qualify ','هندیکپ ':'Handicap ',
+    'بالای ':'Over ','زیر ':'Under ','دقیقاً ':'Exactly ','نتیجهٔ دقیق ':'Correct score ',
+    '۱ بازی':'1 match','۲ تا ۳ بازی':'2 to 3 matches','۴ تا ۵ بازی':'4 to 5 matches','۶ بازی و بیشتر':'6 or more matches',
+    'زیر 1.20':'Under 1.20','1.20 تا 1.49':'1.20 to 1.49','1.50 تا 1.99':'1.50 to 1.99','2.00 به بالا':'2.00 and above',
+    'پایان (دستی)':'Finished (manual)','زنده (دستی)':'Live (manual)','بازی اشتباه (زنده)':'incorrect live match',
+    'بازی زنده':'live match','بازی‌ها':'matches','بازی':'match','از دست رفته':'Lost','برنده شد':'Won',
+    'در انتظار':'Pending','تعویق/لغو شده':'Postponed/cancelled','میزبان':'Home','میهمان':'Away'
+
   };
   const keys = Object.keys(translations).sort((a,b)=>b.length-a.length);
   const digitMap = {'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٫':'.','٬':','};
@@ -271,13 +279,14 @@
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
   const appliedAttributes = new WeakMap();
-  const userDataSelector = '.match-ticket-team b,.team-side b,.league-name,.country-name,.round-name,.stats-name,.user-content,.bet-title,.bet h2,#ovt,#mt';
+  const userDataSelector = '.match-ticket-team b,.team-side b,.league-name,.country-name,.round-name,.user-content,.bet-title,.bet h2,#ovt,#mt';
   function translateNode(node) {
     if (!node || node.nodeType !== Node.TEXT_NODE) return;
     const parent = node.parentElement;
     if (!parent || /^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/i.test(parent.tagName) || parent.closest(userDataSelector)) return;
     if (!originalText.has(node)) originalText.set(node, node.nodeValue);
     const original = originalText.get(node);
+    if (parent.closest('.stats-name') && !translations[original.trim()]) return;
     const translated = language === 'en' ? toEnglish(original) : original;
     if (node.nodeValue !== translated) node.nodeValue = translated;
   }
