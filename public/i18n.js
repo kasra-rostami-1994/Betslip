@@ -354,12 +354,17 @@
     document.body.classList.toggle('lang-en', language === 'en');
     if (persist) { try { localStorage.setItem(STORAGE_KEY, language); } catch (_) {} }
     const toggle = document.getElementById('langToggle');
-    if (toggle) {
-      toggle.textContent = language === 'en' ? 'فارسی' : 'English';
-      toggle.setAttribute('aria-label', language === 'en' ? 'Switch to Persian' : 'Switch to English');
-      toggle.title = language === 'en' ? 'Switch to Persian' : 'Switch to English';
-    }
+    if (toggle) toggle.textContent = language === 'en' ? 'فارسی' : 'English';
     translateElement(document.body);
+    if (toggle) {
+      const label = language === 'en' ? 'Switch to Persian' : 'Switch to English';
+      toggle.setAttribute('aria-label', label);
+      toggle.title = label;
+      let saved=originalAttributes.get(toggle);if(!saved){saved={};originalAttributes.set(toggle,saved)}
+      saved['aria-label']=label;saved.title=label;
+      let applied=appliedAttributes.get(toggle);if(!applied){applied={};appliedAttributes.set(toggle,applied)}
+      applied['aria-label']=label;applied.title=label;
+    }
     window.dispatchEvent(new CustomEvent('betslip:languagechange', {detail:{language}}));
   }
   try { language = localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'fa'; } catch (_) {}
