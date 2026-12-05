@@ -218,6 +218,32 @@
     'نتایج بر اساس وقت قانونی':'Results based on regular time','بلیت‌های حذف‌شده ۳۰ روز نگه داشته می‌شوند.':'Deleted bets are kept for 30 days.',
     'پایان':'Finished','زنده':'Live','تعویق/لغو':'Postponed/cancelled'
 
+    'ماشین‌حساب کش‌اوت · ':'Cash-out calculator · ','انتخاب منابع':'Select sources',
+    'برای همیشه حذف شود؟':'Delete permanently?','بلیت به سطل زباله برود؟ (۳۰ روز قابل بازگردانی است)':'Move this bet to trash? (It can be restored for 30 days)',
+    'هنوز تمام نشده؛ بایگانی شود؟':'This bet is not finished. Archive it anyway?',
+    'بعضی از این بلیت‌ها هنوز تمام نشده‌اند؛ همه بایگانی شوند؟':'Some selected bets are not finished. Archive all of them?',
+    'لینک عمومی این بلیت غیرفعال شود؟':'Disable this bet’s public link?','حداقل یک بازی باید در بلیت بماند.':'At least one match must remain in the bet.',
+    'حداقل یک بازی به بلیت اضافه کنید.':'Add at least one match to the bet.','هیچ بازی‌ای تشخیص داده نشد؛ قالب را بررسی کنید.':'No matches detected. Please check the format.',
+    'با همین حالت ثبت شود؟':'Save anyway?','گل هر دو تیم را وارد کنید.':'Enter both teams’ goals.',
+    'زمان شروع این بازی بیش از ۳ ساعت با منابع انتخاب‌شده اختلاف دارد.':'This match kickoff differs from the selected sources by more than 3 hours.',
+    'حداقل یک منبع را انتخاب کنید.':'Select at least one source.','لینک:':'Link:',
+    'بلیت به‌دلیل باخت قطعی خودکار به بایگانی رفت.':'bet(s) automatically archived due to a confirmed loss.',
+    'سود / زیان':'Profit / loss','برد احتمالی':'Potential return','احتمال تقریبی':'Estimated probability',
+    'برندهٔ نهایی (برای شرط صعود)':'Advancing team (qualification market)','میزبان صعود کرد':'Home team advanced','میهمان صعود کرد':'Away team advanced',
+    'حذف دائمی':'Delete permanently','آخرین اجرای زمان‌بند:':'Last scheduler run:','زمان‌بند هنوز هیچ‌بار اجرا نشده؛ بدون آن اعلان خودکار ارسال نمی‌شود.':'The scheduler has not run yet. Automatic notifications will not be sent until it runs.',
+    'حساب ندارید؟ ثبت‌نام':'No account? Sign up','حساب دارید؟ ورود':'Already have an account? Sign in',
+    'توکن ذخیره شده؛ برای تغییر، توکن جدید را وارد کنید':'Token saved. Enter a new token to replace it',
+    'رویداد منابع:':'Source events:','بازی‌های بلیت‌های فعال:':'Matches in active bets:','پیام ارسال‌شده:':'Messages sent:',
+    'پایان ۹۰′ (وقت اضافه بود)':'Finished after 90 minutes (extra time played)','۹۰′ تمام؛ وقت اضافه':'90 minutes — extra time',
+    'تطبیق با:':'Matched with:','انتخاب دستی بازی':'Select match manually','ویرایش منابع بازی':'Edit match sources',
+    'ثبت نتیجهٔ نهایی':'Enter final result','منبع: دستی':'Source: manual','منبع: ذخیره‌شده':'Source: saved',
+    'میزبان':'Home','میهمان':'Away','در منابع نیست':'Not found in sources','زمان نامشخص':'Time unknown',
+    'منابع و نتایج متفاوت':'Sources disagree on the result','منابع دریافت نتیجه':'Result sources',
+    'در انتظار دریافت وضعیت منابع…':'Waiting for source status…','در حال دریافت اطلاعات منابع…':'Loading data sources…',
+    'بلیت فعالی نیست.':'No active bets.','بلیتی نیست. با «+ بلیت» شروع کنید.':'No bets yet. Start with “+ Add bet”.',
+    'دریافت نتایج زنده ناموفق بود':'Failed to retrieve live results','خطا در اتصال به سرور یا دیتابیس:':'Server or database connection error:',
+    'رمز اشتباه است':'Incorrect password','ذخیره نشد:':'Could not save:','فایل JSON معتبر نیست.':'Invalid JSON file.'
+
   };
   const keys = Object.keys(translations).sort((a,b)=>b.length-a.length);
   const digitMap = {'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٫':'.','٬':','};
@@ -231,7 +257,7 @@
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
   const appliedAttributes = new WeakMap();
-  const userDataSelector = '.match-ticket-team b,.team-side b,.league-name,.country-name,.round-name,.stats-name,.user-content,.bet-title';
+  const userDataSelector = '.match-ticket-team b,.team-side b,.league-name,.country-name,.round-name,.stats-name,.user-content,.bet-title,.bet h2,#ovt,#mt';
   function translateNode(node) {
     if (!node || node.nodeType !== Node.TEXT_NODE) return;
     const parent = node.parentElement;
@@ -281,6 +307,10 @@
     window.dispatchEvent(new CustomEvent('betslip:languagechange', {detail:{language}}));
   }
   try { language = localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'fa'; } catch (_) {}
+  const nativeAlert = window.alert.bind(window), nativeConfirm = window.confirm.bind(window), nativePrompt = window.prompt.bind(window);
+  window.alert = message => nativeAlert(language === 'en' ? toEnglish(message) : message);
+  window.confirm = message => nativeConfirm(language === 'en' ? toEnglish(message) : message);
+  window.prompt = (message, value) => nativePrompt(language === 'en' ? toEnglish(message) : message, value);
   const observer = new MutationObserver(records => {
     for (const record of records) {
       if (record.type === 'characterData') translateNode(record.target);
