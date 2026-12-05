@@ -157,6 +157,67 @@
     'دریافت نتایج زنده ناموفق بود':'Failed to retrieve live results','نتایج بر اساس وقت قانونی':'Results based on regular time',
     'انتخاب گروهی':'Bulk select','فیلتر':'Filter','بازی‌های بلیت‌های فعال':'Matches in active bets',
     'در این بازه داده‌ای برای نمایش وجود ندارد.':'No data is available for this period.'
+    'جزئیات بازی‌ها':'Match details','بستن جزئیات':'Hide details','کپی لینک':'Copy link','اشتراک‌گذاری':'Share',
+    'بازگردانی':'Restore','بایگانی':'Archive','همهٔ برچسب‌ها':'All tags','فیلتر:':'Filter:','حذف فیلتر':'Clear filter',
+    'بلیتی نیست. با «+ بلیت» شروع کنید.':'No bets yet. Start with “+ Add bet”.','سطل خالی است.':'Trash is empty.',
+    'دسته‌بندی':'Category','تعداد شرط':'Selections','دقت':'Accuracy','میانگین ضریب':'Average odds','تعداد بلیت':'Bets',
+    'درصد برد':'Win rate','در این بازه داده‌ای برای نمایش وجود ندارد.':'No data to display for this period.',
+    'برای این بازه هنوز بلیت تمام‌شده‌ای ثبت نشده است.':'No settled bets have been recorded for this period.',
+    'هفتهٔ':'Week of','سود / زیان هر دوره':'Profit / loss per period','سود / زیان تجمعی':'Cumulative profit / loss',
+    'بازده سرمایه (ROI)':'Return on investment (ROI)','مبلغ کل شرط‌ها':'Total stake','مبلغ بازگشتی':'Returned amount',
+    '۷ روز اخیر':'Last 7 days','۳۰ روز اخیر':'Last 30 days','۹۰ روز اخیر':'Last 90 days','یک سال اخیر':'Last year','همهٔ زمان‌ها':'All time',
+    'روزانه':'Daily','هفتگی':'Weekly','ماهانه':'Monthly','ستونی':'Bar','خطی':'Line','ناحیه‌ای':'Area',
+    'بلیت تسویه‌شده':'Settled bets','پس از کسر مبلغ شرط':'After deducting stake','واحد پول حساب':'Account currency',
+    'مجموع بازگشتی':'Total returned','فقط بلیت‌های برنده':'Winning bets only','میانگین ضریب بلیت‌ها':'Average bet odds',
+    'میانگین مبلغ بلیت':'Average bet stake','مجموع شرط ÷ تعداد بلیت':'Total stake ÷ number of bets',
+    'میانگین بازی در بلیت':'Average matches per bet','تعداد بازی‌های هر بلیت':'Matches per bet','بهترین نتیجه':'Best result',
+    'سود خالص یک بلیت':'Net profit on one bet','بدترین نتیجه':'Worst result','زیان خالص یک بلیت':'Net loss on one bet',
+    'روند فعلی':'Current streak','بلیت‌های متوالی اخیر':'Consecutive recent bets','برد پیاپی':'wins in a row','باخت پیاپی':'losses in a row',
+    'بیشترین برد / باخت پیاپی':'Longest win / loss streak','در بازهٔ انتخاب‌شده':'In selected period','بیشترین افت سرمایه':'Maximum drawdown',
+    'از اوج سود تجمعی':'From peak cumulative profit','دقت بازی‌به‌بازی':'Selection accuracy','نتیجهٔ بازی‌ها ثبت نشده':'Match results not recorded',
+    'برتری نسبت به ضرایب':'Edge over odds','شاخص‌های کلیدی':'Key metrics','آمار و تحلیل':'Statistics & analysis',
+    'عملکرد بلیت‌ها و کیفیت پیش‌بینی‌ها در یک نگاه':'Bet performance and prediction quality at a glance',
+    'بازهٔ زمانی':'Date range','تفکیک زمانی':'Time grouping','چیدمان جدول‌ها':'Table layout','دو ستونه':'Two columns','تک‌ستونه':'One column',
+    'شاخص نمودار':'Chart metric','نوع نمودار':'Chart type','نمودار عملکرد':'Performance chart',
+    'شاخص و نوع نمودار را تغییر دهید؛ برای توضیح هر شاخص روی آن مکث کنید.':'Change the metric and chart type. Hover over a metric for an explanation.',
+    'مدیریت نمایش و ترتیب جدول‌ها':'Manage table visibility and order',
+    'جدول‌های موردنیاز را روشن یا خاموش کنید. برای تغییر ترتیب، از دستگیرهٔ جابه‌جایی هر جدول استفاده کنید.':'Show or hide tables. Use each table’s drag handle to change the order.',
+    'هیچ جدولی برای نمایش انتخاب نشده است. از بخش مدیریت جدول‌ها، جدول‌های موردنیاز را فعال کنید.':'No tables selected. Enable the tables you need in table management.',
+    'بلیت‌های فعال':'Active bets','این ارقام از سود و زیان قطعی جدا هستند.':'These figures are separate from settled profit and loss.',
+    'مجموع مبلغ درگیر':'Total stake committed','برد احتمالی در صورت موفقیت همه':'Potential return if all win',
+    'سود احتمالی خالص در صورت برد همه':'Potential net profit if all win','عملکرد بر اساس لیگ':'Performance by league',
+    'عملکرد بر اساس ضریب':'Performance by odds','درستی بر اساس نوع بازار':'Accuracy by market type',
+    'عملکرد بر اساس تعداد بازی بلیت':'Performance by number of matches','عملکرد بر اساس روز هفته':'Performance by weekday',
+    'عملکرد بر اساس برچسب':'Performance by tag','بدون برچسب':'Untagged','نامشخص':'Unknown',
+    'یکشنبه':'Sunday','دوشنبه':'Monday','سه‌شنبه':'Tuesday','چهارشنبه':'Wednesday','پنجشنبه':'Thursday','جمعه':'Friday','شنبه':'Saturday',
+    'ترکیبی':'Combined','برد/مساوی':'Win/draw','شانس دوگانه':'Double chance','گل تیمی':'Team goals','هر دو گل':'Both teams to score','گل دقیق':'Exact goals',
+    'بحرانی':'Critical','نزدیک به پیش‌بینی':'Close to prediction','زنده و مطابق':'Live and on track','در انتظار شروع':'Awaiting start',
+    'برنده (آمادهٔ بایگانی)':'Won (ready to archive)','باخت قطعی (تا پایان بازی)':'Lost (match finished)',
+    'پای اشتباهِ زنده':'At-risk live selection','بلیت‌ها سوخته':'Bets lost','مطابق پیش‌بینی':'On track',
+    'نمایش بلیت‌های شامل این بازی':'Show bets containing this match','نمایش این بلیت':'Show this bet','بلیت سوخته':'Lost bet',
+    'در متن':'The text says','بازی نوشته شده ولی':'matches, but','بازی تشخیص داده شد.':'matches were detected.',
+    'نام بلیت (اختیاری؛ خالی = نام سایت شرط‌بندی)':'Bet name (optional; blank = bookmaker name)',
+    'بازی را «ویرایش» یا «حذف» کنید یا بازی تازه اضافه کنید. برای محاسبهٔ خودکار ضریب از روی بازی‌ها، فیلد ضریب کل را خالی بگذارید.':'Edit or delete this match, or add a new one. Leave total odds blank to calculate them from match odds.',
+    'برای هر بازی: نام تیم‌ها، ضریب و یک یا چند شرط (ترکیبی) را بزنید، سپس «افزودن این بازی».':'For each match, enter team names, odds, and one or more markets, then select “Add this match”.',
+    'هر خط: Home - Away | پیش‌بینی | ضریب (کدها: 1، X، 2، 1X، X2، O2.5، U3.5، BY، T3، S2-1، Q1، 1&O2.5 …)':'Each line: Home - Away | prediction | odds (codes: 1, X, 2, 1X, X2, O2.5, U3.5, BY, T3, S2-1, Q1, 1&O2.5 …)',
+    'متن بلیت را همان‌طور که از سایت کپی کرده‌اید بچسبانید؛ چند بلیت پشت‌سرهم هم قبول است.':'Paste the bet text exactly as copied from the bookmaker. Multiple consecutive bets are supported.',
+    'شرط‌ها (همه باید برقرار باشند):':'Markets (all must be met):','برد میزبان':'Home win','برد میهمان':'Away win','میزبان یا مساوی':'Home or draw',
+    'مساوی یا میهمان':'Draw or away','مجموع گل بالای … (مقدار: 2.5)':'Total goals over … (value: 2.5)',
+    'مجموع گل زیر … (مقدار: 3.5)':'Total goals under … (value: 3.5)','گل میزبان بالای …':'Home team goals over …',
+    'گل میزبان زیر …':'Home team goals under …','گل میهمان بالای …':'Away team goals over …','گل میهمان زیر …':'Away team goals under …',
+    'صعود میزبان (کل بازی، با وقت اضافه و پنالتی)':'Home team to qualify (including extra time and penalties)',
+    'صعود میهمان (کل بازی)':'Away team to qualify (including extra time)','تعداد دقیق کل گل … (مقدار: 3)':'Exact total goals … (value: 3)',
+    'نتیجهٔ دقیق … (مقدار: 2-1)':'Correct score … (value: 2-1)','هندیکپ میزبان … (مقدار: -1.5)':'Home handicap … (value: -1.5)',
+    'هندیکپ میهمان … (مقدار: +0.5)':'Away handicap … (value: +0.5)',
+    'در انتظار دریافت وضعیت منابع…':'Waiting for source status…','آخرین بررسی':'Last checked','مبلغ پیشنهادی سایت را وارد کنید.':'Enter the bookmaker’s offer.',
+    'کش‌اوت از ارزش مورد انتظارِ نگه‌داشتن بیشتر است':'Cash-out is higher than the expected value of holding',
+    'نگه‌داشتن ارزش مورد انتظار بیشتری دارد':'Holding has a higher expected value',
+    'احتمال لازم برای ارزش نگه‌داشتن:':'Win probability needed to justify holding:',
+    'رویداد منابع:':'Source events:','بازی‌های بلیت‌های فعال:':'Matches in active bets:','پیام ارسال‌شده:':'Messages sent:',
+    'پایان (دستی)':'Finished (manual)','زنده (دستی)':'Live (manual)','عدم دسترسی:':'Unavailable:','بلیت فعالی نیست.':'No active bets.',
+    'نتایج بر اساس وقت قانونی':'Results based on regular time','بلیت‌های حذف‌شده ۳۰ روز نگه داشته می‌شوند.':'Deleted bets are kept for 30 days.',
+    'پایان':'Finished','زنده':'Live','تعویق/لغو':'Postponed/cancelled'
+
   };
   const keys = Object.keys(translations).sort((a,b)=>b.length-a.length);
   const digitMap = {'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٫':'.','٬':','};
@@ -169,6 +230,7 @@
   const getLanguage = () => language;
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
+  const appliedAttributes = new WeakMap();
   const userDataSelector = '.match-ticket-team b,.team-side b,.league-name,.country-name,.round-name,.stats-name,.user-content,.bet-title';
   function translateNode(node) {
     if (!node || node.nodeType !== Node.TEXT_NODE) return;
@@ -187,15 +249,17 @@
     while (walker.nextNode()) translateNode(walker.currentNode);
     const elements = [];
     if (root.nodeType === Node.ELEMENT_NODE) elements.push(root);
-    if (root.querySelectorAll) elements.push(...root.querySelectorAll('[placeholder],[title],[aria-label]'));
+    if (root.querySelectorAll) elements.push(...root.querySelectorAll('[placeholder],[title],[aria-label],[data-tip]'));
     for (const el of elements) {
       let saved = originalAttributes.get(el);
       if (!saved) { saved = {}; originalAttributes.set(el, saved); }
-      for (const attr of ['placeholder','title','aria-label']) {
+      for (const attr of ['placeholder','title','aria-label','data-tip']) {
         const value = el.getAttribute(attr);
         if (value && saved[attr] === undefined) saved[attr] = value;
         if (saved[attr] !== undefined) {
           const next = language === 'en' ? toEnglish(saved[attr]) : saved[attr];
+          let applied = appliedAttributes.get(el); if (!applied) { applied = {}; appliedAttributes.set(el, applied); }
+          applied[attr] = next;
           if (el.getAttribute(attr) !== next) el.setAttribute(attr, next);
         }
       }
@@ -220,10 +284,18 @@
   const observer = new MutationObserver(records => {
     for (const record of records) {
       if (record.type === 'characterData') translateNode(record.target);
+      if (record.type === 'attributes') {
+        const el=record.target,attr=record.attributeName,applied=appliedAttributes.get(el);
+        if (!applied || applied[attr] !== el.getAttribute(attr)) {
+          let saved=originalAttributes.get(el); if(!saved){saved={};originalAttributes.set(el,saved)}
+          saved[attr]=el.getAttribute(attr);
+          translateElement(el);
+        }
+      }
       record.addedNodes && record.addedNodes.forEach(node => translateElement(node));
     }
   });
-  observer.observe(document.body, {subtree:true,childList:true,characterData:true});
+  observer.observe(document.body, {subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label','data-tip']});
   document.getElementById('langToggle')?.addEventListener('click', () => setLanguage(language === 'en' ? 'fa' : 'en'));
   setLanguage(language, false);
   window.BetslipI18n = {getLanguage, setLanguage, translate:()=>translateElement(document.body), t:key=>translations[key]||key};
