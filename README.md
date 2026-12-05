@@ -111,3 +111,8 @@ Do not put the cron secret in a query string. If cron-job.org is also configured
 - The selected calendar is saved locally per browser and applies to match kickoff dates, timestamps, archive dates, and analytics date labels without changing stored timestamps or bet data.
 - The default preserves the previous behavior (Persian UI starts with Jalali; English UI starts with Gregorian) until the user selects a calendar explicitly.
 - Version 2.1.9. Preview only; no Production deployment or merge.
+
+
+### Update 26 — Risk tab localization fix (2.1.11)
+- Risk-tab status labels are now selected directly from the active document language during rendering, rather than relying on the generic mutation-based translator.
+- No risk calculations, sorting, colors, or bet data were changed.
