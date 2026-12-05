@@ -266,6 +266,39 @@
     'بازی زنده':'live match','بازی‌ها':'matches','بازی':'match','از دست رفته':'Lost','برنده شد':'Won',
     'در انتظار':'Pending','تعویق/لغو شده':'Postponed/cancelled','میزبان':'Home','میهمان':'Away'
 
+    'تعداد بلیت‌هایی که نتیجه نهایی آن‌ها برد یا باخت ثبت شده و در محاسبات این بازه قرار گرفته‌اند.':'Number of bets with a recorded win or loss included in this date range.',
+    'تعداد بلیت‌های برنده تقسیم بر کل بلیت‌های تسویه‌شده، ضربدر ۱۰۰. این شاخص در سطح بلیت محاسبه می‌شود، نه تک‌تک بازی‌ها.':'Winning bets divided by all settled bets, multiplied by 100. This metric is calculated per bet, not per individual match.',
+    'مجموع مبالغ بازگشتی بلیت‌های برنده منهای مجموع مبلغ شرط بلیت‌های تسویه‌شده.':'Total returns from winning bets minus the total stakes of settled bets.',
+    'بازده سرمایه: سود یا زیان خالص تقسیم بر کل مبلغ شرط، ضربدر ۱۰۰. امکان مقایسه عملکرد در بازه‌هایی با مبالغ شرط متفاوت را می‌دهد.':'Return on investment: net profit or loss divided by total stake, multiplied by 100. It allows comparison across periods with different stake amounts.',
+    'برتری نسبت به احتمال ضمنی ضرایب: ':'Edge over the implied probability of odds: ','واحد درصد':'percentage points',
+    'برای محاسبه به نتایج بازی‌های بایگانی‌شده نیاز است.':'Archived match results are required for this calculation.',
+    'نرخ موفقیت بلیت‌ها':'Bet success rate','سود خالص ÷ مجموع شرط':'Net profit ÷ total stake',
+    'مجموع شرط':'Total stake','مجموع شرط‌ها':'Total stakes','میانگین مبلغ بلیت':'Average bet stake',
+    'تعداد بلیت‌های فعال؛ هنوز سود قطعی نیست.':'Active bets; this is not confirmed profit.',
+    'نمای کلی عملکرد بلیت‌های تسویه‌شده؛ برای معنی هر شاخص روی کارت مکث کنید.':'Overview of settled bet performance. Hover over each metric for an explanation.',
+    'برای توضیح هر شاخص روی کارت مکث کنید.':'Hover over each metric for an explanation.',
+    'بازهٔ زمانی':'Date range','بازه‌های زمانی':'time periods','بلیت تسویه‌شده':'Settled bet',
+    'سود / زیان':'Profit / loss','درصد برد':'Win rate','مجموع بازگشتی':'Total returned',
+    'تعداد انتخاب':'Selections','بلیت‌های فعال':'Active bets','بلیت حذف‌شده':'Deleted bet',
+    'پایان‌یافته':'Finished','تمام‌شده':'Finished','شروع نشده':'Not started','شروع‌نشده':'Not started',
+    'بلیت‌های حذف‌شده ۳۰ روز نگه داشته می‌شوند.':'Deleted bets are kept for 30 days.',
+    'روز پیش':'days ago','روز تا حذف نهایی':'days until permanent deletion',
+    'بازی‌های شامل این بلیت':'Matches in this bet','نتیجهٔ نهایی':'Final result',
+    'مقدار شرط نامعتبر است.':'Invalid market value.','نام هر دو تیم، ضریب (بزرگ‌تر از ۱) و حداقل یک شرط لازم است.':'Both team names, odds greater than 1, and at least one market are required.',
+    'زمان شروع این بازی بیش از ۳ ساعت با منابع انتخاب‌شده اختلاف دارد.':'This match kickoff differs from the selected sources by more than 3 hours.',
+    'هنوز منبعی انتخاب نشده است.':'No sources selected yet.','موردی پیدا نشد؛ نام یا املای دیگری را جستجو کنید.':'No matches found. Try another name or spelling.',
+    'این لینک معتبر نیست یا اشتراک‌گذاری آن لغو شده است.':'This link is invalid or sharing has been disabled.',
+    'خلاصهٔ وضعیت هر ۱۵ دقیقه':'Status summary every 15 minutes','خلاصهٔ وضعیت هر ۳۰ دقیقه':'Status summary every 30 minutes',
+    'خلاصهٔ وضعیت هر ساعت':'Status summary every hour','خلاصهٔ دوره‌ای: خاموش':'Periodic summary: Off',
+    'گل (با نام گل‌زن و دقیقه)':'Goal (scorer and minute)','شروع بازی':'Kick-off','پایان بازی':'Full time',
+    'در حال فعال‌سازی…':'Activating…','در حال اجرا…':'Running…','پیام آزمایشی':'Test message',
+    'اجرای آزمایشی اعلان‌ها':'Run notification test','فعال‌سازی دستورات ربات':'Activate bot commands',
+    'اطلاعات کاربری':'Account','تنظیمات':'Settings','اضافه کردن بلیت':'Add bet',
+    'زنده و مطابق پیش‌بینی':'Live and on track','تمام‌شده و درست':'Finished — correct','زنده و نزدیک':'Live — close',
+    'اشتباه':'Incorrect','شروع نشده':'Not started','در انتظار':'Pending','در انتظار شروع':'Awaiting start',
+    'منابع':'Sources','منابع دریافت نتیجه':'Result sources','منابع و نتایج متفاوت':'Sources disagree on the result',
+    'ثبت نتیجهٔ نهایی':'Enter final result','انتخاب دستی بازی':'Select match manually','ویرایش منابع بازی':'Edit match sources'
+
   };
   const keys = Object.keys(translations).sort((a,b)=>b.length-a.length);
   const digitMap = {'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٫':'.','٬':','};
