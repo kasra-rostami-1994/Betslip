@@ -738,7 +738,9 @@ html[dir="ltr"] .match-ticket-pick{text-align:left}
  <div class="row"><button type="button" id="trn">اجرای آزمایشی اعلان‌ها</button><button type="button" id="thk">فعال‌سازی دستورات ربات</button></div><div class="row"><button type="button" id="tcl">بستن</button></div></form></dialog>
 <div class="bulk" id="bulk" hidden></div>
 
-<script src="/i18n.js"></script>
+<script>
+document.write('<script src="'+(location.pathname.startsWith('/betslip')?'/betslip':'')+'/i18n.js"><\\/script>');
+</script>
 <script>
 const BASE=location.pathname.startsWith('/betslip')?'/betslip':'';
 const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
