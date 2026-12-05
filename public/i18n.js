@@ -296,6 +296,8 @@
     'ثبت نتیجهٔ نهایی':'Enter final result','انتخاب دستی بازی':'Select match manually','ویرایش منابع بازی':'Edit match sources',
     'مرتب‌سازی':'Sort','برای تغییر جهت دوباره کلیک کنید':'Click again to reverse the sort order',
     'باز کردن':'Expand','جمع کردن':'Collapse','جدول':'table','بخش':'section',
+    'بحرانی':'Critical','نزدیک':'Close','در انتظار':'Pending',
+    'مطابق پیش‌بینی':'On track','تمام‌شده و درست':'Finished — correct','بلیت‌ها سوخته':'Bets lost',
     'عدم دسترسی:':'Unavailable:','دریافت موفق':'Received successfully'
 
   };
