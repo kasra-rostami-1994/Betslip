@@ -316,7 +316,7 @@
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
   const appliedAttributes = new WeakMap();
-  const userDataSelector = '.match-ticket-team b,.team-side b,.league-name,.country-name,.round-name,.user-content,.bet-title,.bet h2,#ovt,#mt';
+  const userDataSelector = '.match-ticket-team b,.team-side b,.league-name,.country-name,.round-name,.user-content,.bet-title,.bet h2,.nm,#ovt,#mt';
   function translateNode(node) {
     if (!node || node.nodeType !== Node.TEXT_NODE) return;
     const parent = node.parentElement;
