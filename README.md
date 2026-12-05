@@ -1,5 +1,5 @@
 # Betslip
-Betslip - Update: 2.1.8 (Betslip Update 23)
+Betslip - Update: 2.1.10 (Betslip Update 25)
 
 Betslip is a static HTML/CSS/vanilla-JS application with Node.js serverless API routes on Vercel and Upstash Redis.
 
@@ -9,13 +9,18 @@ Betslip is a static HTML/CSS/vanilla-JS application with Node.js serverless API 
 - Footer version: 2.1.7. Analytics data collection starts only after this change is deployed to Vercel.
 
 ## Persian and English interface — Update 23
+- Follow-up fix in Update 25: translated every status label used by the Risk tab, including Critical, Close, Pending, On track, Finished — correct, and Bets lost.
 - Added a persistent Persian / English language selector in the site header.
 - English mode switches the document to left-to-right layout; Persian remains right-to-left and is the default for new visitors.
 - Added a centralized browser-side translation dictionary for navigation, bet entry and editing, match/result dialogs, risk views, statistics, trash, Telegram settings, tooltips, alerts, and confirmation prompts.
 - The selected language is saved locally in the browser and restored on later visits; switching languages does not modify bet records or account data.
 - Match names, competition names, and user-entered bet names/notes are preserved as entered.
 - Date and time labels follow the selected language and locale.
-- Footer and package version: 2.1.8. This change is on a feature branch and has not been deployed.
+- Footer and package version: 2.1.10. The independent Jalali/Gregorian calendar selector is included.
+
+## Risk tab English labels — Update 25
+- Added missing English translations for the six status labels used by the Risk tab so dynamically rendered risk statuses follow the selected interface language.
+- No risk scoring, ordering, colors, or bet data behavior changed.
 
 ## Required environment
 - `INVITE_CODE`: optional registration gate; set it before allowing public signups.
