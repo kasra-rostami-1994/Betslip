@@ -616,7 +616,13 @@ header .wrap{display:block;min-height:0;padding-block:10px 8px}
 .account-menu-panel button{width:100%;text-align:right;white-space:nowrap}
 .header-status{display:flex;align-items:center;gap:10px;direction:rtl;min-height:39px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(117,145,190,.16);min-width:0}
 .header-status #rf{flex:none;width:31px;height:29px;padding:1px 6px;border-radius:99px}
-.api-list{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;flex:1}
+.api-disclosure{flex:1;min-width:0}
+.api-disclosure>summary{display:flex;align-items:center;gap:9px;list-style:none;cursor:pointer;user-select:none;width:max-content;max-width:100%;min-height:30px;padding:3px 10px;border:1px solid rgba(117,145,190,.2);border-radius:9px;background:rgba(16,23,37,.78);color:var(--tx);font-size:11px}
+.api-disclosure>summary::-webkit-details-marker{display:none}
+.api-disclosure>summary:after{content:"⌄";color:var(--mut);transition:transform .18s}
+.api-disclosure[open]>summary:after{transform:rotate(180deg)}
+.api-total{min-width:20px;padding:1px 6px;border-radius:6px;background:rgba(117,145,190,.13);color:#d8e4f7;font-size:10px;text-align:center;font-variant-numeric:tabular-nums}
+.api-list{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;padding-top:7px}
 .api-item{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:3px 9px;border:1px solid rgba(117,145,190,.2);border-radius:9px;background:rgba(16,23,37,.78);font-size:11px;white-space:nowrap}
 .api-item .api-dot{width:8px;height:8px;flex:none;border-radius:50%;background:var(--api-color);box-shadow:0 0 0 3px color-mix(in srgb,var(--api-color) 15%,transparent)}
 .api-item.ok{--api-color:#35d49a}
@@ -624,7 +630,7 @@ header .wrap{display:block;min-height:0;padding-block:10px 8px}
 .api-item.fail{--api-color:#ff647c}
 .api-count{padding:1px 6px;border-radius:6px;background:rgba(117,145,190,.13);color:#d8e4f7;font-size:10px;font-variant-numeric:tabular-nums}
 .header-status #upd{flex:none;white-space:nowrap;padding:4px 7px;font-size:10px;color:var(--mut)}
-@media(max-width:760px){.header-status{align-items:flex-start;flex-wrap:wrap}.api-list{order:2;flex-basis:100%}.header-status #upd{margin-inline-start:auto}}
+@media(max-width:760px){.header-status{align-items:flex-start;flex-wrap:wrap}.api-disclosure[open]{order:2;flex-basis:100%}.api-disclosure:not([open]){order:0;flex:0 1 auto}.header-status #upd{margin-inline-start:auto}}
 @media(max-width:420px){.api-item{font-size:10px;gap:6px;padding:3px 7px}.api-count{font-size:9px}}
 .pub header .wrap>.header-main,.pub header .wrap>.header-status{display:flex!important}
 .pub header .header-main{justify-content:flex-start}
@@ -689,7 +695,10 @@ html[dir="ltr"] .match-ticket-pick{text-align:left}
   </div>
   <div class="header-status">
    <button id="rf" title="به‌روزرسانی اطلاعات API">↻</button>
-   <div class="api-list" id="api-list" aria-live="polite"><span class="sub">در حال دریافت اطلاعات منابع…</span></div>
+   <details class="api-disclosure" id="api-disclosure" open>
+    <summary><span>وضعیت API ها</span><span class="api-total" id="api-total">…</span></summary>
+    <div class="api-list" id="api-list" aria-live="polite"><span class="sub">در حال دریافت اطلاعات منابع…</span></div>
+   </details>
    <span class="sub" id="upd"></span>
   </div>
  </div>
@@ -749,6 +758,7 @@ const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PUB=new URLSearchParams(location.search).get('s');
+if(!PUB&&window.matchMedia('(max-width:760px)').matches){const d=$('#api-disclosure');if(d)d.open=false}
 const SN={espn:'ESPN',sofa:'Sofascore',fd:'football-data',apif:'API-Football',tsdb:'TheSportsDB',sportscore:'SportScore',openligadb:'OpenLigaDB',soccerdata:'Soccer Data',forebet:'Forebet',fiveDollar:'5 Dollar Football',sportmonks:'Sportmonks',allSportsApi:'AllSportsAPI',balldontlie:'BALLDONTLIE',collegefootballdata:'CollegeFootballData',oddspapi:'OddsPapi'};
 let OPEN;try{OPEN=new Set(JSON.parse(ls.g('open')||'[]'))}catch(e){OPEN=new Set()}
 let SORT=ls.g('srt')||'risk',FIL=null,SEL=null,TAG='',CLS='';
@@ -1186,6 +1196,7 @@ function render(){
  CC.clear();
  if(!PUB)autoArch();
  const apiList=$('#api-list');
+ const apiTotal=$('#api-total');if(apiTotal)apiTotal.textContent=SRC.length?String(SRC.length):'—';
  if(apiList)apiList.innerHTML=SRC.length?SRC.map(x=>'<span class="api-item '+(!x.ok?'fail':x.football===false?'other':'ok')+'" title="'+esc(!x.ok?'عدم دسترسی: '+(x.e||'خطای نامشخص'):x.football===false?'این سرویس فوتبال (Soccer) را پشتیبانی نمی‌کند':x.football===true?'پشتیبانی از فوتبال تأیید شد':'دریافت موفق')+'"><i class="api-dot" aria-hidden="true"></i><b>'+esc(SN[x.n]||x.n)+'</b><span class="api-count">'+(x.ok?(Number(x.c)||0)+' '+(x.unit||'بازی'):'خطا')+'</span></span>').join(''):'<span class="sub">در انتظار دریافت وضعیت منابع…</span>';
  $('#upd').textContent=at?'آخرین بررسی '+at.toLocaleTimeString(uiLocale()):'';
  if(PUB){$('#app').innerHTML=view(D.bets[0],1);return}
