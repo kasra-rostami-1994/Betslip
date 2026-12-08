@@ -1,5 +1,6 @@
 // نتایج را هم‌زمان از چند منبع می‌گیرد. نتیجه همیشه «وقت قانونی» است؛ over=1 یعنی ۹۰ دقیقه تمام شده، w برندهٔ نهایی (برای شرط صعود).
 const { kv } = require('./_lib');
+const { footballSources } = require('./_providers');
 const iso = (d) => d.toISOString().slice(0, 10);
 const get = async (u, h) => { const r = await fetch(u, { headers: h, signal: AbortSignal.timeout(7000) }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
 const LEAGUES = ['tur.1','tur.2','cze.1','cze.2','bel.1','ned.1','ned.2','por.1','fra.1','fra.2','ger.1','ger.2','ita.1','ita.2','esp.1','esp.2','eng.1','eng.2','eng.3','aut.1','den.1','gre.1','nor.1','pol.1','rou.1','sco.1','srb.1','swe.1','sui.1','irn.1'];
@@ -19,6 +20,7 @@ module.exports = async (q, s) => {
   const rng = iso(days[0]).replace(/-/g, '') + '-' + iso(days[days.length - 1]).replace(/-/g, '');
   const B = 'https://site.api.espn.com/apis/site/v2/sports/soccer/';
   const src = {
+    ...footballSources(),
     espn: async () => {
       const jobs = [...days.map((d) => get(B + 'all/scoreboard?limit=1000&dates=' + iso(d).replace(/-/g, ''))), ...LEAGUES.map((l) => get(B + l + '/scoreboard?limit=300&dates=' + rng).then((j) => ({ ...j, _lg: (j.leagues && j.leagues[0] && j.leagues[0].name) || '', _code: l.slice(0, 3) })).catch(() => null))];
       const out = new Map();
@@ -170,8 +172,8 @@ module.exports = async (q, s) => {
       return { home: e.strHomeTeam, away: e.strAwayTeam, homeLogo: e.strHomeTeamBadge || '', awayLogo: e.strAwayTeamBadge || '', leagueLogo: e.strLeagueBadge || '', country: e.strCountry || '', tournament: e.strLeague || '', round: e.strSeason || '', t: e.strTimestamp ? e.strTimestamp.replace(/Z?$/, 'Z') : null, st: /^(FT|AET|PEN|Match Finished)/i.test(S) ? 'post' : (!S || /^(NS|TBD)|not started|postpon|cancel|abandon|susp/i.test(S)) ? 'pre' : 'in', h: +e.intHomeScore || 0, a: +e.intAwayScore || 0, clk: S, min: 0 };
     })),
   };
-  const gated = { sportscore: 'SPORTSCORE_ENABLED', openligadb: 'OPENLIGADB_ENABLED', soccerdata: 'SOCCER_DATA_ENABLED', forebet: 'FOREBET_ENABLED', sofa: 'SOFASCORE_ENABLED' };
-  const names = Object.keys(src).filter((n) => !gated[n] || process.env[gated[n]] === 'true');
+  const gated = { fiveDollar: 'FIVE_DOLLAR_FOOTBALL_KEY', sportmonks: 'SPORTMONKS_API_TOKEN', allSportsApi: 'ALLSPORTSAPI_KEY', sportscore: 'SPORTSCORE_ENABLED', openligadb: 'OPENLIGADB_ENABLED', soccerdata: 'SOCCER_DATA_ENABLED', forebet: 'FOREBET_ENABLED', sofa: 'SOFASCORE_ENABLED' };
+  const names = Object.keys(src).filter((n) => !gated[n] || (n === 'sportscore' || n === 'openligadb' || n === 'soccerdata' || n === 'forebet' || n === 'sofa' ? process.env[gated[n]] === 'true' : !!process.env[gated[n]]));
   const res = await Promise.allSettled(names.map((n) => src[n]()));
   const events = [], sources = [];
   res.forEach((r, i) => {
