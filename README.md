@@ -121,3 +121,13 @@ Do not put the cron secret in a query string. If cron-job.org is also configured
 ### Update 27 — Direct localization for bet risk tags (2.1.12)
 - Bet-card risk tags now resolve their visible label directly from the active language dictionary when rendered, including the Risk tab's ticket cards.
 - The fix does not depend on the mutation observer and does not change stored risk values, risk scoring, colors, or ordering.
+
+
+## Additional sports data providers — Preview integration
+- Added server-side adapters for 5DollarFootballAPI, Sportmonks, and AllSportsAPI to the football live feed. Each source is optional and activates only when its environment variable exists.
+- Added authenticated `/api/sports` endpoints for BALLDONTLIE NBA games and CollegeFootballData games. Supported query examples: `?sport=basketball&from=YYYY-MM-DD&to=YYYY-MM-DD`, and `?sport=college-football&year=2026&week=1`.
+- Added authenticated `/api/odds` for OddsPapi discovery, fixture lookup, and bookmaker odds: `?action=sports`, `?action=fixtures&sportId=10&from=...&to=...`, and `?action=odds&fixtureId=id...`.
+- Provider credentials are read only from server-side environment variables. No API keys are stored in source code or returned to clients.
+- Redis caching is applied to the authenticated sports and odds endpoints to reduce free-tier quota usage. Provider failures are isolated and reported per source.
+- Required environment variable names are listed in `.env.example`. Do not commit real credentials.
+- ScoreBat was not integrated because the user did not obtain API access.
