@@ -620,6 +620,7 @@ header .wrap{display:block;min-height:0;padding-block:10px 8px}
 .api-item{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:3px 9px;border:1px solid rgba(117,145,190,.2);border-radius:9px;background:rgba(16,23,37,.78);font-size:11px;white-space:nowrap}
 .api-item .api-dot{width:8px;height:8px;flex:none;border-radius:50%;background:var(--api-color);box-shadow:0 0 0 3px color-mix(in srgb,var(--api-color) 15%,transparent)}
 .api-item.ok{--api-color:#35d49a}
+.api-item.other{--api-color:#a78bfa}
 .api-item.fail{--api-color:#ff647c}
 .api-count{padding:1px 6px;border-radius:6px;background:rgba(117,145,190,.13);color:#d8e4f7;font-size:10px;font-variant-numeric:tabular-nums}
 .header-status #upd{flex:none;white-space:nowrap;padding:4px 7px;font-size:10px;color:var(--mut)}
@@ -748,7 +749,7 @@ const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PUB=new URLSearchParams(location.search).get('s');
-const SN={espn:'ESPN',sofa:'Sofascore',fd:'football-data',apif:'API-Football',tsdb:'TheSportsDB',sportscore:'SportScore',openligadb:'OpenLigaDB',soccerdata:'Soccer Data',forebet:'Forebet'};
+const SN={espn:'ESPN',sofa:'Sofascore',fd:'football-data',apif:'API-Football',tsdb:'TheSportsDB',sportscore:'SportScore',openligadb:'OpenLigaDB',soccerdata:'Soccer Data',forebet:'Forebet',fiveDollar:'5 Dollar Football',sportmonks:'Sportmonks',allSportsApi:'AllSportsAPI',balldontlie:'BALLDONTLIE',collegefootballdata:'CollegeFootballData',oddspapi:'OddsPapi'};
 let OPEN;try{OPEN=new Set(JSON.parse(ls.g('open')||'[]'))}catch(e){OPEN=new Set()}
 let SORT=ls.g('srt')||'risk',FIL=null,SEL=null,TAG='',CLS='';
 let KEY=ls.g('tok')||'',D={bets:[]},LV=[],SRC=[],tab='act',tmr,dirty=0,at=null,started=0;
@@ -1185,7 +1186,7 @@ function render(){
  CC.clear();
  if(!PUB)autoArch();
  const apiList=$('#api-list');
- if(apiList)apiList.innerHTML=SRC.length?SRC.map(x=>'<span class="api-item '+(x.ok?'ok':'fail')+'" title="'+esc(x.ok?'دریافت موفق':'عدم دسترسی: '+(x.e||'خطای نامشخص'))+'"><i class="api-dot" aria-hidden="true"></i><b>'+esc(SN[x.n]||x.n)+'</b><span class="api-count">'+(x.ok?Number(x.c)||0:0)+' بازی</span></span>').join(''):'<span class="sub">در انتظار دریافت وضعیت منابع…</span>';
+ if(apiList)apiList.innerHTML=SRC.length?SRC.map(x=>'<span class="api-item '+(!x.ok?'fail':x.football===false?'other':'ok')+'" title="'+esc(!x.ok?'عدم دسترسی: '+(x.e||'خطای نامشخص'):x.football===false?'این سرویس فوتبال (Soccer) را پشتیبانی نمی‌کند':x.football===true?'پشتیبانی از فوتبال تأیید شد':'دریافت موفق')+'"><i class="api-dot" aria-hidden="true"></i><b>'+esc(SN[x.n]||x.n)+'</b><span class="api-count">'+(x.ok?(Number(x.c)||0)+' '+(x.unit||'بازی'):'خطا')+'</span></span>').join(''):'<span class="sub">در انتظار دریافت وضعیت منابع…</span>';
  $('#upd').textContent=at?'آخرین بررسی '+at.toLocaleTimeString(uiLocale()):'';
  if(PUB){$('#app').innerHTML=view(D.bets[0],1);return}
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));
