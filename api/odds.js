@@ -25,7 +25,8 @@ module.exports = async (req, res) => {
     } else {
       return res.status(400).json({ error: 'unsupported_action', supported: ['sports', 'fixtures', 'odds'] });
     }
-    return res.setHeader('Cache-Control', 'private, max-age=20').json({ provider: 'oddspapi', action, data: result });
+    res.setHeader('Cache-Control', 'private, max-age=20');
+    return res.json({ provider: 'oddspapi', action, data: result });
   } catch (error) {
     return res.status(502).json({ error: 'provider_unavailable', provider: 'oddspapi', message: String(error.message || error) });
   }
