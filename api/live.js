@@ -1,6 +1,6 @@
 // نتایج را هم‌زمان از چند منبع می‌گیرد. نتیجه همیشه «وقت قانونی» است؛ over=1 یعنی ۹۰ دقیقه تمام شده، w برندهٔ نهایی (برای شرط صعود).
 const { kv } = require('./_lib');
-const { footballSources } = require('./_providers');
+const { footballSources, nbaGames, collegeFootballGames, oddsPapi, cached } = require('./_providers');
 const iso = (d) => d.toISOString().slice(0, 10);
 const get = async (u, h) => { const r = await fetch(u, { headers: h, signal: AbortSignal.timeout(7000) }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
 const LEAGUES = ['tur.1','tur.2','cze.1','cze.2','bel.1','ned.1','ned.2','por.1','fra.1','fra.2','ger.1','ger.2','ita.1','ita.2','esp.1','esp.2','eng.1','eng.2','eng.3','aut.1','den.1','gre.1','nor.1','pol.1','rou.1','sco.1','srb.1','swe.1','sui.1','irn.1'];
@@ -181,6 +181,27 @@ module.exports = async (q, s) => {
     sources.push({ n: names[i], ok, c: ok ? r.value.length : 0, e: ok ? '' : String(r.reason.message) });
     if (ok) r.value.forEach((e) => events.push({ ...e, s: names[i], p: i }));
   });
+  // Non-soccer providers are exposed as separate status entries; they are not merged into the football score feed.
+  const today = iso(new Date());
+  const diagnostics = await Promise.allSettled([
+    cached('betslip:provider-status:balldontlie:' + today, 180, () => nbaGames({ from: today, to: today })),
+    cached('betslip:provider-status:college-football:' + new Date().getUTCFullYear(), 900, () => collegeFootballGames({ year: new Date().getUTCFullYear() })),
+    cached('betslip:provider-status:oddspapi:sports', 600, () => oddsPapi('sports'))
+  ]);
+  const diagnosticRows = diagnostics.map((result, index) => {
+    const names = ['balldontlie', 'collegefootballdata', 'oddspapi'];
+    const sports = ['basketball', 'american-football', 'odds'];
+    if (result.status !== 'fulfilled') return { n: names[index], ok: false, c: 0, football: index === 2 ? null : false, sport: sports[index], e: String(result.reason && result.reason.message || 'Provider unavailable') };
+    const value = result.value;
+    if (index === 2) {
+      const list = Array.isArray(value) ? value : (value && (value.data || value.sports || value.result || value.items)) || [];
+      const rows = Array.isArray(list) ? list : Object.values(list || {});
+      const soccer = rows.find((item) => /soccer|football/.test(JSON.stringify(item || {}).toLowerCase()));
+      return { n: names[index], ok: true, c: rows.length, football: !!soccer, sport: sports[index], unit: 'ورزش', e: '' };
+    }
+    return { n: names[index], ok: true, c: Array.isArray(value) ? value.length : 0, football: false, sport: sports[index], e: '' };
+  });
+  sources.push(...diagnosticRows);
   if (q.query && q.query.q) { // تشخیص: /api/live?q=pendik
     const k = String(q.query.q).toLowerCase();
     return s.json({ sources, found: events.filter((e) => (e.home + ' ' + e.away).toLowerCase().includes(k)).map(({ goals, ...e }) => e) });
