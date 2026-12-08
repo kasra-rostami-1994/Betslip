@@ -14,7 +14,8 @@ module.exports = async (req, res) => {
         return res.status(400).json({ error: 'invalid_date_range', maxDays: 7 });
       }
       events = await cached('betslip:provider:bdl:' + from + ':' + to, 120, () => nbaGames({ from, to }));
-      return res.setHeader('Cache-Control', 'private, max-age=30').json({ sport: 'basketball', provider: 'balldontlie', events });
+      res.setHeader('Cache-Control', 'private, max-age=30');
+      return res.json({ sport: 'basketball', provider: 'balldontlie', events });
     }
     if (sport === 'american-football' || sport === 'college-football' || sport === 'cfb') {
       const year = Number(query.year) || new Date().getUTCFullYear();
@@ -23,7 +24,8 @@ module.exports = async (req, res) => {
         return res.status(400).json({ error: 'invalid_season_or_week' });
       }
       events = await cached('betslip:provider:cfbd:' + year + ':' + (week || 'all'), 3600, () => collegeFootballGames({ year, week }));
-      return res.setHeader('Cache-Control', 'private, max-age=60').json({ sport: 'american-football', provider: 'collegefootballdata', events });
+      res.setHeader('Cache-Control', 'private, max-age=60');
+      return res.json({ sport: 'american-football', provider: 'collegefootballdata', events });
     }
     return res.status(400).json({ error: 'unsupported_sport', supported: ['basketball', 'american-football'] });
   } catch (error) {
