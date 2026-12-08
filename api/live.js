@@ -196,7 +196,7 @@ module.exports = async (q, s) => {
     if (index === 2) {
       const list = Array.isArray(value) ? value : (value && (value.data || value.sports || value.result || value.items)) || [];
       const rows = Array.isArray(list) ? list : Object.values(list || {});
-      const soccer = rows.find((item) => { const label = JSON.stringify(item || {}).toLowerCase(); return /soccer|association football/.test(label) || (/\\bfootball\\b/.test(label) && !/american football|college football|nfl/.test(label)); });
+      const soccer = rows.find((item) => { const label = JSON.stringify(item || {}).toLowerCase(); return /soccer|association football/.test(label) || (/\bfootball\b/.test(label) && !/american football|college football|nfl/.test(label)); });
       return { n: names[index], ok: true, c: rows.length, football: !!soccer, sport: sports[index], unit: 'ورزش', e: '' };
     }
     return { n: names[index], ok: true, c: Array.isArray(value) ? value.length : 0, football: false, sport: sports[index], unit: index === 0 ? 'NBA' : 'NCAA', e: '' };
