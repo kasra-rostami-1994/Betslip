@@ -35,7 +35,7 @@ function parseScore(value) {
 }
 function statusFromText(value, finished = false) {
   const status = String(value || '').toLowerCase();
-  if (finished || /finished|full.?time|ended|final|complete|after.?match/.test(status)) return 'post';
+  if (finished || /finished|full.?time|ended|final|complete|after.?match|^ft$|^aet$|^pen$/.test(status)) return 'post';
   if (/live|in.?play|in.?progress|1st half|2nd half|half.?time|quarter|period|overtime/.test(status)) return 'in';
   return 'pre';
 }
@@ -111,7 +111,7 @@ const footballSources = () => ({
       const home = participants.find((p) => p.meta?.location === 'home') || {};
       const away = participants.find((p) => p.meta?.location === 'away') || {};
       const scores = fixture.scores || [];
-      const current = scores.find((x) => /current|2nd.?half|1st.?half|full.?time/i.test(String(x.description || ''))) || scores[scores.length - 0];
+      const current = scores.find((x) => /current|2nd.?half|1st.?half|full.?time/i.test(String(x.description || ''))) || scores[scores.length - 1];
       const state = fixture.state?.name || fixture.state?.short_name || '';
       const scoreHome = current?.score?.participant === 'home' ? current.score.goals : scores.find((x) => x.score?.participant === 'home')?.score?.goals;
       const scoreAway = current?.score?.participant === 'away' ? current.score.goals : scores.find((x) => x.score?.participant === 'away')?.score?.goals;
