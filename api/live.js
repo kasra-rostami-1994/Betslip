@@ -172,8 +172,8 @@ module.exports = async (q, s) => {
       return { home: e.strHomeTeam, away: e.strAwayTeam, homeLogo: e.strHomeTeamBadge || '', awayLogo: e.strAwayTeamBadge || '', leagueLogo: e.strLeagueBadge || '', country: e.strCountry || '', tournament: e.strLeague || '', round: e.strSeason || '', t: e.strTimestamp ? e.strTimestamp.replace(/Z?$/, 'Z') : null, st: /^(FT|AET|PEN|Match Finished)/i.test(S) ? 'post' : (!S || /^(NS|TBD)|not started|postpon|cancel|abandon|susp/i.test(S)) ? 'pre' : 'in', h: +e.intHomeScore || 0, a: +e.intAwayScore || 0, clk: S, min: 0 };
     })),
   };
-  const gated = { fiveDollar: 'FIVE_DOLLAR_FOOTBALL_KEY', sportmonks: 'SPORTMONKS_API_TOKEN', allSportsApi: 'ALLSPORTSAPI_KEY', sportscore: 'SPORTSCORE_ENABLED', openligadb: 'OPENLIGADB_ENABLED', soccerdata: 'SOCCER_DATA_ENABLED', forebet: 'FOREBET_ENABLED', sofa: 'SOFASCORE_ENABLED' };
-  const names = Object.keys(src).filter((n) => !gated[n] || (n === 'sportscore' || n === 'openligadb' || n === 'soccerdata' || n === 'forebet' || n === 'sofa' ? process.env[gated[n]] === 'true' : !!process.env[gated[n]]));
+  const gated = { fiveDollar: 'FIVE_DOLLAR_FOOTBALL_KEY', sportmonks: 'SPORTMONKS_API_TOKEN', allSportsApi: 'ALLSPORTSAPI_KEY', openligadb: 'OPENLIGADB_ENABLED', soccerdata: 'SOCCER_DATA_ENABLED', forebet: 'FOREBET_ENABLED', sofa: 'SOFASCORE_ENABLED' };
+  const names = Object.keys(src).filter((n) => !gated[n] || (n === 'openligadb' || n === 'soccerdata' || n === 'forebet' || n === 'sofa' ? process.env[gated[n]] === 'true' : !!process.env[gated[n]]));
   const res = await Promise.allSettled(names.map((n) => src[n]()));
   const events = [], sources = [];
   res.forEach((r, i) => {

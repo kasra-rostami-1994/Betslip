@@ -625,6 +625,7 @@ header .wrap{display:block;min-height:0;padding-block:10px 8px}
 .api-list{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;padding-top:7px}
 .api-item{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:3px 9px;border:1px solid rgba(117,145,190,.2);border-radius:9px;background:rgba(16,23,37,.78);font-size:11px;white-space:nowrap}
 .api-item .api-dot{width:8px;height:8px;flex:none;border-radius:50%;background:var(--api-color);box-shadow:0 0 0 3px color-mix(in srgb,var(--api-color) 15%,transparent)}
+ .api-provider-link{color:inherit;text-decoration:underline;text-decoration-color:rgba(117,145,190,.55);text-underline-offset:2px}
 .api-item.ok{--api-color:#35d49a}
 .api-item.other{--api-color:#a78bfa}
 .api-item.fail{--api-color:#ff647c}
@@ -1197,7 +1198,7 @@ function render(){
  if(!PUB)autoArch();
  const apiList=$('#api-list');
  const apiTotal=$('#api-total');if(apiTotal)apiTotal.textContent=SRC.length?String(SRC.length):'—';
- if(apiList)apiList.innerHTML=SRC.length?SRC.map(x=>'<span class="api-item '+(!x.ok?'fail':x.football===false?'other':'ok')+'" title="'+esc(!x.ok?'عدم دسترسی: '+(x.e||'خطای نامشخص'):x.football===false?'این سرویس فوتبال (Soccer) را پشتیبانی نمی‌کند':x.football===true?'پشتیبانی از فوتبال تأیید شد':'دریافت موفق')+'"><i class="api-dot" aria-hidden="true"></i><b>'+esc(SN[x.n]||x.n)+'</b><span class="api-count">'+(x.ok?(Number(x.c)||0)+' '+(x.unit||'بازی'):'خطا')+'</span></span>').join(''):'<span class="sub">در انتظار دریافت وضعیت منابع…</span>';
+ if(apiList)apiList.innerHTML=SRC.length?SRC.map(x=>'<span class="api-item '+(!x.ok?'fail':x.football===false?'other':'ok')+'" title="'+esc(!x.ok?'عدم دسترسی: '+(x.e||'خطای نامشخص'):x.football===false?'این سرویس فوتبال (Soccer) را پشتیبانی نمی‌کند':x.football===true?'پشتیبانی از فوتبال تأیید شد':'دریافت موفق')+'"><i class="api-dot" aria-hidden="true"></i><b>'+(x.n==='sportscore'?'<a class="api-provider-link" href="https://sportscore.com/" target="_blank" rel="dofollow noopener" title="Sports data by SportScore">SportScore</a>':esc(SN[x.n]||x.n))+'</b><span class="api-count">'+(x.ok?(Number(x.c)||0)+' '+(x.unit||'بازی'):'خطا')+'</span></span>').join(''):'<span class="sub">در انتظار دریافت وضعیت منابع…</span>';
  $('#upd').textContent=at?'آخرین بررسی '+at.toLocaleTimeString(uiLocale()):'';
  if(PUB){$('#app').innerHTML=view(D.bets[0],1);return}
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));
@@ -1478,7 +1479,7 @@ document.addEventListener('drop',e=>{
 if('serviceWorker'in navigator)navigator.serviceWorker.register(BASE+'/sw.js').catch(()=>{});
 window.addEventListener('betslip:languagechange',()=>{updateDateToggle();if(D)render()});
 window.addEventListener('betslip:datechange',()=>{if(D)render()});
-const VER='2.1.12';$('#ver').textContent='Betslip - Update: '+VER;
+const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
 PUB?initPub():init();
 </script>
 </body>
