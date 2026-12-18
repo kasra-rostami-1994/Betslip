@@ -22,7 +22,12 @@ module.exports = async (q, s) => {
   const src = {
     ...footballSources(),
     espn: async () => {
-      const jobs = [...days.map((d) => get(B + 'all/scoreboard?limit=1000&dates=' + iso(d).replace(/-/g, ''))), ...LEAGUES.map((l) => get(B + l + '/scoreboard?limit=300&dates=' + rng).then((j) => ({ ...j, _lg: (j.leagues && j.leagues[0] && j.leagues[0].name) || '', _code: l.slice(0, 3), _espnLeague: l })).catch(() => null))];
+      const todayKey = iso(new Date()).replace(/-/g, '');
+      // ESPN soccer scoreboard accepts a single date reliably. The previous multi-day
+      // range caused league-specific requests to fail silently, leaving espnLeague empty.
+      // Keep the all-leagues daily window for coverage, and fetch today's league feeds
+      // separately so each live event carries the exact ESPN league slug for summaries.
+      const jobs = [...days.map((d) => get(B + 'all/scoreboard?limit=1000&dates=' + iso(d).replace(/-/g, ''))), ...LEAGUES.map((l) => get(B + l + '/scoreboard?limit=300&dates=' + todayKey).then((j) => ({ ...j, _lg: (j.leagues && j.leagues[0] && j.leagues[0].name) || '', _code: l.slice(0, 3), _espnLeague: l })).catch(() => null))];
       const out = new Map();
       const countryByCode = { tur: ['Türkiye','TR'], cze: ['Czechia','CZ'], bel: ['Belgium','BE'], ned: ['Netherlands','NL'], por: ['Portugal','PT'], fra: ['France','FR'], ger: ['Germany','DE'], ita: ['Italy','IT'], esp: ['Spain','ES'], eng: ['England','GB'], aut: ['Austria','AT'], den: ['Denmark','DK'], gre: ['Greece','GR'], nor: ['Norway','NO'], pol: ['Poland','PL'], rou: ['Romania','RO'], sco: ['Scotland','GB'], srb: ['Serbia','RS'], swe: ['Sweden','SE'], sui: ['Switzerland','CH'], irn: ['Iran','IR'] };
       const countryByLeague = { 'english premier league': ['England','GB'], 'laliga': ['Spain','ES'], 'spanish la liga': ['Spain','ES'], 'german bundesliga': ['Germany','DE'], 'italian serie a': ['Italy','IT'], 'french ligue 1': ['France','FR'], 'turkish super lig': ['Türkiye','TR'], 'belgian pro league': ['Belgium','BE'], 'dutch eredivisie': ['Netherlands','NL'], 'portuguese primeira liga': ['Portugal','PT'], 'czech first league': ['Czechia','CZ'], 'scottish premiership': ['Scotland','GB'], 'uefa champions league': ['Europe','EU'], 'uefa europa league': ['Europe','EU'], 'uefa conference league': ['Europe','EU'] };
