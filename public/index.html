@@ -784,7 +784,7 @@ async function live(){
    const statTargets=[];
    builderLegs.forEach(l=>{const e=LV.find(x=>mt(l,x)&&x.espnId&&x.espnLeague);if(e&&(!e.statsAt||Date.now()-e.statsAt>45000)&&!statTargets.some(x=>x.espnId===e.espnId))statTargets.push(e)});
    await Promise.all(statTargets.slice(0,8).map(async e=>{
-    try{const r=await fetch(BASE+'/api/match-stats?event='+encodeURIComponent(e.espnId)+'&league='+encodeURIComponent(e.espnLeague));if(!r.ok)return;const data=await r.json();if(data&&data.available&&data.stats)e.stats=data.stats;else e.stats={};e.statsProvider='espn';e.statsAt=Date.now();}
+    try{const r=await fetch(BASE+'/api/match-stats?event='+encodeURIComponent(e.espnId)+'&league='+encodeURIComponent(e.espnLeague));if(!r.ok)return;const data=await r.json();if(data&&data.stats)e.stats=data.stats;else e.stats={};if(data&&data.periodGoals)e.periodGoals=data.periodGoals;e.statsProvider='espn';e.statsAt=Date.now();}
     catch(_){}
    }));
    const nm=unmatched();if(nm&&!needMore){needMore=1;return live()}needMore=nm?1:0}
@@ -818,7 +818,8 @@ function cons0(l){
  const G=Object.values(g).sort((a,b)=>b.length-a.length||a[0].p-b[0].p),r=G[0][0];
  const fut=r.st=='post'&&r.t&&new Date(r.t)>Date.now()+6e4;
  const meta=k=>r[k]||(H.find(e=>e[k])||{})[k]||'';
- return{h:r.h,a:r.a,st:fut?'pre':r.st,clk:r.pp?'تعویق/لغو':r.clk,min:r.min,t:r.t&&new Date(r.t),over:r.over,w:r.w,aet:r.aet,pp:r.pp,lg:r.lg||(H.find(e=>e.lg)||{}).lg,homeLogo:meta('homeLogo'),awayLogo:meta('awayLogo'),leagueLogo:meta('leagueLogo'),country:meta('country'),countryCode:meta('countryCode'),tournament:meta('tournament'),round:meta('round'),goals:r.goals,ref:r.home+' – '+r.away,
+ const espn=H.find(e=>e.s==='espn'&&e.espnId);
+ return{h:r.h,a:r.a,st:fut?'pre':r.st,clk:r.pp?'تعویق/لغو':r.clk,min:r.min,t:r.t&&new Date(r.t),over:r.over,w:r.w,aet:r.aet,pp:r.pp,lg:r.lg||(H.find(e=>e.lg)||{}).lg,homeLogo:meta('homeLogo'),awayLogo:meta('awayLogo'),leagueLogo:meta('leagueLogo'),country:meta('country'),countryCode:meta('countryCode'),tournament:meta('tournament'),round:meta('round'),goals:r.goals,stats:espn&&espn.stats,periodGoals:espn&&espn.periodGoals,statsAt:espn&&espn.statsAt,ref:r.home+' – '+r.away,
   src:G.map(g=>[[...new Set(g.map(e=>SN[e.s]||e.s))].join('+'),g[0].h+'-'+g[0].a]),cf:G.length>1}}
 
 // ---------- ارزیابی پیش‌بینی ----------
@@ -1497,7 +1498,7 @@ const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
  const ml=p=>{const m=p.match(/^M:(90|1H|2H):([A-Za-z]+):(T|H|A|E):(O|U):([\d.]+)$/);return m?({T:'Total',H:'Home',A:'Away',E:'Each team'}[m[3]]+' '+(N[K[m[2].toUpperCase()]||m[2]]||m[2])+' '+(m[4]==='O'?'Over ':'Under ')+m[5]+' ('+pn(m[1])+')'):p};
  const mkStat=(k,v)=>{const m=String(v||'').trim().match(/^(90|1H|2H):(T|H|A|E):(O|U):(\d+(?:\.\d+)?)$/i);return m?'M:'+m[1].toUpperCase()+':'+k+':'+m[2].toUpperCase()+':'+m[3].toUpperCase()+':'+m[4]:null};
  Object.entries(N).forEach(([k,v])=>$('#fc').add(new Option(v+' · stats','MC:'+k)));
- const style=document.createElement('style');style.textContent='.bet.builder-ticket{border-color:#7654c5;background:linear-gradient(145deg,rgba(82,52,145,.17),rgba(12,20,34,.97) 48%);box-shadow:0 0 0 1px rgba(151,111,255,.13),0 12px 32px rgba(0,0,0,.18)}.bet.builder-ticket>.bh{border-bottom-color:rgba(157,126,255,.22)}.builder-badge{display:inline-flex;border:1px solid rgba(172,139,255,.5);border-radius:999px;padding:3px 8px;color:#d4c3ff;background:rgba(119,82,196,.2);font-size:10px;font-weight:850}.match-ticket.builder-leg{border-color:rgba(157,126,255,.4);background:linear-gradient(110deg,rgba(91,61,157,.14),rgba(16,24,39,.75))}.match-ticket.builder-leg .match-ticket-pick{color:#e0d4ff}.builder-selections{display:grid;gap:5px;margin-top:8px;padding:8px 10px;border:1px solid rgba(157,126,255,.23);border-radius:10px;background:rgba(88,61,150,.1)}.builder-selection{display:flex;justify-content:space-between;gap:10px;font-size:11px}.builder-selection small{color:#bca9ef}.builder-selection span{text-align:end;color:var(--tx)}.builder-selections{display:grid;gap:6px;margin-top:9px;padding:9px 10px;border:1px solid rgba(157,126,255,.23);border-radius:10px;background:rgba(88,61,150,.1)}.builder-selection{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:11px;line-height:1.55}.builder-selection small{white-space:nowrap;font-size:10px;color:var(--mut)}.builder-state-dot{width:8px;height:8px;flex:none}.builder-leg .builder-selections{margin-top:10px}.builder-selections{display:grid;gap:6px;margin-top:9px;padding:9px 10px;border:1px solid rgba(157,126,255,.23);border-radius:10px;background:rgba(88,61,150,.1)}.builder-selection{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:11px;line-height:1.55}.builder-selection small{white-space:nowrap;font-size:10px;color:var(--mut)}.builder-state-dot{width:8px;height:8px;flex:none}.builder-leg .builder-selections{margin-top:10px}#ost{min-height:90px;font-family:ui-monospace,monospace;font-size:11px}';document.head.append(style);
+ const style=document.createElement('style');style.textContent='.bet.builder-ticket{border-color:#7654c5;background:linear-gradient(145deg,rgba(82,52,145,.17),rgba(12,20,34,.97) 48%);box-shadow:0 0 0 1px rgba(151,111,255,.13),0 12px 32px rgba(0,0,0,.18)}.bet.builder-ticket>.bh{border-bottom-color:rgba(157,126,255,.22)}.builder-badge{display:inline-flex;border:1px solid rgba(172,139,255,.5);border-radius:999px;padding:3px 8px;color:#d4c3ff;background:rgba(119,82,196,.2);font-size:10px;font-weight:850}.match-ticket.builder-leg{border-color:rgba(157,126,255,.4);background:linear-gradient(110deg,rgba(91,61,157,.14),rgba(16,24,39,.75))}.match-ticket.builder-leg .match-ticket-pick{color:#e0d4ff}.builder-selections{display:grid;gap:5px;margin-top:8px;padding:8px 10px;border:1px solid rgba(157,126,255,.23);border-radius:10px;background:rgba(88,61,150,.1)}.builder-selection{display:flex;justify-content:space-between;gap:10px;font-size:11px}.builder-selection small{color:#bca9ef}.builder-selection span{text-align:end;color:var(--tx)}.builder-selections{display:grid;gap:6px;margin-top:9px;padding:9px 10px;border:1px solid rgba(157,126,255,.23);border-radius:10px;background:rgba(88,61,150,.1)}.builder-selection{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:11px;line-height:1.55}.builder-selection small{white-space:nowrap;font-size:10px;color:var(--mut)}.builder-state-dot{width:8px;height:8px;flex:none}.builder-leg .builder-selections{margin-top:10px}.builder-selections{display:grid;gap:6px;margin-top:9px;padding:9px 10px;border:1px solid rgba(157,126,255,.23);border-radius:10px;background:rgba(88,61,150,.1)}.builder-selection{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:11px;line-height:1.55}.builder-selection small{white-space:nowrap;font-size:10px;color:var(--mut)}.builder-state-dot{width:8px;height:8px;flex:none}.builder-leg .builder-selections{margin-top:10px}#ost{min-height:90px;font-family:ui-monospace,monospace;font-size:11px} .builder-stat-value{color:#a78bfa;font-weight:800;white-space:nowrap}.builder-stat-value b{color:#c4b5fd}';document.head.append(style);
  const op=document.createElement('option');op.value='b';op.textContent='Bet Builder · multiple markets';$('#md').insertBefore(op,$('#md').options[1]);
  const sl=document.createElement('label');sl.className='sub';sl.textContent='Match statistics JSON (missing values remain unevaluated)';
  const sa=document.createElement('textarea');sa.id='ost';sa.placeholder='{"90":{"corners":{"T":10,"H":6,"A":4},"shots":{"T":20,"H":12,"A":8}},"1H":{"corners":{"T":5,"H":3,"A":2}},"2H":{"corners":{"T":5,"H":3,"A":2}}}';$('#ovh').after(sl,sa);
@@ -1514,20 +1515,30 @@ const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
  ev1=function(p,x){
   const m=p.match(/^M:(90|1H|2H):([A-Za-z]+):(T|H|A|E):(O|U):([\d.]+)$/);
   if(!m)return p.indexOf('RAW:')===0?['n',0]:e1(p,x);
-  const k=K[m[2].toUpperCase()]||m[2],node=x&&x.stats&&x.stats[m[1]]&&x.stats[m[1]][k],side=m[3],over=m[4]==='O',line=+m[5];
-  let values;
-  if(typeof node==='number'&&side==='T')values={T:node};
-  else if(node&&typeof node==='object')values=node;
-  else return['n',0];
-  const keys=side==='E'?['H','A']:[side],vals=keys.map(key=>Number(values[key]));
+  const period=m[1],k=K[m[2].toUpperCase()]||m[2],side=m[3],over=m[4]==='O',line=+m[5];
+  if(!x)return['n',0];
+  let values=null;
+  if(k==='goals'){
+   if(period==='90'&&x.h!=null&&x.a!=null&&Number.isFinite(Number(x.h))&&Number.isFinite(Number(x.a)))values={H:Number(x.h),A:Number(x.a),T:Number(x.h)+Number(x.a)};
+   else if(period!=='90'&&x.periodGoals&&x.periodGoals[period])values=x.periodGoals[period];
+  }else{
+   const node=x.stats&&x.stats[period]&&x.stats[period][k];
+   if(typeof node==='number'&&side==='T')values={T:node};
+   else if(node&&typeof node==='object')values=node;
+  }
+  if(!values)return['n',0];
+  if(!Number.isFinite(values.T)&&Number.isFinite(values.H)&&Number.isFinite(values.A))values={...values,T:values.H+values.A};
+  const keys=side==='E'?['H','A']:[side],vals=keys.map(key=>values[key]);
   if(vals.some(v=>!Number.isFinite(v)))return['n',0];
-  const elapsed=m[1]==='1H'?Math.min(45,Math.max(0,(x.min||0))):m[1]==='2H'?Math.min(45,Math.max(0,(x.min||45)-45)):Math.min(90,Math.max(0,x.min||0));
-  const duration=m[1]==='90'?90:45,periodDone=x.st==='post'||(m[1]==='90'&&x.over)||(m[1]==='1H'&&(x.over||elapsed>=45))||(m[1]==='2H'&&x.st==='post');
+  const minute=Math.max(0,Number(x.min)||0);
+  const elapsed=period==='1H'?Math.min(45,minute):period==='2H'?Math.min(45,Math.max(0,minute-45)):Math.min(90,minute);
+  const duration=period==='90'?90:45;
+  const periodDone=x.st==='post'||(period==='90'&&x.over)||(period==='1H'&&(x.over||elapsed>=45))||(period==='2H'&&x.over);
   const states=vals.map(v=>{
    const hit=over?v>line:v<line;
    if(periodDone)return hit?['g',0]:['r',1];
    if(over&&hit)return['b',0];
-   if(!over&&!hit&&v>=line)return['r',1];
+   if(!over&&!hit)return['r',1];
    if(elapsed<3)return['b',0];
    const projected=v/elapsed*duration;
    return over?(projected>=line?['b',0]:['o',0]):(projected<line?['b',0]:['o',0]);
@@ -1548,9 +1559,29 @@ const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
   return c.includes('r')?['r',0]:['o',0];
  };
  const statusLabel=c=>({g:'محقق‌شده',b:'در مسیر درست',o:'در معرض خطر',r:'از دست رفته',n:'داده موجود نیست'}[c]||'نامشخص');
+ const builderStat=(code,x)=>{
+  const m=String(code||'').match(/^M:(90|1H|2H):([A-Za-z]+):(T|H|A|E):[OU]:[\d.]+$/);
+  if(!m||!x)return'';
+  const period=m[1],key=K[m[2].toUpperCase()]||m[2],side=m[3];
+  let node=null;
+  if(key==='goals'){
+   if(period==='90'&&x.h!=null&&x.a!=null&&Number.isFinite(Number(x.h))&&Number.isFinite(Number(x.a)))node={H:Number(x.h),A:Number(x.a),T:Number(x.h)+Number(x.a)};
+   else node=x.periodGoals&&x.periodGoals[period];
+  }else node=x.stats&&x.stats[period]&&x.stats[period][key];
+  if(typeof node==='number')node={T:node};
+  if(!node||typeof node!=='object')return'';
+  const h=node.H,a=node.A,t=Number.isFinite(node.T)?node.T:Number.isFinite(h)&&Number.isFinite(a)?h+a:null;
+  const unit=key==='possession'?'%':'';
+  const fmt=v=>Number.isInteger(v)?String(v):String(Number(v.toFixed(2)));
+  if(side==='T'&&Number.isFinite(t))return(N[key]||key)+': '+fmt(t)+unit;
+  if(side==='H'&&Number.isFinite(h))return(N[key]||key)+': Home '+fmt(h)+unit;
+  if(side==='A'&&Number.isFinite(a))return(N[key]||key)+': Away '+fmt(a)+unit;
+  if(side==='E'&&Number.isFinite(h)&&Number.isFinite(a))return(N[key]||key)+': Home '+fmt(h)+unit+' · Away '+fmt(a)+unit;
+  return'';
+ };
  const builderRows=(l,x)=>'<div class="builder-selections">'+(l.builderSelections||[]).map(q=>{
-  const c=ev1(q.code,x)[0],label=statusLabel(c),name=q.raw||ml(q.code);
-  return '<div class="builder-selection"><i class="dot c-'+c+' builder-state-dot" title="'+label+'" aria-label="'+label+'"></i><span>'+esc(name)+'</span><small>'+label+'</small></div>';
+  const c=ev1(q.code,x)[0],label=statusLabel(c),name=q.raw||ml(q.code),stat=builderStat(q.code,x);
+  return '<div class="builder-selection"><i class="dot c-'+c+' builder-state-dot" title="'+label+'" aria-label="'+label+'"></i><span>'+esc(name)+(stat?' <b class="builder-stat-value">('+esc(stat)+')</b>':'')+'</span><small>'+label+'</small></div>';
  }).join('')+'</div>';
  const sm=setMode;setMode=function(){sm();if($('#md').value==='b'){$('#mf').hidden=false;$('#ff').hidden=true;$('#tx').hidden=false;$('#hint').textContent='Paste the complete Bet Builder text. Markets are grouped until the next fixture line.'}};
  const fc=$('#fc');fc.addEventListener('change',()=>{if(fc.value.startsWith('MC:')){$('#fv').placeholder='90:T:O:10.5  |  1H:H:U:4.5';$('#hint').textContent='Market line format: period:side:direction:threshold. Example: 1H:T:O:10.5'}else $('#fv').placeholder='مقدار'});
