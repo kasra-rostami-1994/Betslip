@@ -61,7 +61,7 @@ function statusText(competition) {
     .filter(Boolean).join(' ').toLowerCase();
 }
 function isHalftime(competition) {
-  return /half[\\s-]?time|halftime/.test(statusText(competition));
+  return /half[\s-]?time|halftime/.test(statusText(competition));
 }
 function isSecondHalf(competition) {
   const status = competition && competition.status || {};
