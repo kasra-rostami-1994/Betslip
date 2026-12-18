@@ -1527,7 +1527,7 @@ const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
    else if(node&&typeof node==='object')values=node;
   }
   if(!values)return['n',0];
-  if(!Number.isFinite(values.T)&&Number.isFinite(values.H)&&Number.isFinite(values.A))values={...values,T:values.H+values.A};
+  if(k!=='possession'&&!Number.isFinite(values.T)&&Number.isFinite(values.H)&&Number.isFinite(values.A))values={...values,T:values.H+values.A};
   const keys=side==='E'?['H','A']:[side],vals=keys.map(key=>values[key]);
   if(vals.some(v=>!Number.isFinite(v)))return['n',0];
   const minute=Math.max(0,Number(x.espnMin!=null?x.espnMin:x.min)||0);
@@ -1571,7 +1571,7 @@ const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
   }else node=x.stats&&x.stats[period]&&x.stats[period][key];
   if(typeof node==='number')node={T:node};
   if(!node||typeof node!=='object')return'';
-  const h=node.H,a=node.A,t=Number.isFinite(node.T)?node.T:Number.isFinite(h)&&Number.isFinite(a)?h+a:null;
+  const h=node.H,a=node.A,t=Number.isFinite(node.T)?node.T:key==='possession'?null:Number.isFinite(h)&&Number.isFinite(a)?h+a:null;
   const unit=key==='possession'?'%':'';
   const fmt=v=>Number.isInteger(v)?String(v):String(Number(v.toFixed(2)));
   if(side==='T'&&Number.isFinite(t))return(N[key]||key)+': '+fmt(t)+unit;
