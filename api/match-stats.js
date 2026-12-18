@@ -149,7 +149,7 @@ module.exports = async (req, res) => {
       }
     }
     const result = {
-      provider: 'espn', event, available: Object.keys(stats['90']).length > 0,
+      provider: 'espn', event, available: Object.keys(stats['90']).length > 0 || Object.keys(stats['1H'] || {}).length > 0 || Object.keys(stats['2H'] || {}).length > 0,
       stats, updatedAt: Date.now(),
       missing: Object.keys(ALIASES).filter((metric) => !stats['90'][metric]),
       periods: { firstHalf: !!stats['1H'], secondHalf: !!stats['2H'], halftimeSnapshotAt: halftimeSnapshot && halftimeSnapshot.capturedAt || null }
