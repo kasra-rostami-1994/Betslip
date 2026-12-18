@@ -105,7 +105,7 @@ module.exports = async (req, res) => {
     const clock = String(status.displayClock || '');
     const detail = [statusType.detail, statusType.shortDetail, statusType.name].filter(Boolean).join(' ');
     const state = String(statusType.state || '');
-    const atHalfTime = state === 'in' && period === 1 && /half[ -]?time|halftime|\bHT\b/i.test(detail);
+    const atHalfTime = state !== 'pre' && period === 1 && /half[ -]?time|halftime|\bHT\b/i.test(detail);
 
     const headerTeams = competition && Array.isArray(competition.competitors) ? competition.competitors : [];
     const headerHome = headerTeams.find((team) => team.homeAway === 'home');
