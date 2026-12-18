@@ -1509,7 +1509,7 @@ const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
   const x=c0(l);if(!x)return x;
   const source=LV.find(e=>mt(l,e)&&((e.stats&&typeof e.stats==='object')||(e.statistics&&typeof e.statistics==='object')||(e.matchStats&&typeof e.matchStats==='object')));
   const liveStats=source&&(source.stats||source.statistics||source.matchStats);
-  return Object.assign({},x,{stats:l.stats||liveStats||{}});
+  return Object.assign({},x,{stats:l.stats||liveStats||x.stats||{}});
  };
  const e1=ev1;
  ev1=function(p,x){
