@@ -79,7 +79,7 @@ module.exports = async (req, res) => {
       const node = {};
       if (h != null) node.H = h;
       if (a != null) node.A = a;
-      if (h != null && a != null) node.T = h + a;
+      if (h != null && a != null && metric !== 'possession') node.T = h + a;
       stats['90'][metric] = node;
     });
     // A total is exposed only when both team values are present; never infer a missing side.
@@ -87,7 +87,7 @@ module.exports = async (req, res) => {
       const y = stats['90'].yellowCards, r = stats['90'].redCards, node = {};
       if (Number.isFinite(y.H) && Number.isFinite(r.H)) node.H = y.H + r.H;
       if (Number.isFinite(y.A) && Number.isFinite(r.A)) node.A = y.A + r.A;
-      if (Number.isFinite(node.H) && Number.isFinite(node.A)) node.T = node.H + node.A;
+      if (metric !== 'possession' && Number.isFinite(node.H) && Number.isFinite(node.A)) node.T = node.H + node.A;
       if (Object.keys(node).length) stats['90'].cards = node;
     }
 
@@ -133,6 +133,7 @@ module.exports = async (req, res) => {
       stats['1H'] = halfSnapshot.stats;
       const secondHalf = {};
       Object.keys(ALIASES).forEach((metric) => {
+        if (metric === 'possession') return; // Percentages are not additive; a full-match percentage cannot be differenced.
         const current = stats['90'][metric] || {}, first = halfSnapshot.stats[metric] || {}, node = {};
         ['H', 'A'].forEach((side) => {
           if (Number.isFinite(current[side]) && Number.isFinite(first[side]) && current[side] >= first[side]) {
