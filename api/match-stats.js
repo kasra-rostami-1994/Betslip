@@ -98,10 +98,9 @@ module.exports = async (req, res) => {
     const statusType = status.type || {};
     const period = Number(status.period || 0);
     const clock = String(status.displayClock || '');
-    const detail = String(statusType.detail || statusType.shortDetail || statusType.name || '');
+    const detail = [statusType.detail, statusType.shortDetail, statusType.name].filter(Boolean).join(' ');
     const state = String(statusType.state || '');
-    const atHalfTime = state === 'in' && period === 1 &&
-      (/half[ -]?time|halftime/i.test(detail) || /^0:00(?:\.0)?$/.test(clock));
+    const atHalfTime = state === 'in' && period === 1 && /half[ -]?time|halftime|\bHT\b/i.test(detail);
 
     const headerTeams = competition && Array.isArray(competition.competitors) ? competition.competitors : [];
     const headerHome = headerTeams.find((team) => team.homeAway === 'home');
