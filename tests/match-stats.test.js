@@ -1,4 +1,6 @@
 'use strict';
+// Regression coverage for verified ESPN live and halftime statistics.
+
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { _internals: stats } = require('../api/match-stats');
