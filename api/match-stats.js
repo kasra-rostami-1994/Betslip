@@ -88,11 +88,11 @@ module.exports = async (req, res) => {
       stats['90'][metric] = node;
     });
     // A total is exposed only when both team values are present; never infer a missing side.
-    if (!stats['90'].cards && stats['90'].yellowCards && stats['90'].redCards) {
-      const y = stats['90'].yellowCards, r = stats['90'].redCards, node = {};
-      if (Number.isFinite(y.H) && Number.isFinite(r.H)) node.H = y.H + r.H;
-      if (Number.isFinite(y.A) && Number.isFinite(r.A)) node.A = y.A + r.A;
-      if (Number.isFinite(node.H) && Number.isFinite(node.A)) node.T = node.H + node.A;
+    if (stats['90'].yellowCards && stats['90'].redCards) {
+      const y = stats['90'].yellowCards, r = stats['90'].redCards, node = { ...(stats['90'].cards || {}) };
+      if (!Number.isFinite(node.H) && Number.isFinite(y.H) && Number.isFinite(r.H)) node.H = y.H + r.H;
+      if (!Number.isFinite(node.A) && Number.isFinite(y.A) && Number.isFinite(r.A)) node.A = y.A + r.A;
+      if (!Number.isFinite(node.T) && Number.isFinite(node.H) && Number.isFinite(node.A)) node.T = node.H + node.A;
       if (Object.keys(node).length) stats['90'].cards = node;
     }
 
