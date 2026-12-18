@@ -16,7 +16,9 @@ const ALIASES = {
   interceptions: ['interceptions', 'totalInterceptions'],
   yellowCards: ['yellowCards', 'yellow_card'],
   redCards: ['redCards', 'red_card'],
-  cards: ['totalCards', 'cards']
+  cards: ['totalCards', 'cards'],
+  bookingPoints: ['bookingPoints', 'bookingPts', 'disciplinaryPoints'],
+  throwIns: ['throwIns', 'throwInsWon', 'totalThrowIns']
 };
 
 function numeric(value) {
@@ -29,7 +31,7 @@ function teamStats(team) {
   const rows = Array.isArray(team.statistics) ? team.statistics : [];
   rows.forEach((row) => {
     const key = String(row.name || row.abbreviation || row.label || '').replace(/[^a-z]/gi, '').toLowerCase();
-    const value = numeric(row.displayValue ?? row.value ?? row.value);
+    const value = numeric(row.displayValue ?? row.value);
     if (value == null) return;
     result[key] = value;
   });
@@ -73,7 +75,7 @@ module.exports = async (req, res) => {
     Object.entries(ALIASES).forEach(([metric, aliases]) => {
       const h = findValue(H, aliases), a = findValue(A, aliases);
       if (h == null || a == null) return;
-      stats['90'][metric] = { H: h, A: a, T: h + a };
+      stats['90'][metric] = { H: h, A: a, T: metric === 'possession' ? 100 : h + a };
     });
     // Cards can be composed from yellow + red only when both values are present for both teams.
     if (!stats['90'].cards && stats['90'].yellowCards && stats['90'].redCards) {
