@@ -795,7 +795,7 @@ async function live(){
 const fold=s=>String(s == null ? '' : s).toLowerCase().replace(/æ/g,'ae').replace(/[øö]/g,'o').replace(/ß/g,'ss').replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ');
 const STOP=new Set('fc afc cf sc ac as fk sk bk if real club the city united cd rc ad us kaa krc rsc'.split(' '));
 const AL=[['crvena zvezda','red star'],['inter milan','internazionale'],['athletic bilbao','athletic club'],['olympiacos','olympiakos'],['ofk belgrade','ofk beograd'],['heart of midlothian','hearts'],['prague','praha'],['amedspor','amed sfk'],['goztepe','goztepe sk']];
-const TC={};const tk=s=>TC[s]||(TC[s]=(f=>{const aliases=AL.filter(([a,b])=>f.includes(a)||f.includes(b)).flatMap(([a,b])=>[a,b]);return [...new Set((f+' '+aliases.join(' ')).split(/\\s+/).filter(w=>w.length>2&&!STOP.has(w)))];})(fold(s)));
+const TC={};const tk=s=>TC[s]||(TC[s]=(f=>{const aliases=AL.filter(([a,b])=>f.includes(a)||f.includes(b)).flatMap(([a,b])=>[a,b]);return [...new Set((f+' '+aliases.join(' ')).split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)))];})(fold(s)));
 const same=(a,b)=>{if(a==null||b==null)return false;const x=tk(a),y=tk(b);return x.some(w=>y.some(v=>v==w||(w.length>4&&v.length>4&&w.slice(0,5)==v.slice(0,5))))};
 
 // ---------- ترکیب منابع (رأی‌گیری) ----------
