@@ -815,10 +815,13 @@ function cons0(l){
  sameFixture.forEach(e=>{const d=Math.abs(Date.parse(e.t)-kick);if(!bs[e.s]||d<bs[e.s].d)bs[e.s]={e,d}});
  const H=Object.values(bs).map(v=>v.e),g={};
  H.forEach(e=>(g[e.h+'-'+e.a]=g[e.h+'-'+e.a]||[]).push(e));
- const G=Object.values(g).sort((a,b)=>b.length-a.length||a[0].p-b[0].p),r=G[0][0];
+ const G=Object.values(g).sort((a,b)=>b.length-a.length||a[0].p-b[0].p);
+ const espn=H.find(e=>e.s==='espn'&&e.espnId);
+ // For a live fixture, use ESPN's event as the score/status anchor when available.
+ // A majority vote from stale or disagreeing providers must not turn a winning pick red.
+ const r=espn&&espn.st!=='pre'?espn:G[0][0];
  const fut=r.st=='post'&&r.t&&new Date(r.t)>Date.now()+6e4;
  const meta=k=>r[k]||(H.find(e=>e[k])||{})[k]||'';
- const espn=H.find(e=>e.s==='espn'&&e.espnId);
  return{h:r.h,a:r.a,st:fut?'pre':r.st,clk:r.pp?'تعویق/لغو':r.clk,min:r.min,t:r.t&&new Date(r.t),over:r.over,w:r.w,aet:r.aet,pp:r.pp,lg:r.lg||(H.find(e=>e.lg)||{}).lg,homeLogo:meta('homeLogo'),awayLogo:meta('awayLogo'),leagueLogo:meta('leagueLogo'),country:meta('country'),countryCode:meta('countryCode'),tournament:meta('tournament'),round:meta('round'),goals:r.goals,stats:espn&&espn.stats,periodGoals:espn&&espn.periodGoals,statsAt:espn&&espn.statsAt,espnMin:espn&&espn.min,espnPeriod:espn&&espn.period,espnStatusDetail:espn&&espn.statusDetail,espnOver:espn&&espn.over,ref:r.home+' – '+r.away,
   src:G.map(g=>[[...new Set(g.map(e=>SN[e.s]||e.s))].join('+'),g[0].h+'-'+g[0].a]),cf:G.length>1}}
 
@@ -1594,7 +1597,11 @@ const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
   if(/double chance/.test(market)){const parts=sel.replace(/\s*\([^)]*\)\s*$/,'').split(/\s+or\s+/i),team=parts.find(v=>!/draw/i.test(v))||'';return{code:fold(team)===fold(h)?'1X':fold(team)===fold(a)?'X2':/^draw/i.test(parts[0])?'X2':'1X',raw,period}}
   if(/result|match winner|1x2/.test(market)){const v=sel.replace(/\s*\([^)]*\)\s*$/,'').replace(/\s+win$/i,'').trim();return{code:/draw/i.test(v)?'X':fold(v)===fold(h)?'1':'2',raw,period}}
   const defs=[['booking\\s*pts|booking points','bookingPoints'],['yellow cards?','yellowCards'],['red cards?','redCards'],['cards?','cards'],['corners?','corners'],['goals?','goals'],['shots? on target','shotsOnTarget'],['shots? off target','shotsOffTarget'],['blocked shots?','blockedShots'],['shots?','shots'],['offsides?','offsides'],['fouls?','fouls'],['saves?','saves'],['possession','possession'],['passes?','passes'],['tackles?','tackles'],['interceptions?','interceptions'],['throw[- ]ins?','throwIns']];
-  const d=defs.find(v=>new RegExp(v[0],'i').test(market)),line=sel.match(/\b(over|under)\s+([\d.]+)/i);if(d&&line){let side='T';if(/^team\b/.test(market)){const t=sel.replace(/\s+(over|under)\s+[\d.]+.*$/i,'').trim();side=fold(t)===fold(h)?'H':fold(t)===fold(a)?'A':'E'}return{code:'M:'+period+':'+d[1]+':'+side+':'+(line[1].toLowerCase()==='over'?'O':'U')+':'+line[2],raw,period}}return{code:'RAW:'+encodeURIComponent(raw),raw,period}}
+  const d=defs.find(v=>new RegExp(v[0],'i').test(market)),line=sel.match(/\b(over|under)\s+([\d.]+)/i);if(d&&line){let key=d[1],threshold=Number(line[2]);
+   // Sportsbet card markets use low single-digit thresholds for card counts,
+   // while two-digit thresholds (e.g. 29.5) represent booking points.
+   if(key==='cards'&&threshold>=10)key='bookingPoints';
+   let side='T';if(/^team\b/.test(market)){const t=sel.replace(/\s+(over|under)\s+[\d.]+.*$/i,'').trim();side=fold(t)===fold(h)?'H':fold(t)===fold(a)?'A':'E'}return{code:'M:'+period+':'+key+':'+side+':'+(line[1].toLowerCase()==='over'?'O':'U')+':'+line[2],raw,period}}return{code:'RAW:'+encodeURIComponent(raw),raw,period}}
  function parseBuilderBlock(t){const lines=t.split(/\r?\n/).map(v=>v.trim().replace(/^[*•]\s*/,'')).filter(Boolean),groups=[];let pending=[];const isMarket=v=>/^svg/i.test(v)||/^(double chance|result|match winner|total|team)\b/i.test(v);
   lines.forEach(v=>{if(isMarket(v)){pending.push(v);return}if(pending.length&&v.includes(' - ')&&!/^(odds|stake|potential win|cash out)\b/i.test(v)){const i=v.indexOf(' - '),h=v.slice(0,i).trim(),a=v.slice(i+3).trim();if(h&&a){const selections=pending.map(q=>bm(q,h,a));groups.push({home:h,away:a,pick:selections.map(q=>q.code).join('&'),odds:1,builder:true,builderSelections:selections});pending=[]}}});if(!groups.length)return null;
   const amount=label=>{const i=lines.findIndex(v=>new RegExp('^'+label+'\\b','i').test(v));if(i<0)return NaN;for(let j=i+1;j<lines.length;j++){if(/^(odds|stake|potential win|cash out)\b/i.test(lines[j]))return NaN;if(/^[\d,]+(?:\.\d+)?$/.test(lines[j]))return num(lines[j])}return NaN};
