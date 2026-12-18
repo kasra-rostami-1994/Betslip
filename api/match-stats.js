@@ -105,12 +105,9 @@ module.exports = async (req, res) => {
     const teams = payload.boxscore && payload.boxscore.teams || [];
     const home = teams.find((team) => team.homeAway === 'home');
     const away = teams.find((team) => team.homeAway === 'away');
-    if (!home || !away) {
-      const empty = { provider: 'espn', event, available: false, reason: 'ESPN summary has no team boxscore statistics', stats: {} };
-      try { await kv(['SET', cacheKey, JSON.stringify(empty), 'EX', '30']); } catch (_) {}
-      return res.status(200).json(empty);
-    }
-    const H = teamStats(home), A = teamStats(away), stats = { '90': {} };
+    // Keep processing the competition header even when ESPN omits the boxscore.
+    // This still allows verified halftime score snapshots; missing boxscore metrics stay absent.
+    const H = home ? teamStats(home) : {}, A = away ? teamStats(away) : {}, stats = { '90': {} };
     Object.entries(ALIASES).forEach(([metric, aliases]) => {
       const h = findValue(H, aliases), a = findValue(A, aliases);
       if (h == null || a == null) return;
@@ -152,6 +149,7 @@ module.exports = async (req, res) => {
       provider: 'espn', event, available: Object.keys(stats['90']).length > 0 || Object.keys(stats['1H'] || {}).length > 0 || Object.keys(stats['2H'] || {}).length > 0,
       stats, updatedAt: Date.now(),
       missing: Object.keys(ALIASES).filter((metric) => !stats['90'][metric]),
+      reason: !home || !away ? 'ESPN summary has no team boxscore statistics' : undefined,
       periods: { firstHalf: !!stats['1H'], secondHalf: !!stats['2H'], halftimeSnapshotAt: halftimeSnapshot && halftimeSnapshot.capturedAt || null }
     };
     try { await kv(['SET', cacheKey, JSON.stringify(result), 'EX', '15']); } catch (_) {}
