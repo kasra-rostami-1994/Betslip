@@ -784,7 +784,15 @@ async function live(){
    const statTargets=[];
    builderLegs.forEach(l=>{const mappedTimes=Array.isArray(l.map)?l.map.map(m=>Date.parse(m.t)).filter(Number.isFinite):[];const e=findEspnForLeg(l,mappedTimes[0]);if(e&&(!e.statsAt||Date.now()-e.statsAt>45000)&&!statTargets.some(x=>x.espnId===e.espnId))statTargets.push(e)});
    await Promise.all(statTargets.slice(0,8).map(async e=>{
-    try{const r=await fetch(BASE+'/api/match-stats?event='+encodeURIComponent(e.espnId)+'&league='+encodeURIComponent(e.espnLeague));if(!r.ok)return;const data=await r.json();if(data&&data.stats)e.stats=data.stats;else e.stats={};if(data&&data.periodGoals&&Object.keys(data.periodGoals).length)e.periodGoals={...(e.periodGoals||{}),...data.periodGoals};e.statsProvider='espn';e.statsAt=Date.now();}
+    try{const r=await fetch(BASE+'/api/match-stats?event='+encodeURIComponent(e.espnId)+'&league='+encodeURIComponent(e.espnLeague));if(!r.ok)return;const data=await r.json();if(data&&data.stats)e.stats=data.stats;else e.stats={};if(data&&data.periodGoals&&Object.keys(data.periodGoals).length)e.periodGoals={...(e.periodGoals||{}),...data.periodGoals};e.statsProvider='espn';e.statsAt=Date.now();
+     // Attach the fetched ESPN snapshot to each matching Bet Builder leg itself.
+     // This avoids relying on the score-source mapping when the stats provider is ESPN.
+     builderLegs.filter(l=>espnDirection(l,e)!==0).forEach(l=>{
+      const flip=espnDirection(l,e)<0;
+      l.stats=orientStats(e.stats,flip);
+      l.periodGoals=swapPairIf(e.periodGoals,flip);
+      l.statsAt=e.statsAt;
+     });}
     catch(_){}
    }));
    const nm=unmatched();if(nm&&!needMore){needMore=1;return live()}needMore=nm?1:0}
@@ -1577,7 +1585,9 @@ const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
   const x=c0(l);if(!x)return x;
   const source=LV.find(e=>mt(l,e)&&((e.stats&&typeof e.stats==='object')||(e.statistics&&typeof e.statistics==='object')||(e.matchStats&&typeof e.matchStats==='object')));
   const liveStats=source&&(source.stats||source.statistics||source.matchStats);
-  return Object.assign({},x,{stats:l.stats||liveStats||x.stats||{}});
+  const legStats=l.stats&&Object.keys(l.stats).length?l.stats:null;
+  const resolvedStats=legStats||liveStats||x.stats||{};
+  return Object.assign({},x,{stats:resolvedStats,periodGoals:l.periodGoals||x.periodGoals||{}});
  };
  const e1=ev1;
  ev1=function(p,x){
