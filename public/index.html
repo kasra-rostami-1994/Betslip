@@ -1587,7 +1587,7 @@ const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
   D.bets.filter(b=>!b.arch).forEach(b=>b.legs.filter(l=>l.builder).forEach(l=>{
    const mark='data-gb="'+b.id+'"',at=h.indexOf(mark);if(at<0)return;
    const rowStart=h.lastIndexOf('<div class="leg"',at);
-   const pkStart=h.lastIndexOf('<div class="pk">',at),pkEnd=pkStart>=0?h.indexOf('</div>',pkStart):-1;
+   const pkStart=h.indexOf('<div class="pk">',at),pkEnd=pkStart>=0?h.indexOf('</div>',pkStart):-1;
    if(pkStart>=0&&pkEnd>=0)h=h.slice(0,pkStart)+builderRows(l,cons(l))+h.slice(pkEnd+6);
    if(rowStart>=0)h=h.slice(0,rowStart)+h.slice(rowStart).replace('class="leg"','class="leg builder-leg"');
    const st=h.lastIndexOf('<section class="bet',rowStart);
