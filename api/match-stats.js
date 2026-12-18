@@ -122,7 +122,7 @@ module.exports = async (req, res) => {
       const saved = await kv(['GET', snapshotKey]);
       if (saved) halfSnapshot = typeof saved === 'string' ? JSON.parse(saved) : saved;
     } catch (_) {}
-    if (atHalfTime && !halfSnapshot) {
+    if (atHalfTime && !halfSnapshot && Object.keys(stats['90']).length > 0) {
       const snapshot = { stats: stats['90'], capturedAt: Date.now(), period, clock, detail };
       try {
         await kv(['SET', snapshotKey, JSON.stringify(snapshot), 'EX', '259200', 'NX']);
