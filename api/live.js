@@ -7,11 +7,24 @@ const LEAGUES = ['tur.1','tur.2','cze.1','cze.2','bel.1','ned.1','ned.2','por.1'
 const espnEv = (e) => {
   const comp = e.competitions[0], c = comp.competitors, H = c.find((x) => x.homeAway == 'home'), A = c.find((x) => x.homeAway == 'away'), S = e.status;
   const nm0 = S.type.name || '', bad = /POSTPON|CANCEL|ABANDON|FORFEIT/i.test(nm0) || (S.type.state == 'post' && S.type.completed === false), ext = !bad && (S.period > 2 || /AET|PEN|EXTRA/i.test(nm0));
-  const reg = (x) => (x.linescores || []).slice(0, 2).reduce((p, y) => p + (+y.value || 0), 0);
-  const use = ext && (H.linescores || []).length >= 2;
+  const lineValue = (team, index) => {
+    const row = (team.linescores || [])[index];
+    const value = row && Number(row.value ?? row.displayValue);
+    return Number.isFinite(value) && value >= 0 ? value : null;
+  };
+  const reg = (x) => [lineValue(x, 0), lineValue(x, 1)].every(Number.isFinite)
+    ? lineValue(x, 0) + lineValue(x, 1) : null;
+  const use = ext && reg(H) != null && reg(A) != null;
+  const periodGoals = {};
+  [['1H', 0], ['2H', 1]].forEach(([key, index]) => {
+    const h = lineValue(H, index), a = lineValue(A, index);
+    if (h != null && a != null) periodGoals[key] = { H: h, A: a, T: h + a };
+  });
   const goals = (comp.details || []).filter((d) => d.scoringPlay).map((d) => ({ m: (d.clock && d.clock.displayValue) || '', n: (d.athletesInvolved && d.athletesInvolved[0] && d.athletesInvolved[0].displayName) || '', f: d.ownGoal ? 'OG' : d.penaltyKick ? 'P' : '' }));
   const league = (e.leagues && e.leagues[0]) || {}; const country = league.country || {}; const seasonSlug = e.season && e.season.slug || ''; const leagueName = seasonSlug.replace(/^\d{4}-\d{2}-/, '').replace(/-/g, ' ').replace(/\b\w/g, x => x.toUpperCase()) || league.name || comp.name || ''; const stageName = /league phase|final stage|playoff|round|group|quarter|semi|final/i.test(league.name || '') ? league.name : ''; 
-  return { espnId: String(e.id || ''), espnLeague: e._espnLeague || (league.slug || ''), home: H.team.displayName, away: A.team.displayName, homeLogo: H.team.logo || (H.team.logos && H.team.logos[0] && H.team.logos[0].href) || '', awayLogo: A.team.logo || (A.team.logos && A.team.logos[0] && A.team.logos[0].href) || '', leagueLogo: (league.logos && league.logos[0] && league.logos[0].href) || '', country: country.name || league.countryName || '', countryCode: country.abbreviation || country.code || '', lg: leagueName, tournament: comp.notes && comp.notes[0] && comp.notes[0].headline || '', round: stageName, t: e.date, st: bad ? 'pre' : S.type.state, h: use ? reg(H) : +H.score || 0, a: use ? reg(A) : +A.score || 0, clk: bad ? nm0.replace('STATUS_', '') : S.type.shortDetail, pp: bad ? 1 : 0, min: parseInt(S.displayClock) || 0, over: ext ? 1 : 0, aet: ext && S.type.state == 'post' ? 1 : 0, w: H.winner ? 1 : A.winner ? 2 : 0, goals };
+  const clockMinute = parseInt(S.displayClock, 10) || 0;
+  const absoluteMinute = S.period >= 3 ? 90 + clockMinute : S.period === 2 && clockMinute < 45 ? 45 + clockMinute : clockMinute;
+  return { espnId: String(e.id || ''), espnLeague: e._espnLeague || (league.slug || ''), home: H.team.displayName, away: A.team.displayName, homeLogo: H.team.logo || (H.team.logos && H.team.logos[0] && H.team.logos[0].href) || '', awayLogo: A.team.logo || (A.team.logos && A.team.logos[0] && A.team.logos[0].href) || '', leagueLogo: (league.logos && league.logos[0] && league.logos[0].href) || '', country: country.name || league.countryName || '', countryCode: country.abbreviation || country.code || '', lg: leagueName, tournament: comp.notes && comp.notes[0] && comp.notes[0].headline || '', round: stageName, t: e.date, st: bad ? 'pre' : S.type.state, h: use ? reg(H) : +H.score || 0, a: use ? reg(A) : +A.score || 0, clk: bad ? nm0.replace('STATUS_', '') : S.type.shortDetail, pp: bad ? 1 : 0, min: absoluteMinute, periodGoals, over: ext ? 1 : 0, aet: ext && S.type.state == 'post' ? 1 : 0, w: H.winner ? 1 : A.winner ? 2 : 0, goals };
 };
 module.exports = async (q, s) => {
   // Keep a useful recent-results window as well as upcoming fixtures.
