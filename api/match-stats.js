@@ -87,13 +87,22 @@ module.exports = async (req, res) => {
       if (h != null && a != null && metric !== 'possession') node.T = h + a;
       stats['90'][metric] = node;
     });
-    // A total is exposed only when both team values are present; never infer a missing side.
-    if (stats['90'].yellowCards && stats['90'].redCards) {
-      const y = stats['90'].yellowCards, r = stats['90'].redCards, node = { ...(stats['90'].cards || {}) };
-      if (!Number.isFinite(node.H) && Number.isFinite(y.H) && Number.isFinite(r.H)) node.H = y.H + r.H;
-      if (!Number.isFinite(node.A) && Number.isFinite(y.A) && Number.isFinite(r.A)) node.A = y.A + r.A;
-      if (!Number.isFinite(node.T) && Number.isFinite(node.H) && Number.isFinite(node.A)) node.T = node.H + node.A;
-      if (Object.keys(node).length) stats['90'].cards = node;
+    // Sportsbet supports both card counts (yellow=1, red=2) and booking points
+    // (yellow=10, red=20). Derive both from ESPN's per-team yellow/red card counts.
+    const yellow = stats['90'].yellowCards, red = stats['90'].redCards;
+    if (yellow || red) {
+      const counts = {}, points = {};
+      ['H', 'A'].forEach((side) => {
+        const y = yellow && yellow[side], r = red && red[side];
+        if (Number.isFinite(y) && Number.isFinite(r)) {
+          counts[side] = y + 2 * r;
+          points[side] = y * 10 + r * 20;
+        }
+      });
+      if (Number.isFinite(counts.H) && Number.isFinite(counts.A)) counts.T = counts.H + counts.A;
+      if (Number.isFinite(points.H) && Number.isFinite(points.A)) points.T = points.H + points.A;
+      if (Object.keys(counts).length) stats['90'].cards = counts;
+      if (Object.keys(points).length) stats['90'].bookingPoints = points;
     }
 
     const competition = payload.header && Array.isArray(payload.header.competitions)
@@ -106,6 +115,11 @@ module.exports = async (req, res) => {
     const detail = [statusType.detail, statusType.shortDetail, statusType.name].filter(Boolean).join(' ');
     const state = String(statusType.state || '');
     const atHalfTime = state !== 'pre' && period === 1 && /half[ -]?time|halftime|\bHT\b/i.test(detail);
+    // During the first half, ESPN's live boxscore is already the current 1H total.
+    // Do not wait for the halftime snapshot to make first-half markets evaluable.
+    if (period === 1 && state === 'in' && !atHalfTime && Object.keys(stats['90']).length) {
+      stats['1H'] = stats['90'];
+    }
 
     const headerTeams = competition && Array.isArray(competition.competitors) ? competition.competitors : [];
     const headerHome = headerTeams.find((team) => team.homeAway === 'home');
