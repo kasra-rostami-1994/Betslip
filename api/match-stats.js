@@ -31,7 +31,7 @@ function teamStats(team) {
   const rows = Array.isArray(team.statistics) ? team.statistics : [];
   rows.forEach((row) => {
     const key = String(row.name || row.abbreviation || row.label || '').replace(/[^a-z]/gi, '').toLowerCase();
-    const value = numeric(row.displayValue ?? row.value ?? row.value);
+    const value = numeric(row.displayValue ?? row.value);
     if (value == null) return;
     result[key] = value;
   });
