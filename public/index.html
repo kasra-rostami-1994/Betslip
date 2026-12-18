@@ -1562,7 +1562,7 @@ const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
  const statusLabel=c=>({g:'محقق‌شده',b:'در مسیر درست',o:'در معرض خطر',r:'از دست رفته',n:'داده موجود نیست'}[c]||'نامشخص');
  const builderStat=(code,x)=>{
   const m=String(code||'').match(/^M:(90|1H|2H):([A-Za-z]+):(T|H|A|E):[OU]:[\d.]+$/);
-  if(!m||!x)return'';
+  if(!m||!x||x.st==='pre')return'';
   const period=m[1],key=K[m[2].toUpperCase()]||m[2],side=m[3];
   let node=null;
   if(key==='goals'){
