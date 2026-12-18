@@ -794,7 +794,7 @@ async function live(){
 // ---------- تطبیق نام تیم ----------
 const fold=s=>String(s == null ? '' : s).toLowerCase().replace(/æ/g,'ae').replace(/[øö]/g,'o').replace(/ß/g,'ss').replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ');
 const STOP=new Set('fc afc cf sc ac as fk sk bk if real club the city united cd rc ad us kaa krc rsc'.split(' '));
-const AL=[['crvena zvezda','red star'],['inter milan','internazionale'],['athletic bilbao','athletic club'],['olympiacos','olympiakos'],['ofk belgrade','ofk beograd'],['heart of midlothian','hearts'],['prague','praha'],['amedspor','amed sfk'],['goztepe','goztepe sk']];
+const AL=[['crvena zvezda','red star'],['inter milan','internazionale'],['athletic bilbao','athletic club'],['olympiacos','olympiakos'],['ofk belgrade','ofk beograd'],['heart of midlothian','hearts'],['prague','praha'],['amedspor','amed sfk'],['amedspor','amed sportif faaliyetler'],['goztepe','goztepe sk'],['goztepe izmir','goztepe sk']];
 const TC={};const tk=s=>TC[s]||(TC[s]=(f=>{const aliases=AL.filter(([a,b])=>f.includes(a)||f.includes(b)).flatMap(([a,b])=>[a,b]);return [...new Set((f+' '+aliases.join(' ')).split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)))];})(fold(s)));
 const same=(a,b)=>{if(a==null||b==null)return false;const x=tk(a),y=tk(b);return x.some(w=>y.some(v=>v==w||(w.length>4&&v.length>4&&w.slice(0,5)==v.slice(0,5))))};
 
@@ -854,8 +854,16 @@ const findEspnForLeg=(l,referenceTime)=>{
  const mapTime=maps.map(m=>Date.parse(m.t)).find(Number.isFinite);
  const target=Number.isFinite(referenceTime)?referenceTime:(Number.isFinite(mapTime)?mapTime:Date.now());
  const candidates=LV.filter(e=>e&&e.s==='espn'&&e.espnId&&e.espnLeague&&espnDirection(l,e)!==0&&Number.isFinite(Date.parse(e.t)));
- candidates.sort((a,b)=>Math.abs(Date.parse(a.t)-target)-Math.abs(Date.parse(b.t)-target));
- return candidates.length&&Math.abs(Date.parse(candidates[0].t)-target)<=6*36e5?candidates[0]:null;
+ candidates.sort((a,b)=>{
+  const liveBias=(b.st==='in'?1:0)-(a.st==='in'?1:0);
+  return liveBias||Math.abs(Date.parse(a.t)-target)-Math.abs(Date.parse(b.t)-target);
+ });
+ if(!candidates.length)return null;
+ // A single live ESPN fixture with the exact team pair is a safer match than
+ // rejecting it because another provider reports a shifted kickoff timestamp.
+ const live=candidates.filter(e=>e.st==='in');
+ if(live.length===1)return live[0];
+ return Math.abs(Date.parse(candidates[0].t)-target)<=6*36e5?candidates[0]:null;
 };
 const CC=new Map();const cons=l=>{if(!CC.has(l))CC.set(l,cons0(l));return CC.get(l)};
 function cons0(l){
