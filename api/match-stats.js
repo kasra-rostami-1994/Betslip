@@ -52,9 +52,14 @@ module.exports = async (req, res) => {
   }
   const cacheKey = 'betslip:espn:stats:v2:' + league + ':' + event;
   const snapshotKey = 'betslip:espn:stats:ht:v1:' + league + ':' + event;
+  let cachedResult = null;
   try {
     const cached = await kv(['GET', cacheKey]);
-    if (cached) return res.status(200).json(JSON.parse(cached));
+    if (cached) cachedResult = JSON.parse(cached);
+    // Live fixtures must be refreshed so a halftime boundary cannot be hidden by a short cache hit.
+    if (cachedResult && (!cachedResult.periodStatus || cachedResult.periodStatus.state !== 'in')) {
+      return res.status(200).json(cachedResult);
+    }
   } catch (_) {}
   try {
     const url = 'https://site.api.espn.com/apis/site/v2/sports/soccer/' + encodeURIComponent(league) + '/summary?event=' + encodeURIComponent(event);
@@ -160,6 +165,7 @@ module.exports = async (req, res) => {
     try { await kv(['SET', cacheKey, JSON.stringify(result), 'EX', '15']); } catch (_) {}
     return res.status(200).json(result);
   } catch (error) {
+    if (cachedResult) return res.status(200).json({ ...cachedResult, stale: true, refreshError: String(error.message || 'ESPN statistics unavailable') });
     return res.status(502).json({ provider: 'espn', event, available: false, error: String(error.message || 'ESPN statistics unavailable'), stats: {} });
   }
 };
