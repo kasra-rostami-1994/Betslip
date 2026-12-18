@@ -784,7 +784,7 @@ async function live(){
    const statTargets=[];
    builderLegs.forEach(l=>{const e=LV.find(x=>mt(l,x)&&x.espnId&&x.espnLeague);if(e&&(!e.statsAt||Date.now()-e.statsAt>45000)&&!statTargets.some(x=>x.espnId===e.espnId))statTargets.push(e)});
    await Promise.all(statTargets.slice(0,8).map(async e=>{
-    try{const r=await fetch(BASE+'/api/match-stats?event='+encodeURIComponent(e.espnId)+'&league='+encodeURIComponent(e.espnLeague));if(!r.ok)return;const data=await r.json();if(data&&data.stats)e.stats=data.stats;else e.stats={};if(data&&data.periodGoals)e.periodGoals=data.periodGoals;e.statsProvider='espn';e.statsAt=Date.now();}
+    try{const r=await fetch(BASE+'/api/match-stats?event='+encodeURIComponent(e.espnId)+'&league='+encodeURIComponent(e.espnLeague));if(!r.ok)return;const data=await r.json();if(data&&data.stats)e.stats=data.stats;else e.stats={};if(data&&data.periodGoals&&Object.keys(data.periodGoals).length)e.periodGoals={...(e.periodGoals||{}),...data.periodGoals};e.statsProvider='espn';e.statsAt=Date.now();}
     catch(_){}
    }));
    const nm=unmatched();if(nm&&!needMore){needMore=1;return live()}needMore=nm?1:0}
