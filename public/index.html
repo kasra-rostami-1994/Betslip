@@ -1517,6 +1517,7 @@ const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
   if(!m)return p.indexOf('RAW:')===0?['n',0]:e1(p,x);
   const period=m[1],k=K[m[2].toUpperCase()]||m[2],side=m[3],over=m[4]==='O',line=+m[5];
   if(!x)return['n',0];
+  if(period==='2H'&&Number(x.espnPeriod||0)<2&&x.st!=='post')return['n',0];
   let values=null;
   if(k==='goals'){
    if(period==='90'&&x.h!=null&&x.a!=null&&Number.isFinite(Number(x.h))&&Number.isFinite(Number(x.a)))values={H:Number(x.h),A:Number(x.a),T:Number(x.h)+Number(x.a)};
@@ -1563,7 +1564,8 @@ const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
  const builderStat=(code,x)=>{
   const m=String(code||'').match(/^M:(90|1H|2H):([A-Za-z]+):(T|H|A|E):[OU]:[\d.]+$/);
   if(!m||!x||x.st==='pre')return'';
-  const period=m[1],key=K[m[2].toUpperCase()]||m[2],side=m[3];
+  const period=m[1];if(period==='2H'&&Number(x.espnPeriod||0)<2&&x.st!=='post')return'';
+  const key=K[m[2].toUpperCase()]||m[2],side=m[3];
   let node=null;
   if(key==='goals'){
    if(period==='90'&&x.h!=null&&x.a!=null&&Number.isFinite(Number(x.h))&&Number.isFinite(Number(x.a)))node={H:Number(x.h),A:Number(x.a),T:Number(x.h)+Number(x.a)};
