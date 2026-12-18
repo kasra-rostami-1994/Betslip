@@ -842,8 +842,9 @@ const orientStats=(stats,flip)=>{
 };
 const findEspnForLeg=(l,referenceTime)=>{
  const target=Number.isFinite(referenceTime)?referenceTime:(Array.isArray(l.map)?(l.map.map(m=>Date.parse(m.t)).find(Number.isFinite)||Date.now()):Date.now());
- return LV.filter(e=>e&&e.s==='espn'&&e.espnId&&e.espnLeague&&teamDirection(l,e)!==0)
-  .sort((a,b)=>Math.abs(Date.parse(a.t)-target)-Math.abs(Date.parse(b.t)-target))[0]||null;
+ const candidates=LV.filter(e=>e&&e.s==='espn'&&e.espnId&&e.espnLeague&&teamDirection(l,e)!==0&&Number.isFinite(Date.parse(e.t)));
+ candidates.sort((a,b)=>Math.abs(Date.parse(a.t)-target)-Math.abs(Date.parse(b.t)-target));
+ return candidates.length&&Math.abs(Date.parse(candidates[0].t)-target)<=6*36e5?candidates[0]:null;
 };
 const CC=new Map();const cons=l=>{if(!CC.has(l))CC.set(l,cons0(l));return CC.get(l)};
 function cons0(l){
@@ -863,7 +864,7 @@ function cons0(l){
  const espnFlip=!!espn&&teamDirection(l,espn)<0;
  // For a live fixture, use ESPN's event as the score/status anchor when available.
  // A majority vote from stale or disagreeing providers must not turn a winning pick red.
- const r=espn&&espn.st!=='pre'?espn:G[0][0];
+ const r=espn&&espn.st!=='pre'?orientEvent(l,espn):G[0][0];
  const fut=r.st=='post'&&r.t&&new Date(r.t)>Date.now()+6e4;
  const meta=k=>r[k]||(H.find(e=>e[k])||{})[k]||'';
  return{h:r.h,a:r.a,st:fut?'pre':r.st,clk:r.pp?'تعویق/لغو':r.clk,min:r.min,t:r.t&&new Date(r.t),over:r.over,w:r.w,aet:r.aet,pp:r.pp,lg:r.lg||(H.find(e=>e.lg)||{}).lg,homeLogo:meta('homeLogo'),awayLogo:meta('awayLogo'),leagueLogo:meta('leagueLogo'),country:meta('country'),countryCode:meta('countryCode'),tournament:meta('tournament'),round:meta('round'),goals:r.goals,stats:espn&&orientStats(espn.stats,espnFlip),periodGoals:espn&&swapPairIf(espn.periodGoals,espnFlip),statsAt:espn&&espn.statsAt,espnMin:espn&&espn.min,espnPeriod:espn&&espn.period,espnStatusDetail:espn&&espn.statusDetail,espnOver:espn&&espn.over,ref:r.home+' – '+r.away,
