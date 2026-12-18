@@ -87,7 +87,7 @@ module.exports = async (req, res) => {
       const y = stats['90'].yellowCards, r = stats['90'].redCards, node = {};
       if (Number.isFinite(y.H) && Number.isFinite(r.H)) node.H = y.H + r.H;
       if (Number.isFinite(y.A) && Number.isFinite(r.A)) node.A = y.A + r.A;
-      if (metric !== 'possession' && Number.isFinite(node.H) && Number.isFinite(node.A)) node.T = node.H + node.A;
+      if (Number.isFinite(node.H) && Number.isFinite(node.A)) node.T = node.H + node.A;
       if (Object.keys(node).length) stats['90'].cards = node;
     }
 
