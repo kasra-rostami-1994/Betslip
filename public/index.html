@@ -794,8 +794,8 @@ async function live(){
 // ---------- تطبیق نام تیم ----------
 const fold=s=>String(s == null ? '' : s).toLowerCase().replace(/æ/g,'ae').replace(/[øö]/g,'o').replace(/ß/g,'ss').replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ');
 const STOP=new Set('fc afc cf sc ac as fk sk bk if real club the city united cd rc ad us kaa krc rsc'.split(' '));
-const AL=[['crvena zvezda','red star'],['inter milan','internazionale'],['athletic bilbao','athletic club'],['olympiacos','olympiakos'],['ofk belgrade','ofk beograd'],['heart of midlothian','hearts'],['prague','praha']];
-const TC={};const tk=s=>TC[s]||(TC[s]=(f=>(f+' '+AL.filter(a=>f.includes(a[0])).map(a=>a[1]).join(' ')).split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)))(fold(s)));
+const AL=[['crvena zvezda','red star'],['inter milan','internazionale'],['athletic bilbao','athletic club'],['olympiacos','olympiakos'],['ofk belgrade','ofk beograd'],['heart of midlothian','hearts'],['prague','praha'],['amedspor','amed sfk'],['goztepe','goztepe sk']];
+const TC={};const tk=s=>TC[s]||(TC[s]=(f=>{const aliases=AL.filter(([a,b])=>f.includes(a)||f.includes(b)).flatMap(([a,b])=>[a,b]);return [...new Set((f+' '+aliases.join(' ')).split(/\\s+/).filter(w=>w.length>2&&!STOP.has(w)))];})(fold(s)));
 const same=(a,b)=>{if(a==null||b==null)return false;const x=tk(a),y=tk(b);return x.some(w=>y.some(v=>v==w||(w.length>4&&v.length>4&&w.slice(0,5)==v.slice(0,5))))};
 
 // ---------- ترکیب منابع (رأی‌گیری) ----------
@@ -840,9 +840,20 @@ const orientStats=(stats,flip)=>{
  });
  return out;
 };
+const espnDirection=(l,e)=>{
+ const direct=teamDirection(l,e);if(direct)return direct;
+ const maps=Array.isArray(l&&l.map)?l.map:[];
+ const mapped=maps.find(m=>m&&m.s==='espn'&&(!m.t||!Number.isFinite(Date.parse(m.t))||Math.abs(Date.parse(m.t)-Date.parse(e.t))<=6*36e5)&&((m.h===e.home&&m.a===e.away)||(m.h===e.away&&m.a===e.home)));
+ if(!mapped)return 0;
+ if(same(l.home,mapped.h)&&same(l.away,mapped.a))return 1;
+ if(same(l.home,mapped.a)&&same(l.away,mapped.h))return -1;
+ return 0;
+};
 const findEspnForLeg=(l,referenceTime)=>{
- const target=Number.isFinite(referenceTime)?referenceTime:(Array.isArray(l.map)?(l.map.map(m=>Date.parse(m.t)).find(Number.isFinite)||Date.now()):Date.now());
- const candidates=LV.filter(e=>e&&e.s==='espn'&&e.espnId&&e.espnLeague&&teamDirection(l,e)!==0&&Number.isFinite(Date.parse(e.t)));
+ const maps=Array.isArray(l&&l.map)?l.map:[];
+ const mapTime=maps.map(m=>Date.parse(m.t)).find(Number.isFinite);
+ const target=Number.isFinite(referenceTime)?referenceTime:(Number.isFinite(mapTime)?mapTime:Date.now());
+ const candidates=LV.filter(e=>e&&e.s==='espn'&&e.espnId&&e.espnLeague&&espnDirection(l,e)!==0&&Number.isFinite(Date.parse(e.t)));
  candidates.sort((a,b)=>Math.abs(Date.parse(a.t)-target)-Math.abs(Date.parse(b.t)-target));
  return candidates.length&&Math.abs(Date.parse(candidates[0].t)-target)<=6*36e5?candidates[0]:null;
 };
@@ -861,7 +872,7 @@ function cons0(l){
  H.forEach(e=>(g[e.h+'-'+e.a]=g[e.h+'-'+e.a]||[]).push(e));
  const G=Object.values(g).sort((a,b)=>b.length-a.length||a[0].p-b[0].p);
  const espnStats=findEspnForLeg(l,kick);
- const espnFlip=!!espnStats&&teamDirection(l,espnStats)<0;
+ const espnFlip=!!espnStats&&espnDirection(l,espnStats)<0;
  // Keep the user's manually selected score sources authoritative; ESPN is a
  // separate statistics lookup unless ESPN itself is among the selected feeds.
  const scoreEspn=H.find(e=>e.s==='espn'&&e.espnId);
@@ -1640,14 +1651,14 @@ const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
  const fa=$('#fadd').onclick;$('#fadd').onclick=function(){const c=fc.value;if(c.startsWith('MC:')){const p=mkStat(c.slice(3),$('#fv').value);if(!p){$('#hint').textContent='Format: 90:T:O:10.5 or 1H:H:U:4.5';return}CUR.push(p);$('#fv').value='';flist();return}fa()};
  const ff=flist;flist=function(){ff();$('#fcur').textContent=$('#fcur').textContent.replace(/M:(?:90|1H|2H):[A-Za-z]+:(?:T|H|A|E):[OU]:[\d.]+/g,ml);$('#flist').innerHTML=$('#flist').innerHTML.replace(/M:(?:90|1H|2H):[A-Za-z]+:(?:T|H|A|E):[OU]:[\d.]+/g,ml)};
  function bm(raw,h,a){const i=raw.indexOf(' - ');if(i<0)return{code:'RAW:'+encodeURIComponent(raw),raw,period:'90'};const market=raw.slice(0,i).replace(/^svg/i,'').trim().toLowerCase(),sel=raw.slice(i+3).trim(),period=/1st half|first half|\(1h\)/i.test(raw)?'1H':/2nd half|second half|\(2h\)/i.test(raw)?'2H':'90';
-  if(/double chance/.test(market)){const parts=sel.replace(/\s*\([^)]*\)\s*$/,'').split(/\s+or\s+/i),team=parts.find(v=>!/draw/i.test(v))||'';return{code:fold(team)===fold(h)?'1X':fold(team)===fold(a)?'X2':/^draw/i.test(parts[0])?'X2':'1X',raw,period}}
-  if(/result|match winner|1x2/.test(market)){const v=sel.replace(/\s*\([^)]*\)\s*$/,'').replace(/\s+win$/i,'').trim();return{code:/draw/i.test(v)?'X':fold(v)===fold(h)?'1':'2',raw,period}}
+  if(/double chance/.test(market)){const parts=sel.replace(/\s*\([^)]*\)\s*$/,'').split(/\s+or\s+/i),team=parts.find(v=>!/draw/i.test(v))||'';return{code:same(team,h)?'1X':same(team,a)?'X2':/^draw/i.test(parts[0])?'X2':'RAW:'+encodeURIComponent(raw),raw,period}}
+  if(/result|match winner|1x2/.test(market)){const v=sel.replace(/\s*\([^)]*\)\s*$/,'').replace(/\s+win$/i,'').trim();return{code:/draw/i.test(v)?'X':same(v,h)?'1':same(v,a)?'2':'RAW:'+encodeURIComponent(raw),raw,period}}
   const defs=[['booking\\s*pts|booking points','bookingPoints'],['yellow cards?','yellowCards'],['red cards?','redCards'],['cards?','cards'],['corners?','corners'],['goals?','goals'],['shots? on target','shotsOnTarget'],['shots? off target','shotsOffTarget'],['blocked shots?','blockedShots'],['shots?','shots'],['offsides?','offsides'],['fouls?','fouls'],['saves?','saves'],['possession','possession'],['passes?','passes'],['tackles?','tackles'],['interceptions?','interceptions'],['throw[- ]ins?','throwIns']];
   const d=defs.find(v=>new RegExp(v[0],'i').test(market)),line=sel.match(/\b(over|under)\s+([\d.]+)/i);if(d&&line){let key=d[1],threshold=Number(line[2]);
    // Sportsbet card markets use low single-digit thresholds for card counts,
    // while two-digit thresholds (e.g. 29.5) represent booking points.
    if(key==='cards'&&threshold>=10)key='bookingPoints';
-   let side='T';if(/^team\b/.test(market)){const t=sel.replace(/\s+(over|under)\s+[\d.]+.*$/i,'').trim();side=fold(t)===fold(h)?'H':fold(t)===fold(a)?'A':'E'}return{code:'M:'+period+':'+key+':'+side+':'+(line[1].toLowerCase()==='over'?'O':'U')+':'+line[2],raw,period}}return{code:'RAW:'+encodeURIComponent(raw),raw,period}}
+   let side='T';if(/^team\b/.test(market)){const t=sel.replace(/\s+(over|under)\s+[\d.]+.*$/i,'').trim();side=same(t,h)?'H':same(t,a)?'A':'';if(!side)return{code:'RAW:'+encodeURIComponent(raw),raw,period}}return{code:'M:'+period+':'+key+':'+side+':'+(line[1].toLowerCase()==='over'?'O':'U')+':'+line[2],raw,period}}return{code:'RAW:'+encodeURIComponent(raw),raw,period}}
  function parseBuilderBlock(t){const lines=t.split(/\r?\n/).map(v=>v.trim().replace(/^[*•]\s*/,'')).filter(Boolean),groups=[];let pending=[];const isMarket=v=>/^svg/i.test(v)||/^(double chance|result|match winner|total|team)\b/i.test(v);
   lines.forEach(v=>{if(isMarket(v)){pending.push(v);return}if(pending.length&&v.includes(' - ')&&!/^(odds|stake|potential win|cash out)\b/i.test(v)){const i=v.indexOf(' - '),h=v.slice(0,i).trim(),a=v.slice(i+3).trim();if(h&&a){const selections=pending.map(q=>bm(q,h,a));groups.push({home:h,away:a,pick:selections.map(q=>q.code).join('&'),odds:1,builder:true,builderSelections:selections});pending=[]}}});if(!groups.length)return null;
   const amount=label=>{const i=lines.findIndex(v=>new RegExp('^'+label+'\\b','i').test(v));if(i<0)return NaN;for(let j=i+1;j<lines.length;j++){if(/^(odds|stake|potential win|cash out)\b/i.test(lines[j]))return NaN;if(/^[\d,]+(?:\.\d+)?$/.test(lines[j]))return num(lines[j])}return NaN};
