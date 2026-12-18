@@ -16,7 +16,9 @@ const ALIASES = {
   interceptions: ['interceptions', 'totalInterceptions'],
   yellowCards: ['yellowCards', 'yellow_card'],
   redCards: ['redCards', 'red_card'],
-  cards: ['totalCards', 'cards']
+  cards: ['totalCards', 'cards'],
+  bookingPoints: ['bookingPoints', 'bookingPointsTotal'],
+  throwIns: ['throwIns', 'throwInsTotal']
 };
 
 function numeric(value) {
@@ -48,7 +50,8 @@ module.exports = async (req, res) => {
   if (!/^\d{4,20}$/.test(event) || !/^[a-z0-9.-]{1,30}$/i.test(league)) {
     return res.status(400).json({ error: 'Invalid ESPN event or league identifier' });
   }
-  const cacheKey = 'betslip:espn:stats:' + league + ':' + event;
+  const cacheKey = 'betslip:espn:stats:v2:' + league + ':' + event;
+  const snapshotKey = 'betslip:espn:stats:ht:v1:' + league + ':' + event;
   try {
     const cached = await kv(['GET', cacheKey]);
     if (cached) return res.status(200).json(JSON.parse(cached));
@@ -66,29 +69,92 @@ module.exports = async (req, res) => {
     const away = teams.find((team) => team.homeAway === 'away');
     if (!home || !away) {
       const empty = { provider: 'espn', event, available: false, reason: 'ESPN summary has no team boxscore statistics', stats: {} };
-      try { await kv(['SET', cacheKey, JSON.stringify(empty), 'EX', '30']); } catch (_) {}
+      try { await kv(['SET', cacheKey, JSON.stringify(empty), 'EX', '12']); } catch (_) {}
       return res.status(200).json(empty);
     }
     const H = teamStats(home), A = teamStats(away), stats = { '90': {} };
     Object.entries(ALIASES).forEach(([metric, aliases]) => {
       const h = findValue(H, aliases), a = findValue(A, aliases);
-      if (h == null || a == null) return;
-      stats['90'][metric] = { H: h, A: a, T: h + a };
+      if (h == null && a == null) return;
+      const node = {};
+      if (h != null) node.H = h;
+      if (a != null) node.A = a;
+      if (h != null && a != null) node.T = h + a;
+      stats['90'][metric] = node;
     });
-    // Cards can be composed from yellow + red only when both values are present for both teams.
+    // A total is exposed only when both team values are present; never infer a missing side.
     if (!stats['90'].cards && stats['90'].yellowCards && stats['90'].redCards) {
-      stats['90'].cards = {
-        H: stats['90'].yellowCards.H + stats['90'].redCards.H,
-        A: stats['90'].yellowCards.A + stats['90'].redCards.A,
-        T: stats['90'].yellowCards.T + stats['90'].redCards.T
-      };
+      const y = stats['90'].yellowCards, r = stats['90'].redCards, node = {};
+      if (Number.isFinite(y.H) && Number.isFinite(r.H)) node.H = y.H + r.H;
+      if (Number.isFinite(y.A) && Number.isFinite(r.A)) node.A = y.A + r.A;
+      if (Number.isFinite(node.H) && Number.isFinite(node.A)) node.T = node.H + node.A;
+      if (Object.keys(node).length) stats['90'].cards = node;
     }
+
+    const competition = payload.header && Array.isArray(payload.header.competitions)
+      ? payload.header.competitions.find((item) => String(item.id || '') === event) || payload.header.competitions[0]
+      : null;
+    const status = competition && competition.status || {};
+    const statusType = status.type || {};
+    const period = Number(status.period || 0);
+    const clock = String(status.displayClock || '');
+    const detail = String(statusType.detail || statusType.shortDetail || statusType.name || '');
+    const state = String(statusType.state || '');
+    const atHalfTime = state === 'in' && period === 1 &&
+      (/half[ -]?time|halftime/i.test(detail) || /^0:00(?:\.0)?$/.test(clock));
+
+    const headerTeams = competition && Array.isArray(competition.competitors) ? competition.competitors : [];
+    const headerHome = headerTeams.find((team) => team.homeAway === 'home');
+    const headerAway = headerTeams.find((team) => team.homeAway === 'away');
+    const lineValue = (team, index) => {
+      const row = team && Array.isArray(team.linescores) ? team.linescores[index] : null;
+      const value = numeric(row && (row.displayValue ?? row.value));
+      return value == null || value < 0 ? null : value;
+    };
+    const periodGoals = {};
+    [[ '1H', 0 ], [ '2H', 1 ]].forEach(([key, index]) => {
+      const h = lineValue(headerHome, index), a = lineValue(headerAway, index);
+      if (h != null && a != null) periodGoals[key] = { H: h, A: a, T: h + a };
+    });
+
+    let halfSnapshot = null;
+    try {
+      const saved = await kv(['GET', snapshotKey]);
+      if (saved) halfSnapshot = typeof saved === 'string' ? JSON.parse(saved) : saved;
+    } catch (_) {}
+    if (atHalfTime && !halfSnapshot) {
+      const snapshot = { stats: stats['90'], capturedAt: Date.now(), period, clock, detail };
+      try {
+        await kv(['SET', snapshotKey, JSON.stringify(snapshot), 'EX', '259200', 'NX']);
+        const saved = await kv(['GET', snapshotKey]);
+        if (saved) halfSnapshot = typeof saved === 'string' ? JSON.parse(saved) : snapshot;
+      } catch (_) { halfSnapshot = snapshot; }
+    }
+    if (halfSnapshot && halfSnapshot.stats) {
+      stats['1H'] = halfSnapshot.stats;
+      const secondHalf = {};
+      Object.keys(ALIASES).forEach((metric) => {
+        const current = stats['90'][metric] || {}, first = halfSnapshot.stats[metric] || {}, node = {};
+        ['H', 'A'].forEach((side) => {
+          if (Number.isFinite(current[side]) && Number.isFinite(first[side]) && current[side] >= first[side]) {
+            node[side] = current[side] - first[side];
+          }
+        });
+        if (Number.isFinite(node.H) && Number.isFinite(node.A)) node.T = node.H + node.A;
+        if (Object.keys(node).length) secondHalf[metric] = node;
+      });
+      stats['2H'] = secondHalf;
+    }
+
     const result = {
-      provider: 'espn', event, available: Object.keys(stats['90']).length > 0,
-      stats, updatedAt: Date.now(),
+      provider: 'espn', event,
+      available: Object.keys(stats['90']).length > 0 || Object.keys(periodGoals).length > 0,
+      stats, periodGoals, periodSnapshotAt: halfSnapshot && halfSnapshot.capturedAt || null,
+      periodStatus: { period, clock, detail, state, halfTimeCaptured: !!halfSnapshot },
+      updatedAt: Date.now(),
       missing: Object.keys(ALIASES).filter((metric) => !stats['90'][metric])
     };
-    try { await kv(['SET', cacheKey, JSON.stringify(result), 'EX', '45']); } catch (_) {}
+    try { await kv(['SET', cacheKey, JSON.stringify(result), 'EX', '15']); } catch (_) {}
     return res.status(200).json(result);
   } catch (error) {
     return res.status(502).json({ provider: 'espn', event, available: false, error: String(error.message || 'ESPN statistics unavailable'), stats: {} });
