@@ -1682,7 +1682,7 @@ const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
   const amount=label=>{const i=lines.findIndex(v=>new RegExp('^'+label+'\\b','i').test(v));if(i<0)return NaN;for(let j=i+1;j<lines.length;j++){if(/^(odds|stake|potential win|cash out)\b/i.test(lines[j]))return NaN;if(/^[\d,]+(?:\.\d+)?$/.test(lines[j]))return num(lines[j])}return NaN};
   let odds=amount('Odds'),stake=amount('Stake'),win=amount('Potential win'),cash=amount('Cash out');const last=Math.max(lines.findIndex(v=>/^odds\b/i.test(v)),lines.findIndex(v=>/^stake\b/i.test(v)),lines.findIndex(v=>/^potential win\b/i.test(v))),first=lines.findIndex((v,i)=>i>last&&/^[\d,]+(?:\.\d+)?$/.test(v));if(last>=0&&first>last){const nums=lines.slice(first).filter(v=>/^[\d,]+(?:\.\d+)?$/.test(v)).map(num);if(nums.length>=3){odds=nums[0];stake=nums[1];win=nums[2]}}
   const finalStake=Number.isFinite(stake)?stake:(num($('#sk').value)||1),finalOdds=Number.isFinite(odds)?odds:(num($('#od').value)||1);return{name:$('#nm').value.trim()||'Bet Builder · '+groups.length,stake:finalStake,odds:finalOdds,win:Number.isFinite(win)?win:+(finalStake*finalOdds).toFixed(2),cash:Number.isFinite(cash)?cash:null,legs:groups,_builder:1,_w:pending.length?'Some market selections could not be attached to a fixture.':''}}
- const pb=parseBlock;parseBlock=function(t){return parseBuilderBlock(t)||pb(t)};
+ const pb=parseBlock;parseBlock=function(t){return $('#md').value==='b'?(parseBuilderBlock(t)||pb(t)):pb(t)};
  const vv=view;view=function(b,pub){
   let h=vv(b,pub);
   if(b._builder||b.legs.some(l=>l.builder)){
