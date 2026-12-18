@@ -1584,11 +1584,15 @@ const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
    const pick=esc(pickTxt(l.pick,l))+' ·',pi=h.indexOf(pick,at);if(pi<0)return;
    const pkEnd=h.indexOf('</div>',pi);if(pkEnd<0)return;
    h=h.slice(0,pkEnd+6)+builderRows(l,cons(l))+h.slice(pkEnd+6);
-   const st=h.lastIndexOf('<section class="bet',at);
-   if(st>=0){const en=h.indexOf('>',st);if(en>st&&!h.slice(st,en).includes('builder-ticket'))h=h.slice(0,en)+' builder-ticket'+h.slice(en)}
-   const badgeAt=h.indexOf('<span class="chip"',at);
-   if(badgeAt>=0&&h.lastIndexOf('<section class="bet',badgeAt)===st)h=h.slice(0,badgeAt)+'<span class="builder-badge">◆ BET BUILDER</span>'+h.slice(badgeAt);
-   h=h.replace('class="leg" data-gb="'+b.id+'"','class="leg builder-leg" data-gb="'+b.id+'"');
+   const rowStart=h.lastIndexOf('<div class="leg"',pi);
+   if(rowStart>=0)h=h.slice(0,rowStart)+h.slice(rowStart).replace('class="leg"','class="leg builder-leg"');
+   const st=h.lastIndexOf('<section class="bet',rowStart);
+   if(st>=0){
+    const en=h.indexOf('>',st);
+    if(en>st&&!h.slice(st,en).includes('builder-ticket'))h=h.slice(0,en)+' builder-ticket'+h.slice(en);
+    const badgeAt=h.indexOf('<span class="chip"',st);
+    if(badgeAt>=0&&badgeAt<h.indexOf('</section>',st))h=h.slice(0,badgeAt)+'<span class="builder-badge">◆ BET BUILDER</span>'+h.slice(badgeAt);
+   }
   }));
   return h.replace(/M:(?:90|1H|2H):[A-Za-z]+:(?:T|H|A|E):[OU]:[\d.]+/g,ml);
  };
