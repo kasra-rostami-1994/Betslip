@@ -1569,6 +1569,11 @@ const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
     h=h.replace('class="match-ticket status-','class="match-ticket builder-leg status-');
     const marker='data-l="'+i+'"',at=h.indexOf(marker);
     if(at<0)return;
+    const cardStart=h.lastIndexOf('<article class="match-ticket',at),cardEnd=h.indexOf('</article>',at);
+    if(cardStart>=0&&cardEnd>=0){
+     const footerStart=h.indexOf('<div class="match-ticket-footer">',cardStart),footerEnd=footerStart>=0?h.indexOf('</div>',footerStart):-1;
+     if(footerStart>=0&&footerStart<cardEnd&&footerEnd>=0)h=h.slice(0,footerStart)+h.slice(footerEnd+6);
+    }
     const end=h.indexOf('</div></article>',at);
     if(end>=0)h=h.slice(0,end)+builderRows(l,cons(l))+h.slice(end);
    });
@@ -1581,10 +1586,9 @@ const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
   let h=oldRisk();
   D.bets.filter(b=>!b.arch).forEach(b=>b.legs.filter(l=>l.builder).forEach(l=>{
    const mark='data-gb="'+b.id+'"',at=h.indexOf(mark);if(at<0)return;
-   const pick=esc(pickTxt(l.pick,l))+' ·',pi=h.indexOf(pick,at);if(pi<0)return;
-   const pkEnd=h.indexOf('</div>',pi);if(pkEnd<0)return;
-   h=h.slice(0,pkEnd+6)+builderRows(l,cons(l))+h.slice(pkEnd+6);
-   const rowStart=h.lastIndexOf('<div class="leg"',pi);
+   const rowStart=h.lastIndexOf('<div class="leg"',at);
+   const pkStart=h.lastIndexOf('<div class="pk">',at),pkEnd=pkStart>=0?h.indexOf('</div>',pkStart):-1;
+   if(pkStart>=0&&pkEnd>=0)h=h.slice(0,pkStart)+builderRows(l,cons(l))+h.slice(pkEnd+6);
    if(rowStart>=0)h=h.slice(0,rowStart)+h.slice(rowStart).replace('class="leg"','class="leg builder-leg"');
    const st=h.lastIndexOf('<section class="bet',rowStart);
    if(st>=0){
