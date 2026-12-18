@@ -17,7 +17,6 @@ module.exports = async (q, s) => {
   // Keep a useful recent-results window as well as upcoming fixtures.
   const days = Array.from({ length: 11 }, (_, i) => new Date(Date.now() + (i - 7) * 864e5));
   const nearDays = days.slice(7);
-  const rng = iso(days[0]).replace(/-/g, '') + '-' + iso(days[days.length - 1]).replace(/-/g, '');
   const B = 'https://site.api.espn.com/apis/site/v2/sports/soccer/';
   const src = {
     ...footballSources(),
