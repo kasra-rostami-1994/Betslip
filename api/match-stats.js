@@ -160,3 +160,5 @@ module.exports = async (req, res) => {
     return res.status(502).json({ provider: 'espn', event, available: false, error: String(error.message || 'ESPN statistics unavailable'), stats: {} });
   }
 };
+
+module.exports._internals = { numeric, teamStats, findValue, competitionOf, scorePair, statusText, isHalftime, isSecondHalf, buildPeriodStats };
