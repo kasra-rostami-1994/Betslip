@@ -1564,7 +1564,7 @@ document.addEventListener('drop',e=>{
 if('serviceWorker'in navigator)navigator.serviceWorker.register(BASE+'/sw.js').catch(()=>{});
 window.addEventListener('betslip:languagechange',()=>{updateDateToggle();if(D)render()});
 window.addEventListener('betslip:datechange',()=>{if(D)render()});
-const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
+const VER='2.1.14';$('#ver').textContent='Betslip - Update: '+VER;
 
 // Bet Builder + extended markets
 (function(){
