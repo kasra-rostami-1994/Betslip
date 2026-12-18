@@ -1516,7 +1516,11 @@ const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
   if(!m)return p.indexOf('RAW:')===0?['n',0]:e1(p,x);
   const k=K[m[2].toUpperCase()]||m[2],node=x&&x.stats&&x.stats[m[1]]&&x.stats[m[1]][k],side=m[3],over=m[4]==='O',line=+m[5];
   let values;
-  if(typeof node==='number'&&side==='T')values={T:node};
+  // Full-time goals must use the live scoreboard, not the separate boxscore stats feed.
+  // Half-specific goals remain unavailable unless the provider supplies period data.
+  if(k==='goals'&&m[1]==='90'&&x&&x.h!=null&&x.a!=null&&Number.isFinite(+x.h)&&Number.isFinite(+x.a)){
+   values={H:+x.h,A:+x.a,T:+x.h + +x.a};
+  }else if(typeof node==='number'&&side==='T')values={T:node};
   else if(node&&typeof node==='object')values=node;
   else return['n',0];
   const keys=side==='E'?['H','A']:[side],vals=keys.map(key=>Number(values[key]));
