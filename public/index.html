@@ -1584,20 +1584,36 @@ const VER='2.1.13';$('#ver').textContent='Betslip - Update: '+VER;
  $('#ok').addEventListener('click',function(e){if($('#md').value!=='b')return;e.preventDefault();e.stopImmediatePropagation();const b=parseBuilderBlock($('#tx').value);if(!b){$('#hint').textContent='No Bet Builder fixtures were detected.';return}if(b._w&&!confirm(b._w))return;delete b._builder;delete b._w;b.tags=tg();b.note=$('#nt').value.trim();b.id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);b.created=Date.now();D.bets.push(b);$('#ad').close();save();live()},true);
  const oldRisk=risk;risk=function(){
   let h=oldRisk();
-  D.bets.filter(b=>!b.arch).forEach(b=>b.legs.filter(l=>l.builder).forEach(l=>{
-   const mark='data-gb="'+b.id+'"',at=h.indexOf(mark);if(at<0)return;
-   const rowStart=h.lastIndexOf('<div class="leg"',at);
-   const pkStart=h.indexOf('<div class="pk">',at),pkEnd=pkStart>=0?h.indexOf('</div>',pkStart):-1;
-   if(pkStart>=0&&pkEnd>=0)h=h.slice(0,pkStart)+builderRows(l,cons(l))+h.slice(pkEnd+6);
-   if(rowStart>=0)h=h.slice(0,rowStart)+h.slice(rowStart).replace('class="leg"','class="leg builder-leg"');
-   const st=h.lastIndexOf('<section class="bet',rowStart);
-   if(st>=0){
-    const en=h.indexOf('>',st);
-    if(en>st&&!h.slice(st,en).includes('builder-ticket'))h=h.slice(0,en)+' builder-ticket'+h.slice(en);
-    const badgeAt=h.indexOf('<span class="chip"',st);
-    if(badgeAt>=0&&badgeAt<h.indexOf('</section>',st))h=h.slice(0,badgeAt)+'<span class="builder-badge">◆ BET BUILDER</span>'+h.slice(badgeAt);
+  const active=D.bets.filter(b=>!b.arch&&b.legs.some(l=>l.builder));
+  h=h.replace(/<section class="bet">[\s\S]*?<\/section>/g,section=>{
+   const gm=section.match(/data-g="([^"]+)"/),groupKey=gm&&gm[1];
+   if(!groupKey)return section;
+   let changed=false;
+   active.forEach(b=>{
+    const leg=b.legs.find(l=>l.builder&&esc(gk(l))===groupKey);
+    if(!leg)return;
+    const marker='data-gb="'+b.id+'"';
+    const at=section.indexOf(marker);
+    if(at<0)return;
+    const rowStart=section.lastIndexOf('<div class="leg"',at);
+    const rowEnd=section.indexOf('</div></div><span></span></div>',at);
+    if(rowStart<0||rowEnd<0)return;
+    const finish=rowEnd+'</div></div><span></span></div>'.length;
+    let row=section.slice(rowStart,finish);
+    if(!row.includes('builder-leg')){
+     row=row.replace('class="leg"','class="leg builder-leg"');
+     row=row.replace(/<div class="pk">[\s\S]*?<\/div>/,builderRows(leg,cons(leg)));
+     section=section.slice(0,rowStart)+row+section.slice(finish);
+     changed=true;
+    }
+   });
+   if(changed){
+    section=section.replace('<section class="bet">','<section class="bet builder-ticket">');
+    const chip=section.indexOf('<span class="chip"');
+    if(chip>=0)section=section.slice(0,chip)+'<span class="builder-badge">◆ BET BUILDER</span>'+section.slice(chip);
    }
-  }));
+   return section;
+  });
   return h.replace(/M:(?:90|1H|2H):[A-Za-z]+:(?:T|H|A|E):[OU]:[\d.]+/g,ml);
  };
  $('#md').addEventListener('change',setMode);
