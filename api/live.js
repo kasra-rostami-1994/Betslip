@@ -5,7 +5,7 @@ const iso = (d) => d.toISOString().slice(0, 10);
 const get = async (u, h) => { const r = await fetch(u, { headers: h, signal: AbortSignal.timeout(7000) }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
 const normalizeTimestamp = (value) => {
   if (value == null || value === '') return value;
-  if (typeof value === 'number' || /^\\d{10,13}$/.test(String(value).trim())) {
+  if (typeof value === 'number' || /^\d{10,13}$/.test(String(value).trim())) {
     const n = Number(value);
     if (!Number.isFinite(n)) return value;
     const ms = String(value).trim().length >= 13 || n > 1e12 ? n : n * 1000;
@@ -13,7 +13,7 @@ const normalizeTimestamp = (value) => {
     return Number.isFinite(d.getTime()) ? d.toISOString() : value;
   }
   const raw = String(value).trim();
-  if (/^\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?$/.test(raw)) return new Date(raw.replace(' ', 'T') + 'Z').toISOString();
+  if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(raw)) return new Date(raw.replace(' ', 'T') + 'Z').toISOString();
   return raw;
 };
 const LEAGUES = ['tur.1','tur.2','cze.1','cze.2','bel.1','ned.1','ned.2','por.1','fra.1','fra.2','ger.1','ger.2','ita.1','ita.2','esp.1','esp.2','eng.1','eng.2','eng.3','aut.1','den.1','gre.1','nor.1','pol.1','rou.1','sco.1','srb.1','swe.1','sui.1','irn.1'];
