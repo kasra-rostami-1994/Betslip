@@ -950,7 +950,8 @@ const updateDateToggle=()=>{const b=$('#dateToggle');if(!b)return;const en=windo
 $('#dateToggle')?.addEventListener('click',()=>{dateSystem=dateSystem==='jalali'?'gregorian':'jalali';try{localStorage.setItem(DATE_SYSTEM_KEY,dateSystem)}catch(_){}updateDateToggle();window.dispatchEvent(new CustomEvent('betslip:datechange'))});
 window.addEventListener('betslip:languagechange',updateDateToggle);
 updateDateToggle();
-const fmtT=t=>t&&!isNaN(t)?t.toLocaleString(uiLocale(),{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'زمان نامشخص';
+const IRAN_TZ='Asia/Tehran';
+const fmtT=t=>t&&!isNaN(t)?t.toLocaleString(uiLocale(),{timeZone:IRAN_TZ,month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'زمان نامشخص';
 const safeImg=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
 const flagOf=c=>{const s=String(c||'').trim().toUpperCase();return /^[A-Z]{2}$/.test(s)?String.fromCodePoint(...[...s].map(x=>127397+x.charCodeAt(0))):''};
 const initials=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
@@ -1007,7 +1008,7 @@ function view(b,pub){
  const cnt=k=>L.filter(z=>z.c==k).length,lost=L.some(z=>z.dead),won=L.every(z=>z.c=='g'),nl=L.filter(z=>z.x?.st=='in').length,wr=L.filter(z=>z.c=='r'&&!z.dead).length;
  b._st=lost?'lost':won?'won':'open';
  const fa=L.reduce((p,z)=>p*fac(z.l,z.x),1);
- const dt=d=>new Date(d).toLocaleDateString(uiLocale()),ts=L.map(z=>z.x&&z.x.t&&+z.x.t).filter(Boolean),d1=ts.length?Math.min(...ts):0,d2=ts.length?Math.max(...ts):0;
+ const dt=d=>new Date(d).toLocaleDateString(uiLocale(),{timeZone:IRAN_TZ}),ts=L.map(z=>z.x&&z.x.t&&+z.x.t).filter(Boolean),d1=ts.length?Math.min(...ts):0,d2=ts.length?Math.max(...ts):0;
  const dchips=(pub?'':`<span class="tag">📅 ساخت ${dt(b.created)}</span>`)+(d1?`<span class="tag">⚽ بازی‌ها ${dt(d1)}${dt(d1)!=dt(d2)?' تا '+dt(d2):''}</span>`:'')+(b.arch&&!pub?`<span class="tag">🗄 بایگانی ${dt(b.arch)}</span>`:'');
  const pr=lost?0:won?1:b.legs.some(l=>l.builder)?1/(+b.odds||1):L.filter(z=>z.c!='g').reduce((p,z)=>p/z.l.odds,1);
  const chip=lost?['از دست رفته','var(--r)']:won?['برنده شد','var(--g)']:wr?[wr+' بازی اشتباه (زنده)','var(--r)']:nl?[nl+' بازی زنده','var(--b)']:['در انتظار','var(--mut)'];
@@ -1242,7 +1243,7 @@ function coCalc(){const{pr,win}=binfo(CO),o=num($('#cov').value),E=pr*win;
  $('#cor').innerHTML=`احتمال تقریبی برد: <b>${(pr*100).toFixed(1)}٪</b> (خوش‌بینانه است؛ حاشیهٔ سود سایت لحاظ نشده)<br>برد در صورت نگه‌داشتن: <b>${win.toFixed(2)}</b> · ارزش مورد انتظار نگه‌داشتن: <b>${E.toFixed(2)}</b>`+
  (o>0?`<br>پیشنهاد کش‌اوت: <b>${o}</b> · احتمال لازم برای ارزش نگه‌داشتن: <b>${win?(o/win*100).toFixed(1):'—'}٪</b><br><b style="color:var(--${o>=E?'g':'o'})">${o>=E?'کش‌اوت از ارزش مورد انتظارِ نگه‌داشتن بیشتر است':'نگه‌داشتن ارزش مورد انتظار بیشتری دارد'} (اختلاف ${(o-E).toFixed(2)})</b><br><span class="sub">راهنمای تقریبی است، نه توصیهٔ مالی.</span>`:'<br><span class="sub">مبلغ پیشنهادی سایت را وارد کنید.</span>')}
 
-const lvTxt=x=>!x?'':x.st=='pre'?(x.t?x.t.toLocaleTimeString(uiLocale(),{hour:'2-digit',minute:'2-digit'}):''):x.h+'–'+x.a+' · '+(x.st=='post'?'پایان':x.over?'۹۰′ تمام':x.min?x.min+'′':'زنده');
+const lvTxt=x=>!x?'':x.st=='pre'?(x.t?x.t.toLocaleTimeString(uiLocale(),{timeZone:IRAN_TZ,hour:'2-digit',minute:'2-digit'}):''):x.h+'–'+x.a+' · '+(x.st=='post'?'پایان':x.over?'۹۰′ تمام':x.min?x.min+'′':'زنده');
 const TL={5:['بحرانی','var(--r)'],4:['نزدیک','var(--o)'],3:['در انتظار','var(--mut)'],2:['مطابق پیش‌بینی','var(--b)'],1:['تمام‌شده و درست','var(--g)'],0:['بلیت‌ها سوخته','var(--n)']};
 const riskLabel=tier=>document.documentElement.lang==='en'?({5:'Critical',4:'Close',3:'Pending',2:'On track',1:'Finished — correct',0:'Bets lost'}[tier]):TL[tier][0];
 function risk(){
@@ -1284,7 +1285,7 @@ function render(){
  const apiList=$('#api-list');
  const apiTotal=$('#api-total');if(apiTotal)apiTotal.textContent=SRC.length?String(SRC.length):'—';
  if(apiList)apiList.innerHTML=SRC.length?SRC.map(x=>'<span class="api-item '+(!x.ok?'fail':x.football===false?'other':'ok')+'" title="'+esc(!x.ok?'عدم دسترسی: '+(x.e||'خطای نامشخص'):x.football===false?'این سرویس فوتبال (Soccer) را پشتیبانی نمی‌کند':x.football===true?'پشتیبانی از فوتبال تأیید شد':'دریافت موفق')+'"><i class="api-dot" aria-hidden="true"></i><b>'+(x.n==='sportscore'?'<a class="api-provider-link" href="https://sportscore.com/" target="_blank" rel="dofollow noopener" title="Sports data by SportScore">SportScore</a>':esc(SN[x.n]||x.n))+'</b><span class="api-count">'+(x.ok?(Number(x.c)||0)+' '+(x.unit||'بازی'):'خطا')+'</span></span>').join(''):'<span class="sub">در انتظار دریافت وضعیت منابع…</span>';
- $('#upd').textContent=at?'آخرین بررسی '+at.toLocaleTimeString(uiLocale()):'';
+ $('#upd').textContent=at?'آخرین بررسی '+at.toLocaleTimeString(uiLocale(),{timeZone:IRAN_TZ}):'';
  if(PUB){$('#app').innerHTML=view(D.bets[0],1);return}
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));
  tagOpts();$('#tool').hidden=!(tab=='act'||tab=='his');$('#srt').value=SORT;$('#sel').textContent=SEL?'خروج از انتخاب':'انتخاب گروهی';
