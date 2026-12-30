@@ -44,7 +44,7 @@ h2{font-size:16px;margin:0;font-weight:700}h3{font-size:13px;color:var(--mut);ma
 .gl{font-size:11px;color:var(--mut);direction:ltr;text-align:right;margin-top:2px}
 .sc{text-align:center;min-width:76px;max-width:170px;cursor:pointer;border-radius:8px;padding:2px 6px}.sc b{display:block;font-size:16px;direction:ltr;font-variant-numeric:tabular-nums}
 .sc small{display:block;white-space:normal;line-height:1.4}.sc small.v,.v{color:var(--g)}.sc small.w,.w{color:var(--o)}.sc a{font-size:11px;color:var(--b)}
-.bet{overflow:visible}.source-wrap{position:relative;display:inline-block}.source-trigger{border:0;background:none;padding:0;color:var(--mut);font-size:11px;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}.source-pop{display:none;position:absolute;z-index:30;inset-inline-end:0;top:calc(100% + 7px);width:max-content;min-width:150px;max-width:min(280px,80vw);padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px #0005;text-align:right;white-space:normal}.source-wrap:hover .source-pop,.source-wrap:focus-within .source-pop,.source-wrap.open .source-pop{display:block}.source-pop>strong{display:block;font-size:11px;margin-bottom:6px}.source-group{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0;border-top:1px solid var(--line)}.source-names{display:flex;flex-wrap:wrap;gap:4px}.source-names i{font-style:normal;font-size:11px}.source-group small{white-space:nowrap;font-variant-numeric:tabular-nums}.source-group:only-of-type{border-top:0}.map-action{display:inline-flex;align-items:center;margin-top:6px;padding:2px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--mut)!important;text-decoration:none;font-size:10px;line-height:1.8;white-space:nowrap}.map-action:hover{border-color:var(--mut);color:var(--tx)!important}
+.bet{overflow:visible}.source-wrap{position:relative;display:inline-block}.source-trigger{border:0;background:none;padding:0;color:var(--mut);font-size:11px;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}.source-pop{display:none;position:absolute;z-index:30;inset-inline-end:0;top:calc(100% + 7px);width:max-content;min-width:150px;max-width:min(280px,80vw);padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px #0005;text-align:right;white-space:normal}.source-wrap:hover .source-pop,.source-wrap:focus-within .source-pop,.source-wrap.open .source-pop{display:block}.source-pop>strong{display:block;font-size:11px;margin-bottom:6px}.source-group{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0;border-top:1px solid var(--line)}.source-names{display:flex;flex-wrap:wrap;gap:4px}.source-names i{font-style:normal;font-size:11px}.source-group small{white-space:nowrap;font-variant-numeric:tabular-nums}.source-group:only-of-type{border-top:0}.source-time{margin-top:8px;padding-top:7px;border-top:1px solid var(--line)}.source-time>strong{display:block;font-size:10px;margin-bottom:5px}.source-time-row{padding:5px 0;border-top:1px solid color-mix(in srgb,var(--line) 65%,transparent);font-size:10px;line-height:1.55}.source-time-row:first-of-type{border-top:0}.source-time-row b{display:block;color:var(--tx);font-size:10px}.source-time-row small{display:block;overflow-wrap:anywhere;white-space:normal;font-size:9px}.time-zone-label{display:block;margin-top:2px;color:#c2d6f4;font-size:9px;font-weight:600}.map-action{display:inline-flex;align-items:center;margin-top:6px;padding:2px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--mut)!important;text-decoration:none;font-size:10px;line-height:1.8;white-space:nowrap}.map-action:hover{border-color:var(--mut);color:var(--tx)!important}
 .pub .sc{cursor:default}.pub header .wrap>:not(.brand):not(.sp):not(#upd){display:none}
 .kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .k{padding:14px 18px}.k b{display:block;font-size:22px}.card.tb{padding:16px 18px}
@@ -896,7 +896,7 @@ function cons0(l){
  const fut=r.st=='post'&&r.t&&new Date(r.t)>Date.now()+6e4;
  const meta=k=>r[k]||(H.find(e=>e[k])||{})[k]||'';
  return{h:r.h,a:r.a,st:fut?'pre':r.st,clk:r.pp?'تعویق/لغو':r.clk,min:r.min,t:r.t&&new Date(r.t),over:r.over,w:r.w,aet:r.aet,pp:r.pp,lg:r.lg||(H.find(e=>e.lg)||{}).lg,homeLogo:meta('homeLogo'),awayLogo:meta('awayLogo'),leagueLogo:meta('leagueLogo'),country:meta('country'),countryCode:meta('countryCode'),tournament:meta('tournament'),round:meta('round'),goals:r.goals,stats:espnStats&&orientStats(espnStats.stats,espnFlip),periodGoals:espnStats&&swapPairIf(espnStats.periodGoals,espnFlip),statsAt:espnStats&&espnStats.statsAt,espnMin:espnStats&&espnStats.min,espnPeriod:espnStats&&espnStats.period,espnStatusDetail:espnStats&&espnStats.statusDetail,espnOver:espnStats&&espnStats.over,ref:r.home+' – '+r.away,
-  src:G.map(g=>[[...new Set(g.map(e=>SN[e.s]||e.s))].join('+'),g[0].h+'-'+g[0].a]),cf:G.length>1}}
+  src:G.map(g=>[[...new Set(g.map(e=>SN[e.s]||e.s))].join('+'),g[0].h+'-'+g[0].a]),timeSources:H.map(e=>({name:SN[e.s]||e.s,selected:e===r,selectedTimestamp:e===r?e.t:null,raw:e.timeDebug&&e.timeDebug.raw,format:e.timeDebug&&e.timeDebug.format,zone:e.timeDebug&&e.timeDebug.zone,utc:e.timeDebug&&e.timeDebug.normalizedUtc,tehran:e.timeDebug&&e.timeDebug.tehran,note:e.timeDebug&&e.timeDebug.parseNote})),cf:G.length>1}}
 
 // ---------- ارزیابی پیش‌بینی ----------
 // کد هر شرط: 1 2 X 1X X2 12 | O2.5 U2.5 HO1.5 AU0.5 | BY BN | T3 | S2-1 | AH1-1.5  ؛ ترکیب با & (مثل 1&O2.5)
@@ -999,6 +999,10 @@ const tagsH=b=>{
  return `<span class="tag risk-tag ${item.className}" data-risk-level="${item.className}">${esc(label)}</span>`;
 };
 const gk=l=>fold(l.home)+'|'+fold(l.away);
+const timeSourceHtml = x => {
+ const rows=(x&&x.timeSources||[]).map(q=>'<div class="source-time-row"><b>'+esc(q.name)+(q.selected?' · منبع انتخاب‌شده برای کارت':'')+'</b><small>Timestamp انتخابی: '+esc(q.selectedTimestamp||'—')+'</small><small>Raw: '+esc(q.raw==null?'—':String(q.raw))+'</small><small>Format: '+esc(q.format||'Unknown')+' · Zone: '+esc(q.zone||'Unknown')+'</small><small>Parsed UTC: '+esc(q.utc||'Invalid/unavailable')+'</small><small>Tehran: '+esc(q.tehran||'Unavailable')+'</small>'+(q.note?'<small>'+esc(q.note)+'</small>':'')+'</div>').join('');
+ return rows?'<div class="source-time"><strong>زمان خام دریافتی از API</strong>'+rows+'</div>':'';
+};
 function view(b,pub){
  const L=b.legs.map((l,i)=>{const x=cons(l),[c,dead]=ev(l.pick,x);
   if(!pub&&x&&x.st=='post'&&!x.man&&!x.fin&&!l.fin&&!l.ov&&x.t&&x.t<new Date()){l.fin={h:x.h,a:x.a,w:x.w||0,t:x.t.toISOString()};dirty=1}
@@ -1016,11 +1020,11 @@ function view(b,pub){
  const row=z=>{const x=z.x,l=z.l;
   const sc=x&&x.st!='pre'?`<b>${x.h}–${x.a}</b><small>${stt(x)}</small>`:`<b>–</b><small>${x?(x.pp?'تعویق/لغو شده':fmtT(x.t)):(at?'در منابع نیست':'…')}</small>`;
   const lk=pub?'':at&&!l.ov&&!l.fin?`<a href="#" class="lk map-action" data-k="map" data-b="${id}" data-l="${z.i}">${Array.isArray(l.map)&&l.map.length?'ویرایش منابع بازی':'انتخاب دستی بازی'}</a>`:x?.man&&x.st=='in'?`<a href="#" class="map-action" data-k="fin" data-b="${id}" data-l="${z.i}">ثبت نتیجهٔ نهایی</a>`:'';
-  const bd=x?.man?'<small>منبع: دستی</small>':x?.fin?'<small>منبع: ذخیره‌شده</small>':x?.src?`<span class="source-wrap"><button type="button" class="source-trigger" aria-expanded="false">منابع</button><span class="source-pop" role="tooltip"><strong>${x.cf?'منابع و نتایج متفاوت':'منابع دریافت نتیجه'}</strong>${x.src.map(q=>`<span class="source-group"><span class="source-names">${q[0].split('+').map(n=>`<i>${esc(n)}</i>`).join('')}</span><small>${esc(q[1])}</small></span>`).join('')}</span></span>`:'';
+  const bd=x?.man?'<small>منبع: دستی</small>':x?.fin?'<small>منبع: ذخیره‌شده</small>':x?.src?`<span class="source-wrap"><button type="button" class="source-trigger" aria-expanded="false">منابع</button><span class="source-pop" role="tooltip"><strong>${x.cf?'منابع و نتایج متفاوت':'منابع دریافت نتیجه'}</strong>${x.src.map(q=>`<span class="source-group"><span class="source-names">${q[0].split('+').map(n=>`<i>${esc(n)}</i>`).join('')}</span><small>${esc(q[1])}</small></span>`).join('')}${timeSourceHtml(x)}</span></span>`:'';
   const gl=x&&x.goals&&x.goals.length?`<div class="gl">${x.goals.map(g=>'⚽ '+esc(g.m)+' '+esc(g.n)+(g.f?' ('+g.f+')':'')).join(' · ')}</div>`:'';
   return `<article class="match-ticket status-${z.c}${x?.st=='in'?' is-live':''}${FIL&&FIL.g==gk(l)?' hl':''}"><i class="dot c-${z.c}${x?.st=='in'?' live':''}"></i>
   <div class="match-ticket-body">${matchMeta(x,l.lg)}
-   ${x&&x.t?'<div class="match-ticket-date">'+esc(fmtT(x.t))+'</div>':''}
+   ${x&&x.t?`<div class="match-ticket-date">${esc(fmtT(x.t))}<small class="time-zone-label">${document.documentElement.lang==='en'?'Displayed in Iran time · UTC+03:30':'نمایش بر اساس زمان ایران · UTC+03:30'}</small></div>`:''}
    <div class="match-ticket-teams">
     <div class="match-ticket-team home">${teamLogo(x&&x.homeLogo,l.home)}<b>${esc(l.home)}</b><small>میزبان</small></div>
     <div class="match-ticket-center"><div class="sc"${pub?'':` tabindex="0" role="button" title="${esc(x?.ref?'تطبیق با: '+x.ref+' (کلیک = ورود دستی نتیجه)':'ورود دستی نتیجه')}" data-b="${id}" data-l="${z.i}"`}>${sc}${bd}${lk}</div></div>
@@ -1075,8 +1079,8 @@ function statsPrefs(){
 function saveStatsPrefs(p){ls.s(STATS_PREF_KEY,JSON.stringify(p))}
 const statsNum=(n,d)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:d==null?2:d});
 const statsSign=n=>(n>0?'+':'')+statsNum(n);
-const statsDate=t=>new Date(t).toLocaleDateString(uiLocale(),{month:'short',day:'numeric'});
-const statsMonth=t=>new Intl.DateTimeFormat(uiLocale(),{year:'numeric',month:'short'}).format(new Date(t));
+const statsDate=t=>new Date(t).toLocaleDateString(uiLocale(),{timeZone:IRAN_TZ,month:'short',day:'numeric'});
+const statsMonth=t=>new Intl.DateTimeFormat(uiLocale(),{timeZone:IRAN_TZ,year:'numeric',month:'short'}).format(new Date(t));
 function statsBucket(t,gran){
  const d=new Date(t);
  if(gran==='day')return{k:d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),label:statsDate(d),time:+new Date(d.getFullYear(),d.getMonth(),d.getDate())};
