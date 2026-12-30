@@ -896,7 +896,7 @@ function cons0(l){
  const fut=r.st=='post'&&r.t&&new Date(r.t)>Date.now()+6e4;
  const meta=k=>r[k]||(H.find(e=>e[k])||{})[k]||'';
  return{h:r.h,a:r.a,st:fut?'pre':r.st,clk:r.pp?'تعویق/لغو':r.clk,min:r.min,t:r.t&&new Date(r.t),over:r.over,w:r.w,aet:r.aet,pp:r.pp,lg:r.lg||(H.find(e=>e.lg)||{}).lg,homeLogo:meta('homeLogo'),awayLogo:meta('awayLogo'),leagueLogo:meta('leagueLogo'),country:meta('country'),countryCode:meta('countryCode'),tournament:meta('tournament'),round:meta('round'),goals:r.goals,stats:espnStats&&orientStats(espnStats.stats,espnFlip),periodGoals:espnStats&&swapPairIf(espnStats.periodGoals,espnFlip),statsAt:espnStats&&espnStats.statsAt,espnMin:espnStats&&espnStats.min,espnPeriod:espnStats&&espnStats.period,espnStatusDetail:espnStats&&espnStats.statusDetail,espnOver:espnStats&&espnStats.over,ref:r.home+' – '+r.away,
-  src:G.map(g=>[[...new Set(g.map(e=>SN[e.s]||e.s))].join('+'),g[0].h+'-'+g[0].a]),timeSources:H.map(e=>({name:SN[e.s]||e.s,raw:e.timeDebug&&e.timeDebug.raw,format:e.timeDebug&&e.timeDebug.format,zone:e.timeDebug&&e.timeDebug.zone,utc:e.timeDebug&&e.timeDebug.normalizedUtc,tehran:e.timeDebug&&e.timeDebug.tehran,note:e.timeDebug&&e.timeDebug.parseNote})),cf:G.length>1}}
+  src:G.map(g=>[[...new Set(g.map(e=>SN[e.s]||e.s))].join('+'),g[0].h+'-'+g[0].a]),timeSources:H.map(e=>({name:SN[e.s]||e.s,selected:e===r,selectedTimestamp:e===r?e.t:null,raw:e.timeDebug&&e.timeDebug.raw,format:e.timeDebug&&e.timeDebug.format,zone:e.timeDebug&&e.timeDebug.zone,utc:e.timeDebug&&e.timeDebug.normalizedUtc,tehran:e.timeDebug&&e.timeDebug.tehran,note:e.timeDebug&&e.timeDebug.parseNote})),cf:G.length>1}}
 
 // ---------- ارزیابی پیش‌بینی ----------
 // کد هر شرط: 1 2 X 1X X2 12 | O2.5 U2.5 HO1.5 AU0.5 | BY BN | T3 | S2-1 | AH1-1.5  ؛ ترکیب با & (مثل 1&O2.5)
@@ -1000,7 +1000,7 @@ const tagsH=b=>{
 };
 const gk=l=>fold(l.home)+'|'+fold(l.away);
 const timeSourceHtml = x => {
- const rows=(x&&x.timeSources||[]).map(q=>'<div class="source-time-row"><b>'+esc(q.name)+'</b><small>Raw: '+esc(q.raw==null?'—':String(q.raw))+'</small><small>Format: '+esc(q.format||'Unknown')+' · Zone: '+esc(q.zone||'Unknown')+'</small><small>Parsed UTC: '+esc(q.utc||'Invalid/unavailable')+'</small><small>Tehran: '+esc(q.tehran||'Unavailable')+'</small>'+(q.note?'<small>'+esc(q.note)+'</small>':'')+'</div>').join('');
+ const rows=(x&&x.timeSources||[]).map(q=>'<div class="source-time-row"><b>'+esc(q.name)+(q.selected?' · منبع انتخاب‌شده برای کارت':'')+'</b><small>Timestamp انتخابی: '+esc(q.selectedTimestamp||'—')+'</small><small>Raw: '+esc(q.raw==null?'—':String(q.raw))+'</small><small>Format: '+esc(q.format||'Unknown')+' · Zone: '+esc(q.zone||'Unknown')+'</small><small>Parsed UTC: '+esc(q.utc||'Invalid/unavailable')+'</small><small>Tehran: '+esc(q.tehran||'Unavailable')+'</small>'+(q.note?'<small>'+esc(q.note)+'</small>':'')+'</div>').join('');
  return rows?'<div class="source-time"><strong>زمان خام دریافتی از API</strong>'+rows+'</div>':'';
 };
 function view(b,pub){
