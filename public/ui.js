@@ -5,7 +5,7 @@ let R = { st: new Map(), now: Date.now() };
 const CLR = { wr: 'r', near: 'o', ok: 'b', wait: 'n', won: 'g', lost: 'r' };
 const CLN = { wr: 'پای اشتباهِ زنده', near: 'نزدیک به پیش‌بینی', ok: 'زنده و مطابق', wait: 'در انتظار شروع', won: 'برنده', lost: 'باخت قطعی' };
 const VIS = { private: 'خصوصی', link: 'فقط با لینک', public: 'عمومی (در پروفایل)' };
-const tm = (t) => (t ? new Date(t).toLocaleTimeString('fa-IR-u-nu-latn', { hour: '2-digit', minute: '2-digit', hour12: false }) : '');
+const tm = (t) => (t ? new Date(t).toLocaleTimeString('fa-IR-u-nu-latn', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', hour12: false }) : '');
 const lnk = (t) => location.origin + BASE + '/?s=' + t;
 const pft = (b) => (b.res == 'won' ? b.stake * b.odds - b.stake : -b.stake);
 const stt = (x) => (x.st == 'post' ? (x.aet ? 'پایان 90 دقیقه (وقت اضافه بود)' : 'پایان') : x.over ? '90 دقیقه تمام؛ وقت اضافه' : esc(x.clk || 'زنده'));

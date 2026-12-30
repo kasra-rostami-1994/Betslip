@@ -616,14 +616,22 @@ header .wrap{display:block;min-height:0;padding-block:10px 8px}
 .account-menu-panel button{width:100%;text-align:right;white-space:nowrap}
 .header-status{display:flex;align-items:center;gap:10px;direction:rtl;min-height:39px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(117,145,190,.16);min-width:0}
 .header-status #rf{flex:none;width:31px;height:29px;padding:1px 6px;border-radius:99px}
-.api-list{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;flex:1}
+.api-disclosure{flex:1;min-width:0}
+.api-disclosure>summary{display:flex;align-items:center;gap:9px;list-style:none;cursor:pointer;user-select:none;width:max-content;max-width:100%;min-height:30px;padding:3px 10px;border:1px solid rgba(117,145,190,.2);border-radius:9px;background:rgba(16,23,37,.78);color:var(--tx);font-size:11px}
+.api-disclosure>summary::-webkit-details-marker{display:none}
+.api-disclosure>summary:after{content:"⌄";color:var(--mut);transition:transform .18s}
+.api-disclosure[open]>summary:after{transform:rotate(180deg)}
+.api-total{min-width:20px;padding:1px 6px;border-radius:6px;background:rgba(117,145,190,.13);color:#d8e4f7;font-size:10px;text-align:center;font-variant-numeric:tabular-nums}
+.api-list{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;padding-top:7px}
 .api-item{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:3px 9px;border:1px solid rgba(117,145,190,.2);border-radius:9px;background:rgba(16,23,37,.78);font-size:11px;white-space:nowrap}
 .api-item .api-dot{width:8px;height:8px;flex:none;border-radius:50%;background:var(--api-color);box-shadow:0 0 0 3px color-mix(in srgb,var(--api-color) 15%,transparent)}
+ .api-provider-link{color:inherit;text-decoration:underline;text-decoration-color:rgba(117,145,190,.55);text-underline-offset:2px}
 .api-item.ok{--api-color:#35d49a}
+.api-item.other{--api-color:#a78bfa}
 .api-item.fail{--api-color:#ff647c}
 .api-count{padding:1px 6px;border-radius:6px;background:rgba(117,145,190,.13);color:#d8e4f7;font-size:10px;font-variant-numeric:tabular-nums}
 .header-status #upd{flex:none;white-space:nowrap;padding:4px 7px;font-size:10px;color:var(--mut)}
-@media(max-width:760px){.header-status{align-items:flex-start;flex-wrap:wrap}.api-list{order:2;flex-basis:100%}.header-status #upd{margin-inline-start:auto}}
+@media(max-width:760px){.header-status{align-items:flex-start;flex-wrap:wrap}.api-disclosure[open]{order:2;flex-basis:100%}.api-disclosure:not([open]){order:0;flex:0 1 auto}.header-status #upd{margin-inline-start:auto}}
 @media(max-width:420px){.api-item{font-size:10px;gap:6px;padding:3px 7px}.api-count{font-size:9px}}
 .pub header .wrap>.header-main,.pub header .wrap>.header-status{display:flex!important}
 .pub header .header-main{justify-content:flex-start}
@@ -688,7 +696,10 @@ html[dir="ltr"] .match-ticket-pick{text-align:left}
   </div>
   <div class="header-status">
    <button id="rf" title="به‌روزرسانی اطلاعات API">↻</button>
-   <div class="api-list" id="api-list" aria-live="polite"><span class="sub">در حال دریافت اطلاعات منابع…</span></div>
+   <details class="api-disclosure" id="api-disclosure" open>
+    <summary><span>وضعیت API ها</span><span class="api-total" id="api-total">…</span></summary>
+    <div class="api-list" id="api-list" aria-live="polite"><span class="sub">در حال دریافت اطلاعات منابع…</span></div>
+   </details>
    <span class="sub" id="upd"></span>
   </div>
  </div>
@@ -748,7 +759,8 @@ const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PUB=new URLSearchParams(location.search).get('s');
-const SN={espn:'ESPN',sofa:'Sofascore',fd:'football-data',apif:'API-Football',tsdb:'TheSportsDB',sportscore:'SportScore',openligadb:'OpenLigaDB',soccerdata:'Soccer Data',forebet:'Forebet'};
+if(!PUB&&window.matchMedia('(max-width:760px)').matches){const d=$('#api-disclosure');if(d)d.open=false}
+const SN={espn:'ESPN',sofa:'Sofascore',fd:'football-data',apif:'API-Football',tsdb:'TheSportsDB',sportscore:'SportScore',openligadb:'OpenLigaDB',soccerdata:'Soccer Data',forebet:'Forebet',fiveDollar:'5 Dollar Football',sportmonks:'Sportmonks',allSportsApi:'AllSportsAPI',balldontlie:'BALLDONTLIE',collegefootballdata:'CollegeFootballData',oddspapi:'OddsPapi'};
 let OPEN;try{OPEN=new Set(JSON.parse(ls.g('open')||'[]'))}catch(e){OPEN=new Set()}
 let SORT=ls.g('srt')||'risk',FIL=null,SEL=null,TAG='',CLS='';
 let KEY=ls.g('tok')||'',D={bets:[]},LV=[],SRC=[],tab='act',tmr,dirty=0,at=null,started=0;
@@ -767,6 +779,22 @@ async function live(){
  if(D.bets.some(b=>!b.arch&&b.legs.some(l=>!l.fin&&!l.ov))){
   try{const params=new URLSearchParams();if(needMore)params.set('apif','1');const pending=unmatchedLegs();if(pending.length)params.set('lookup',pending.map(l=>l.home+'~'+l.away).join('|'));
    const j=await(await fetch(BASE+'/api/live'+(params.toString()?'?'+params.toString():''))).json();LV=j.events;SRC=j.sources;at=new Date();
+   // Load ESPN boxscore statistics only for fixtures that actually contain Bet Builder legs.
+   const builderLegs=D.bets.filter(b=>!b.arch).flatMap(b=>b.legs.filter(l=>l.builder&&l.builderSelections&&l.builderSelections.some(q=>/^M:/.test(q.code))));
+   const statTargets=[];
+   builderLegs.forEach(l=>{const mappedTimes=Array.isArray(l.map)?l.map.map(m=>Date.parse(m.t)).filter(Number.isFinite):[];const e=findEspnForLeg(l,mappedTimes[0]);if(e&&(!e.statsAt||Date.now()-e.statsAt>45000)&&!statTargets.some(x=>x.espnId===e.espnId))statTargets.push(e)});
+   await Promise.all(statTargets.slice(0,8).map(async e=>{
+    try{const r=await fetch(BASE+'/api/match-stats?event='+encodeURIComponent(e.espnId)+'&league='+encodeURIComponent(e.espnLeague));if(!r.ok)return;const data=await r.json();if(data&&data.stats)e.stats=data.stats;else e.stats={};if(data&&data.periodGoals&&Object.keys(data.periodGoals).length)e.periodGoals={...(e.periodGoals||{}),...data.periodGoals};e.statsProvider='espn';e.statsAt=Date.now();
+     // Attach the fetched ESPN snapshot to each matching Bet Builder leg itself.
+     // This avoids relying on the score-source mapping when the stats provider is ESPN.
+     builderLegs.filter(l=>espnDirection(l,e)!==0).forEach(l=>{
+      const flip=espnDirection(l,e)<0;
+      l.stats=orientStats(e.stats,flip);
+      l.periodGoals=swapPairIf(e.periodGoals,flip);
+      l.statsAt=e.statsAt;
+     });}
+    catch(_){}
+   }));
    const nm=unmatched();if(nm&&!needMore){needMore=1;return live()}needMore=nm?1:0}
   catch(e){banner('دریافت نتایج زنده ناموفق بود')}}
  render()}
@@ -774,20 +802,83 @@ async function live(){
 // ---------- تطبیق نام تیم ----------
 const fold=s=>String(s == null ? '' : s).toLowerCase().replace(/æ/g,'ae').replace(/[øö]/g,'o').replace(/ß/g,'ss').replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ');
 const STOP=new Set('fc afc cf sc ac as fk sk bk if real club the city united cd rc ad us kaa krc rsc'.split(' '));
-const AL=[['crvena zvezda','red star'],['inter milan','internazionale'],['athletic bilbao','athletic club'],['olympiacos','olympiakos'],['ofk belgrade','ofk beograd'],['heart of midlothian','hearts'],['prague','praha']];
-const TC={};const tk=s=>TC[s]||(TC[s]=(f=>(f+' '+AL.filter(a=>f.includes(a[0])).map(a=>a[1]).join(' ')).split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)))(fold(s)));
+const AL=[['crvena zvezda','red star'],['inter milan','internazionale'],['athletic bilbao','athletic club'],['olympiacos','olympiakos'],['ofk belgrade','ofk beograd'],['heart of midlothian','hearts'],['prague','praha'],['amedspor','amed sfk'],['amedspor','amed sportif faaliyetler'],['goztepe','goztepe sk'],['goztepe izmir','goztepe sk']];
+const TC={};const tk=s=>TC[s]||(TC[s]=(f=>{const aliases=AL.filter(([a,b])=>f.includes(a)||f.includes(b)).flatMap(([a,b])=>[a,b]);return [...new Set((f+' '+aliases.join(' ')).split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)))];})(fold(s)));
 const same=(a,b)=>{if(a==null||b==null)return false;const x=tk(a),y=tk(b);return x.some(w=>y.some(v=>v==w||(w.length>4&&v.length>4&&w.slice(0,5)==v.slice(0,5))))};
 
 // ---------- ترکیب منابع (رأی‌گیری) ----------
 const YB=/\b(u\d{2}|ii|iii|b|w|women|reserves?|youth|juniors?|academy)\b/;
 const yb=n=>YB.test(fold(n));
-const mt=(l,e)=>{if(!l||!e)return false;if(Array.isArray(l.map)&&l.map.length)return l.map.some(m=>m.s?(m.s===e.s&&m.h===e.home&&m.a===e.away):(m.h===e.home&&m.a===e.away));if(l.map&&!Array.isArray(l.map))return e.home==l.map.h&&e.away==l.map.a;return same(l.home,e.home)&&same(l.away,e.away)&&yb(e.home)==yb(l.home)&&yb(e.away)==yb(l.away)};
+const teamDirection=(l,e)=>{
+ if(!l||!e||!l.home||!l.away||!e.home||!e.away)return 0;
+ const youth=(n)=>yb(n);
+ const direct=same(l.home,e.home)&&same(l.away,e.away)&&youth(l.home)===youth(e.home)&&youth(l.away)===youth(e.away);
+ if(direct)return 1;
+ const reverse=same(l.home,e.away)&&same(l.away,e.home)&&youth(l.home)===youth(e.away)&&youth(l.away)===youth(e.home);
+ return reverse?-1:0;
+};
+const mt=(l,e)=>{
+ if(!l||!e)return false;
+ if(Array.isArray(l.map)&&l.map.length)return l.map.some(m=>m.s?(m.s===e.s&&m.h===e.home&&m.a===e.away):(m.h===e.home&&m.a===e.away));
+ if(l.map&&!Array.isArray(l.map))return e.home==l.map.h&&e.away==l.map.a;
+ return teamDirection(l,e)!==0;
+};
+const orientEvent=(l,e)=>{
+ const direction=teamDirection(l,e);
+ return direction<0?{...e,h:e.a,a:e.h,w:e.w===1?2:e.w===2?1:e.w,homeLogo:e.awayLogo,awayLogo:e.homeLogo}:e;
+};
+const swapPair=node=>{
+ if(!node||typeof node!=='object')return node;
+ const out={...node};
+ if(Object.prototype.hasOwnProperty.call(node,'H')||Object.prototype.hasOwnProperty.call(node,'A')){out.H=node.A;out.A=node.H}
+ return out;
+};
+const swapPairIf=(value,flip)=>{
+ if(!flip||!value||typeof value!=='object')return value||{};
+ const out={};Object.keys(value).forEach(key=>{out[key]=swapPair(value[key])});return out;
+};
+const orientStats=(stats,flip)=>{
+ if(!flip||!stats||typeof stats!=='object')return stats||{};
+ const out={};
+ Object.keys(stats).forEach(period=>{
+  const group=stats[period];
+  if(!group||typeof group!=='object'){out[period]=group;return}
+  out[period]={};
+  Object.keys(group).forEach(metric=>{out[period][metric]=swapPair(group[metric])});
+ });
+ return out;
+};
+const espnDirection=(l,e)=>{
+ const direct=teamDirection(l,e);if(direct)return direct;
+ const maps=Array.isArray(l&&l.map)?l.map:[];
+ const mapped=maps.find(m=>m&&m.s==='espn'&&(!m.t||!Number.isFinite(Date.parse(m.t))||Math.abs(Date.parse(m.t)-Date.parse(e.t))<=6*36e5)&&((m.h===e.home&&m.a===e.away)||(m.h===e.away&&m.a===e.home)));
+ if(!mapped)return 0;
+ if(same(l.home,mapped.h)&&same(l.away,mapped.a))return 1;
+ if(same(l.home,mapped.a)&&same(l.away,mapped.h))return -1;
+ return 0;
+};
+const findEspnForLeg=(l,referenceTime)=>{
+ const maps=Array.isArray(l&&l.map)?l.map:[];
+ const mapTime=maps.map(m=>Date.parse(m.t)).find(Number.isFinite);
+ const target=Number.isFinite(referenceTime)?referenceTime:(Number.isFinite(mapTime)?mapTime:Date.now());
+ const candidates=LV.filter(e=>e&&e.s==='espn'&&e.espnId&&e.espnLeague&&espnDirection(l,e)!==0&&Number.isFinite(Date.parse(e.t)));
+ candidates.sort((a,b)=>{
+  const liveBias=(b.st==='in'?1:0)-(a.st==='in'?1:0);
+  return liveBias||Math.abs(Date.parse(a.t)-target)-Math.abs(Date.parse(b.t)-target);
+ });
+ if(!candidates.length)return null;
+ // A single live ESPN fixture with the exact team pair is a safer match than
+ // rejecting it because another provider reports a shifted kickoff timestamp.
+ const live=candidates.filter(e=>e.st==='in');
+ if(live.length===1)return live[0];
+ return Math.abs(Date.parse(candidates[0].t)-target)<=6*36e5?candidates[0]:null;
+};
 const CC=new Map();const cons=l=>{if(!CC.has(l))CC.set(l,cons0(l));return CC.get(l)};
 function cons0(l){
  if(l.ov)return{h:l.ov.h,a:l.ov.a,w:l.ov.w,st:l.ov.f?'post':'in',min:l.ov.m||45,man:1,clk:l.ov.f?'پایان (دستی)':'زنده (دستی)'};
  if(l.fin&&l.fin.t&&new Date(l.fin.t)>Date.now()){delete l.fin;dirty=1}
  if(l.fin)return{h:l.fin.h,a:l.fin.a,w:l.fin.w,st:'post',t:l.fin.t&&new Date(l.fin.t),clk:'پایان',fin:1};
- const H0=LV.filter(e=>mt(l,e)&&Number.isFinite(Date.parse(e.t)));if(!H0.length)return null;
+ const H0=LV.filter(e=>mt(l,e)&&Number.isFinite(Date.parse(e.t))).map(e=>orientEvent(l,e));if(!H0.length)return null;
  // Anchor consensus to one fixture; never combine same-team events from different kickoffs.
  const mapped=Array.isArray(l.map)?l.map:[],preferred=mapped.map(m=>Date.parse(m.t)).filter(Number.isFinite),target=preferred.length?preferred[0]:Date.now();
  const anchor=H0.slice().sort((a,b)=>Math.abs(Date.parse(a.t)-target)-Math.abs(Date.parse(b.t)-target))[0],kick=Date.parse(anchor.t);
@@ -795,10 +886,16 @@ function cons0(l){
  sameFixture.forEach(e=>{const d=Math.abs(Date.parse(e.t)-kick);if(!bs[e.s]||d<bs[e.s].d)bs[e.s]={e,d}});
  const H=Object.values(bs).map(v=>v.e),g={};
  H.forEach(e=>(g[e.h+'-'+e.a]=g[e.h+'-'+e.a]||[]).push(e));
- const G=Object.values(g).sort((a,b)=>b.length-a.length||a[0].p-b[0].p),r=G[0][0];
+ const G=Object.values(g).sort((a,b)=>b.length-a.length||a[0].p-b[0].p);
+ const espnStats=findEspnForLeg(l,kick);
+ const espnFlip=!!espnStats&&espnDirection(l,espnStats)<0;
+ // Keep the user's manually selected score sources authoritative; ESPN is a
+ // separate statistics lookup unless ESPN itself is among the selected feeds.
+ const scoreEspn=H.find(e=>e.s==='espn'&&e.espnId);
+ const r=scoreEspn&&scoreEspn.st!=='pre'?scoreEspn:G[0][0];
  const fut=r.st=='post'&&r.t&&new Date(r.t)>Date.now()+6e4;
  const meta=k=>r[k]||(H.find(e=>e[k])||{})[k]||'';
- return{h:r.h,a:r.a,st:fut?'pre':r.st,clk:r.pp?'تعویق/لغو':r.clk,min:r.min,t:r.t&&new Date(r.t),over:r.over,w:r.w,aet:r.aet,pp:r.pp,lg:r.lg||(H.find(e=>e.lg)||{}).lg,homeLogo:meta('homeLogo'),awayLogo:meta('awayLogo'),leagueLogo:meta('leagueLogo'),country:meta('country'),countryCode:meta('countryCode'),tournament:meta('tournament'),round:meta('round'),goals:r.goals,ref:r.home+' – '+r.away,
+ return{h:r.h,a:r.a,st:fut?'pre':r.st,clk:r.pp?'تعویق/لغو':r.clk,min:r.min,t:r.t&&new Date(r.t),over:r.over,w:r.w,aet:r.aet,pp:r.pp,lg:r.lg||(H.find(e=>e.lg)||{}).lg,homeLogo:meta('homeLogo'),awayLogo:meta('awayLogo'),leagueLogo:meta('leagueLogo'),country:meta('country'),countryCode:meta('countryCode'),tournament:meta('tournament'),round:meta('round'),goals:r.goals,stats:espnStats&&orientStats(espnStats.stats,espnFlip),periodGoals:espnStats&&swapPairIf(espnStats.periodGoals,espnFlip),statsAt:espnStats&&espnStats.statsAt,espnMin:espnStats&&espnStats.min,espnPeriod:espnStats&&espnStats.period,espnStatusDetail:espnStats&&espnStats.statusDetail,espnOver:espnStats&&espnStats.over,ref:r.home+' – '+r.away,
   src:G.map(g=>[[...new Set(g.map(e=>SN[e.s]||e.s))].join('+'),g[0].h+'-'+g[0].a]),cf:G.length>1}}
 
 // ---------- ارزیابی پیش‌بینی ----------
@@ -853,7 +950,8 @@ const updateDateToggle=()=>{const b=$('#dateToggle');if(!b)return;const en=windo
 $('#dateToggle')?.addEventListener('click',()=>{dateSystem=dateSystem==='jalali'?'gregorian':'jalali';try{localStorage.setItem(DATE_SYSTEM_KEY,dateSystem)}catch(_){}updateDateToggle();window.dispatchEvent(new CustomEvent('betslip:datechange'))});
 window.addEventListener('betslip:languagechange',updateDateToggle);
 updateDateToggle();
-const fmtT=t=>t&&!isNaN(t)?t.toLocaleString(uiLocale(),{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'زمان نامشخص';
+const IRAN_TZ='Asia/Tehran';
+const fmtT=t=>t&&!isNaN(t)?t.toLocaleString(uiLocale(),{timeZone:IRAN_TZ,month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'زمان نامشخص';
 const safeImg=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
 const flagOf=c=>{const s=String(c||'').trim().toUpperCase();return /^[A-Z]{2}$/.test(s)?String.fromCodePoint(...[...s].map(x=>127397+x.charCodeAt(0))):''};
 const initials=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
@@ -910,9 +1008,9 @@ function view(b,pub){
  const cnt=k=>L.filter(z=>z.c==k).length,lost=L.some(z=>z.dead),won=L.every(z=>z.c=='g'),nl=L.filter(z=>z.x?.st=='in').length,wr=L.filter(z=>z.c=='r'&&!z.dead).length;
  b._st=lost?'lost':won?'won':'open';
  const fa=L.reduce((p,z)=>p*fac(z.l,z.x),1);
- const dt=d=>new Date(d).toLocaleDateString(uiLocale()),ts=L.map(z=>z.x&&z.x.t&&+z.x.t).filter(Boolean),d1=ts.length?Math.min(...ts):0,d2=ts.length?Math.max(...ts):0;
+ const dt=d=>new Date(d).toLocaleDateString(uiLocale(),{timeZone:IRAN_TZ}),ts=L.map(z=>z.x&&z.x.t&&+z.x.t).filter(Boolean),d1=ts.length?Math.min(...ts):0,d2=ts.length?Math.max(...ts):0;
  const dchips=(pub?'':`<span class="tag">📅 ساخت ${dt(b.created)}</span>`)+(d1?`<span class="tag">⚽ بازی‌ها ${dt(d1)}${dt(d1)!=dt(d2)?' تا '+dt(d2):''}</span>`:'')+(b.arch&&!pub?`<span class="tag">🗄 بایگانی ${dt(b.arch)}</span>`:'');
- const pr=lost?0:won?1:L.filter(z=>z.c!='g').reduce((p,z)=>p/z.l.odds,1);
+ const pr=lost?0:won?1:b.legs.some(l=>l.builder)?1/(+b.odds||1):L.filter(z=>z.c!='g').reduce((p,z)=>p/z.l.odds,1);
  const chip=lost?['از دست رفته','var(--r)']:won?['برنده شد','var(--g)']:wr?[wr+' بازی اشتباه (زنده)','var(--r)']:nl?[nl+' بازی زنده','var(--b)']:['در انتظار','var(--mut)'];
  const open=pub||OPEN.has(b.id),id=b.id;
  const row=z=>{const x=z.x,l=z.l;
@@ -1138,14 +1236,14 @@ function tagOpts(){const s=$('#tg'),T=[...new Set(D.bets.flatMap(b=>b.tags||[]))
  s.innerHTML='<option value="">همهٔ برچسب‌ها</option>'+T.map(t=>`<option${t==TAG?' selected':''}>${esc(t)}</option>`).join('');s.hidden=!T.length}
 function binfo(b){const L=b.legs.map(l=>{const x=cons(l),[c,d]=ev(l.pick,x);return{l,x,c,d}});
  const lost=L.some(z=>z.d),won=L.every(z=>z.c=='g');
- return{pr:lost?0:won?1:L.filter(z=>z.c!='g').reduce((p,z)=>p/z.l.odds,1),win:b.win*L.reduce((p,z)=>p*fac(z.l,z.x),1)}}
+ return{pr:lost?0:won?1:b.legs.some(l=>l.builder)?1/(+b.odds||1):L.filter(z=>z.c!='g').reduce((p,z)=>p/z.l.odds,1),win:b.win*L.reduce((p,z)=>p*fac(z.l,z.x),1)}}
 let CO=null;
 function openCo(b){CO=b;$('#cot').innerHTML='<span>ماشین‌حساب کش‌اوت · </span><span class="user-content">'+esc(b.name)+'</span>';$('#cov').value=b.cash??'';coCalc();$('#co').showModal()}
 function coCalc(){const{pr,win}=binfo(CO),o=num($('#cov').value),E=pr*win;
  $('#cor').innerHTML=`احتمال تقریبی برد: <b>${(pr*100).toFixed(1)}٪</b> (خوش‌بینانه است؛ حاشیهٔ سود سایت لحاظ نشده)<br>برد در صورت نگه‌داشتن: <b>${win.toFixed(2)}</b> · ارزش مورد انتظار نگه‌داشتن: <b>${E.toFixed(2)}</b>`+
  (o>0?`<br>پیشنهاد کش‌اوت: <b>${o}</b> · احتمال لازم برای ارزش نگه‌داشتن: <b>${win?(o/win*100).toFixed(1):'—'}٪</b><br><b style="color:var(--${o>=E?'g':'o'})">${o>=E?'کش‌اوت از ارزش مورد انتظارِ نگه‌داشتن بیشتر است':'نگه‌داشتن ارزش مورد انتظار بیشتری دارد'} (اختلاف ${(o-E).toFixed(2)})</b><br><span class="sub">راهنمای تقریبی است، نه توصیهٔ مالی.</span>`:'<br><span class="sub">مبلغ پیشنهادی سایت را وارد کنید.</span>')}
 
-const lvTxt=x=>!x?'':x.st=='pre'?(x.t?x.t.toLocaleTimeString(uiLocale(),{hour:'2-digit',minute:'2-digit'}):''):x.h+'–'+x.a+' · '+(x.st=='post'?'پایان':x.over?'۹۰′ تمام':x.min?x.min+'′':'زنده');
+const lvTxt=x=>!x?'':x.st=='pre'?(x.t?x.t.toLocaleTimeString(uiLocale(),{timeZone:IRAN_TZ,hour:'2-digit',minute:'2-digit'}):''):x.h+'–'+x.a+' · '+(x.st=='post'?'پایان':x.over?'۹۰′ تمام':x.min?x.min+'′':'زنده');
 const TL={5:['بحرانی','var(--r)'],4:['نزدیک','var(--o)'],3:['در انتظار','var(--mut)'],2:['مطابق پیش‌بینی','var(--b)'],1:['تمام‌شده و درست','var(--g)'],0:['بلیت‌ها سوخته','var(--n)']};
 const riskLabel=tier=>document.documentElement.lang==='en'?({5:'Critical',4:'Close',3:'Pending',2:'On track',1:'Finished — correct',0:'Bets lost'}[tier]):TL[tier][0];
 function risk(){
@@ -1185,8 +1283,9 @@ function render(){
  CC.clear();
  if(!PUB)autoArch();
  const apiList=$('#api-list');
- if(apiList)apiList.innerHTML=SRC.length?SRC.map(x=>'<span class="api-item '+(x.ok?'ok':'fail')+'" title="'+esc(x.ok?'دریافت موفق':'عدم دسترسی: '+(x.e||'خطای نامشخص'))+'"><i class="api-dot" aria-hidden="true"></i><b>'+esc(SN[x.n]||x.n)+'</b><span class="api-count">'+(x.ok?Number(x.c)||0:0)+' بازی</span></span>').join(''):'<span class="sub">در انتظار دریافت وضعیت منابع…</span>';
- $('#upd').textContent=at?'آخرین بررسی '+at.toLocaleTimeString(uiLocale()):'';
+ const apiTotal=$('#api-total');if(apiTotal)apiTotal.textContent=SRC.length?String(SRC.length):'—';
+ if(apiList)apiList.innerHTML=SRC.length?SRC.map(x=>'<span class="api-item '+(!x.ok?'fail':x.football===false?'other':'ok')+'" title="'+esc(!x.ok?'عدم دسترسی: '+(x.e||'خطای نامشخص'):x.football===false?'این سرویس فوتبال (Soccer) را پشتیبانی نمی‌کند':x.football===true?'پشتیبانی از فوتبال تأیید شد':'دریافت موفق')+'"><i class="api-dot" aria-hidden="true"></i><b>'+(x.n==='sportscore'?'<a class="api-provider-link" href="https://sportscore.com/" target="_blank" rel="dofollow noopener" title="Sports data by SportScore">SportScore</a>':esc(SN[x.n]||x.n))+'</b><span class="api-count">'+(x.ok?(Number(x.c)||0)+' '+(x.unit||'بازی'):'خطا')+'</span></span>').join(''):'<span class="sub">در انتظار دریافت وضعیت منابع…</span>';
+ $('#upd').textContent=at?'آخرین بررسی '+at.toLocaleTimeString(uiLocale(),{timeZone:IRAN_TZ}):'';
  if(PUB){$('#app').innerHTML=view(D.bets[0],1);return}
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));
  tagOpts();$('#tool').hidden=!(tab=='act'||tab=='his');$('#srt').value=SORT;$('#sel').textContent=SEL?'خروج از انتخاب':'انتخاب گروهی';
@@ -1466,7 +1565,185 @@ document.addEventListener('drop',e=>{
 if('serviceWorker'in navigator)navigator.serviceWorker.register(BASE+'/sw.js').catch(()=>{});
 window.addEventListener('betslip:languagechange',()=>{updateDateToggle();if(D)render()});
 window.addEventListener('betslip:datechange',()=>{if(D)render()});
-const VER='2.1.12';$('#ver').textContent='Betslip - Update: '+VER;
+const VER='2.1.14';$('#ver').textContent='Betslip - Update: '+VER;
+
+// Bet Builder + extended markets
+(function(){
+ const N={goals:'Goals',corners:'Corners',cards:'Cards',yellowCards:'Yellow cards',redCards:'Red cards',bookingPoints:'Booking points',shots:'Shots',shotsOnTarget:'Shots on target',shotsOffTarget:'Shots off target',blockedShots:'Blocked shots',offsides:'Offsides',fouls:'Fouls',saves:'Saves',possession:'Possession',passes:'Passes',tackles:'Tackles',interceptions:'Interceptions',throwIns:'Throw-ins'};
+ const K={GOALS:'goals',CORNERS:'corners',CARDS:'cards',YELLOWCARDS:'yellowCards',REDCARDS:'redCards',BOOKINGPOINTS:'bookingPoints',SHOTS:'shots',SHOTSONTARGET:'shotsOnTarget',SHOTSOFFTARGET:'shotsOffTarget',BLOCKEDSHOTS:'blockedShots',OFFSIDES:'offsides',FOULS:'fouls',SAVES:'saves',POSSESSION:'possession',PASSES:'passes',TACKLES:'tackles',INTERCEPTIONS:'interceptions',THROWINS:'throwIns'};
+ const pn=p=>p==='1H'?'1st half':p==='2H'?'2nd half':'90 mins';
+ const ml=p=>{const m=p.match(/^M:(90|1H|2H):([A-Za-z]+):(T|H|A|E):(O|U):([\d.]+)$/);return m?({T:'Total',H:'Home',A:'Away',E:'Each team'}[m[3]]+' '+(N[K[m[2].toUpperCase()]||m[2]]||m[2])+' '+(m[4]==='O'?'Over ':'Under ')+m[5]+' ('+pn(m[1])+')'):p};
+ const mkStat=(k,v)=>{const m=String(v||'').trim().match(/^(90|1H|2H):(T|H|A|E):(O|U):(\d+(?:\.\d+)?)$/i);return m?'M:'+m[1].toUpperCase()+':'+k+':'+m[2].toUpperCase()+':'+m[3].toUpperCase()+':'+m[4]:null};
+ Object.entries(N).forEach(([k,v])=>$('#fc').add(new Option(v+' · stats','MC:'+k)));
+ const style=document.createElement('style');style.textContent='.bet.builder-ticket{border-color:#7654c5;background:linear-gradient(145deg,rgba(82,52,145,.17),rgba(12,20,34,.97) 48%);box-shadow:0 0 0 1px rgba(151,111,255,.13),0 12px 32px rgba(0,0,0,.18)}.bet.builder-ticket>.bh{border-bottom-color:rgba(157,126,255,.22)}.builder-badge{display:inline-flex;border:1px solid rgba(172,139,255,.5);border-radius:999px;padding:3px 8px;color:#d4c3ff;background:rgba(119,82,196,.2);font-size:10px;font-weight:850}.match-ticket.builder-leg{border-color:rgba(157,126,255,.4);background:linear-gradient(110deg,rgba(91,61,157,.14),rgba(16,24,39,.75))}.match-ticket.builder-leg .match-ticket-pick{color:#e0d4ff}.builder-selections{display:grid;gap:5px;margin-top:8px;padding:8px 10px;border:1px solid rgba(157,126,255,.23);border-radius:10px;background:rgba(88,61,150,.1)}.builder-selection{display:flex;justify-content:space-between;gap:10px;font-size:11px}.builder-selection small{color:#bca9ef}.builder-selection span{text-align:end;color:var(--tx)}.builder-selections{display:grid;gap:6px;margin-top:9px;padding:9px 10px;border:1px solid rgba(157,126,255,.23);border-radius:10px;background:rgba(88,61,150,.1)}.builder-selection{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:11px;line-height:1.55}.builder-selection small{white-space:nowrap;font-size:10px;color:var(--mut)}.builder-state-dot{width:8px;height:8px;flex:none}.builder-leg .builder-selections{margin-top:10px}.builder-selections{display:grid;gap:6px;margin-top:9px;padding:9px 10px;border:1px solid rgba(157,126,255,.23);border-radius:10px;background:rgba(88,61,150,.1)}.builder-selection{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:11px;line-height:1.55}.builder-selection small{white-space:nowrap;font-size:10px;color:var(--mut)}.builder-state-dot{width:8px;height:8px;flex:none}.builder-leg .builder-selections{margin-top:10px}#ost{min-height:90px;font-family:ui-monospace,monospace;font-size:11px} .builder-stat-value{color:#a78bfa;font-weight:800;white-space:nowrap}.builder-stat-value b{color:#c4b5fd}';document.head.append(style);
+ const op=document.createElement('option');op.value='b';op.textContent='Bet Builder · multiple markets';$('#md').insertBefore(op,$('#md').options[1]);
+ const sl=document.createElement('label');sl.className='sub';sl.textContent='Match statistics JSON (missing values remain unevaluated)';
+ const sa=document.createElement('textarea');sa.id='ost';sa.placeholder='{"90":{"corners":{"T":10,"H":6,"A":4},"shots":{"T":20,"H":12,"A":8}},"1H":{"corners":{"T":5,"H":3,"A":2}},"2H":{"corners":{"T":5,"H":3,"A":2}}}';$('#ovh').after(sl,sa);
+ const oo=openOv;openOv=function(b,i){oo(b,i);sa.value=b.legs[i].stats?JSON.stringify(b.legs[i].stats,null,2):''};
+ const os=$('#ovs').onclick;$('#ovs').onclick=function(){let v={};try{v=sa.value.trim()?JSON.parse(sa.value):{};if(!v||typeof v!=='object'||Array.isArray(v))throw 0}catch(e){$('#ovh').textContent='Invalid statistics JSON.';return}OV.l.stats=v;if(CC&&CC.delete)CC.delete(OV.l);os()};
+ const oc=$('#ovc').onclick;$('#ovc').onclick=function(){delete OV.l.stats;if(CC&&CC.delete)CC.delete(OV.l);oc()};
+ const c0=cons0;cons0=function(l){
+  const x=c0(l);if(!x)return x;
+  const source=LV.find(e=>mt(l,e)&&((e.stats&&typeof e.stats==='object')||(e.statistics&&typeof e.statistics==='object')||(e.matchStats&&typeof e.matchStats==='object')));
+  const liveStats=source&&(source.stats||source.statistics||source.matchStats);
+  const legStats=l.stats&&Object.keys(l.stats).length?l.stats:null;
+  const resolvedStats=legStats||liveStats||x.stats||{};
+  return Object.assign({},x,{stats:resolvedStats,periodGoals:l.periodGoals||x.periodGoals||{}});
+ };
+ const e1=ev1;
+ ev1=function(p,x){
+  const m=p.match(/^M:(90|1H|2H):([A-Za-z]+):(T|H|A|E):(O|U):([\d.]+)$/);
+  if(!m)return p.indexOf('RAW:')===0?['n',0]:e1(p,x);
+  const period=m[1],k=K[m[2].toUpperCase()]||m[2],side=m[3],over=m[4]==='O',line=+m[5];
+  if(!x)return['n',0];
+  if(period==='2H'&&Number(x.espnPeriod||0)<2&&x.st!=='post')return['n',0];
+  let values=null;
+  if(k==='goals'){
+   if(period==='90'&&x.h!=null&&x.a!=null&&Number.isFinite(Number(x.h))&&Number.isFinite(Number(x.a)))values={H:Number(x.h),A:Number(x.a),T:Number(x.h)+Number(x.a)};
+   else if(period!=='90'&&x.periodGoals&&x.periodGoals[period])values=x.periodGoals[period];
+  }else{
+   const node=x.stats&&x.stats[period]&&x.stats[period][k];
+   if(typeof node==='number'&&side==='T')values={T:node};
+   else if(node&&typeof node==='object')values=node;
+  }
+  if(!values)return['n',0];
+  if(k!=='possession'&&!Number.isFinite(values.T)&&Number.isFinite(values.H)&&Number.isFinite(values.A))values={...values,T:values.H+values.A};
+  const keys=side==='E'?['H','A']:[side],vals=keys.map(key=>values[key]);
+  if(vals.some(v=>!Number.isFinite(v)))return['n',0];
+  const minute=Math.max(0,Number(x.espnMin!=null?x.espnMin:x.min)||0);
+  const elapsed=period==='1H'?Math.min(45,minute):period==='2H'?Math.min(45,Math.max(0,minute-45)):Math.min(90,minute);
+  const duration=period==='90'?90:45,periodNo=Number(x.espnPeriod)||0,periodOver=!!(x.over||x.espnOver);
+  const halfTime=/half[ -]?time|halftime|\bHT\b/i.test(String(x.espnStatusDetail||x.clk||''));
+  const periodDone=x.st==='post'||(period==='90'&&periodOver)||(period==='1H'&&(periodOver||periodNo>=2||halfTime))||(period==='2H'&&(periodOver||periodNo>=3));
+  const states=vals.map(v=>{
+   const hit=over?v>line:v<line;
+   if(periodDone)return hit?['g',0]:['r',1];
+   if(over&&hit)return['b',0];
+   if(!over&&!hit)return['r',1];
+   if(elapsed<3)return['b',0];
+   const projected=v/elapsed*duration;
+   return over?(projected>=line?['b',0]:['o',0]):(projected<line?['b',0]:['o',0]);
+  });
+  if(states.some(q=>q[1]))return['r',1];
+  if(states.every(q=>q[0]==='g'))return['g',0];
+  if(states.every(q=>q[0]==='b'||q[0]==='g'))return['b',0];
+  return['o',0];
+ };
+ ev=function(p,x){
+  if(!x||x.st==='pre')return['n',0];
+  const a=p.split('&').map(q=>ev1(q,x));
+  if(a.some(q=>q[1]))return['r',1];
+  const c=a.map(q=>q[0]);
+  if(c.every(q=>q==='g'))return['g',0];
+  if(c.includes('n'))return['n',0];
+  if(c.every(q=>q==='g'||q==='b'))return['b',0];
+  return c.includes('r')?['r',0]:['o',0];
+ };
+ const statusLabel=c=>({g:'محقق‌شده',b:'در مسیر درست',o:'در معرض خطر',r:'از دست رفته',n:'داده موجود نیست'}[c]||'نامشخص');
+ const builderStat=(code,x)=>{
+  const m=String(code||'').match(/^M:(90|1H|2H):([A-Za-z]+):(T|H|A|E):[OU]:[\d.]+$/);
+  if(!m||!x||x.st==='pre')return'';
+  const period=m[1];if(period==='2H'&&Number(x.espnPeriod||0)<2&&x.st!=='post')return'';
+  const key=K[m[2].toUpperCase()]||m[2],side=m[3];
+  let node=null;
+  if(key==='goals'){
+   if(period==='90'&&x.h!=null&&x.a!=null&&Number.isFinite(Number(x.h))&&Number.isFinite(Number(x.a)))node={H:Number(x.h),A:Number(x.a),T:Number(x.h)+Number(x.a)};
+   else node=x.periodGoals&&x.periodGoals[period];
+  }else node=x.stats&&x.stats[period]&&x.stats[period][key];
+  if(typeof node==='number')node={T:node};
+  if(!node||typeof node!=='object')return'';
+  const h=node.H,a=node.A,t=Number.isFinite(node.T)?node.T:key==='possession'?null:Number.isFinite(h)&&Number.isFinite(a)?h+a:null;
+  const unit=key==='possession'?'%':'';
+  const fmt=v=>Number.isInteger(v)?String(v):String(Number(v.toFixed(2)));
+  if(side==='T'&&Number.isFinite(t))return(N[key]||key)+': '+fmt(t)+unit;
+  if(side==='H'&&Number.isFinite(h))return(N[key]||key)+': Home '+fmt(h)+unit;
+  if(side==='A'&&Number.isFinite(a))return(N[key]||key)+': Away '+fmt(a)+unit;
+  if(side==='E'&&Number.isFinite(h)&&Number.isFinite(a))return(N[key]||key)+': Home '+fmt(h)+unit+' · Away '+fmt(a)+unit;
+  return'';
+ };
+ const builderRows=(l,x)=>'<div class="builder-selections">'+(l.builderSelections||[]).map(q=>{
+  const c=ev1(q.code,x)[0],label=statusLabel(c),name=q.raw||ml(q.code),stat=builderStat(q.code,x);
+  return '<div class="builder-selection"><i class="dot c-'+c+' builder-state-dot" title="'+label+'" aria-label="'+label+'"></i><span>'+esc(name)+(stat?' <b class="builder-stat-value">('+esc(stat)+')</b>':'')+'</span><small>'+label+'</small></div>';
+ }).join('')+'</div>';
+ const sm=setMode;setMode=function(){sm();if($('#md').value==='b'){$('#mf').hidden=false;$('#ff').hidden=true;$('#tx').hidden=false;$('#hint').textContent='Paste the complete Bet Builder text. Markets are grouped until the next fixture line.'}};
+ const fc=$('#fc');fc.addEventListener('change',()=>{if(fc.value.startsWith('MC:')){$('#fv').placeholder='90:T:O:10.5  |  1H:H:U:4.5';$('#hint').textContent='Market line format: period:side:direction:threshold. Example: 1H:T:O:10.5'}else $('#fv').placeholder='مقدار'});
+ const fa=$('#fadd').onclick;$('#fadd').onclick=function(){const c=fc.value;if(c.startsWith('MC:')){const p=mkStat(c.slice(3),$('#fv').value);if(!p){$('#hint').textContent='Format: 90:T:O:10.5 or 1H:H:U:4.5';return}CUR.push(p);$('#fv').value='';flist();return}fa()};
+ const ff=flist;flist=function(){ff();$('#fcur').textContent=$('#fcur').textContent.replace(/M:(?:90|1H|2H):[A-Za-z]+:(?:T|H|A|E):[OU]:[\d.]+/g,ml);$('#flist').innerHTML=$('#flist').innerHTML.replace(/M:(?:90|1H|2H):[A-Za-z]+:(?:T|H|A|E):[OU]:[\d.]+/g,ml)};
+ function bm(raw,h,a){const i=raw.indexOf(' - ');if(i<0)return{code:'RAW:'+encodeURIComponent(raw),raw,period:'90'};const market=raw.slice(0,i).replace(/^svg/i,'').trim().toLowerCase(),sel=raw.slice(i+3).trim(),period=/1st half|first half|\(1h\)/i.test(raw)?'1H':/2nd half|second half|\(2h\)/i.test(raw)?'2H':'90';
+  if(/double chance/.test(market)){const parts=sel.replace(/\s*\([^)]*\)\s*$/,'').split(/\s+or\s+/i),team=parts.find(v=>!/draw/i.test(v))||'';return{code:same(team,h)?'1X':same(team,a)?'X2':/^draw/i.test(parts[0])?'X2':'RAW:'+encodeURIComponent(raw),raw,period}}
+  if(/result|match winner|1x2/.test(market)){const v=sel.replace(/\s*\([^)]*\)\s*$/,'').replace(/\s+win$/i,'').trim();return{code:/draw/i.test(v)?'X':same(v,h)?'1':same(v,a)?'2':'RAW:'+encodeURIComponent(raw),raw,period}}
+  const defs=[['booking\\s*pts|booking points','bookingPoints'],['yellow cards?','yellowCards'],['red cards?','redCards'],['cards?','cards'],['corners?','corners'],['goals?','goals'],['shots? on target','shotsOnTarget'],['shots? off target','shotsOffTarget'],['blocked shots?','blockedShots'],['shots?','shots'],['offsides?','offsides'],['fouls?','fouls'],['saves?','saves'],['possession','possession'],['passes?','passes'],['tackles?','tackles'],['interceptions?','interceptions'],['throw[- ]ins?','throwIns']];
+  const d=defs.find(v=>new RegExp(v[0],'i').test(market)),line=sel.match(/\b(over|under)\s+([\d.]+)/i);if(d&&line){let key=d[1],threshold=Number(line[2]);
+   // Sportsbet card markets use low single-digit thresholds for card counts,
+   // while two-digit thresholds (e.g. 29.5) represent booking points.
+   if(key==='cards'&&threshold>=10)key='bookingPoints';
+   let side='T';if(/^team\b/.test(market)){const t=sel.replace(/\s+(over|under)\s+[\d.]+.*$/i,'').trim();side=same(t,h)?'H':same(t,a)?'A':'';if(!side)return{code:'RAW:'+encodeURIComponent(raw),raw,period}}return{code:'M:'+period+':'+key+':'+side+':'+(line[1].toLowerCase()==='over'?'O':'U')+':'+line[2],raw,period}}return{code:'RAW:'+encodeURIComponent(raw),raw,period}}
+ function parseBuilderBlock(t){const lines=t.split(/\r?\n/).map(v=>v.trim().replace(/^[*•]\s*/,'')).filter(Boolean),groups=[];let pending=[];const isMarket=v=>/^svg/i.test(v)||/^(double chance|result|match winner|total|team)\b/i.test(v);
+  lines.forEach(v=>{if(isMarket(v)){pending.push(v);return}if(pending.length&&v.includes(' - ')&&!/^(odds|stake|potential win|cash out)\b/i.test(v)){const i=v.indexOf(' - '),h=v.slice(0,i).trim(),a=v.slice(i+3).trim();if(h&&a){const selections=pending.map(q=>bm(q,h,a));groups.push({home:h,away:a,pick:selections.map(q=>q.code).join('&'),odds:1,builder:true,builderSelections:selections});pending=[]}}});if(!groups.length)return null;
+  const amount=label=>{const i=lines.findIndex(v=>new RegExp('^'+label+'\\b','i').test(v));if(i<0)return NaN;for(let j=i+1;j<lines.length;j++){if(/^(odds|stake|potential win|cash out)\b/i.test(lines[j]))return NaN;if(/^[\d,]+(?:\.\d+)?$/.test(lines[j]))return num(lines[j])}return NaN};
+  let odds=amount('Odds'),stake=amount('Stake'),win=amount('Potential win'),cash=amount('Cash out');const last=Math.max(lines.findIndex(v=>/^odds\b/i.test(v)),lines.findIndex(v=>/^stake\b/i.test(v)),lines.findIndex(v=>/^potential win\b/i.test(v))),first=lines.findIndex((v,i)=>i>last&&/^[\d,]+(?:\.\d+)?$/.test(v));if(last>=0&&first>last){const nums=lines.slice(first).filter(v=>/^[\d,]+(?:\.\d+)?$/.test(v)).map(num);if(nums.length>=3){odds=nums[0];stake=nums[1];win=nums[2]}}
+  const finalStake=Number.isFinite(stake)?stake:(num($('#sk').value)||1),finalOdds=Number.isFinite(odds)?odds:(num($('#od').value)||1);return{name:$('#nm').value.trim()||'Bet Builder · '+groups.length,stake:finalStake,odds:finalOdds,win:Number.isFinite(win)?win:+(finalStake*finalOdds).toFixed(2),cash:Number.isFinite(cash)?cash:null,legs:groups,_builder:1,_w:pending.length?'Some market selections could not be attached to a fixture.':''}}
+ const pb=parseBlock;parseBlock=function(t){return $('#md').value==='b'?(parseBuilderBlock(t)||pb(t)):pb(t)};
+ const vv=view;view=function(b,pub){
+  let h=vv(b,pub);
+  if(b._builder||b.legs.some(l=>l.builder)){
+   h=h.replace('<section class="bet ','<section class="bet builder-ticket ');
+   h=h.replace('</h2>','</h2><span class="builder-badge">◆ BET BUILDER</span>');
+   b.legs.forEach((l,i)=>{
+    if(!l.builder)return;
+    h=h.replace('class="match-ticket status-','class="match-ticket builder-leg status-');
+    const marker='data-l="'+i+'"',at=h.indexOf(marker);
+    if(at<0)return;
+    const cardStart=h.lastIndexOf('<article class="match-ticket',at),cardEnd=h.indexOf('</article>',at);
+    if(cardStart>=0&&cardEnd>=0){
+     const footerStart=h.indexOf('<div class="match-ticket-footer">',cardStart),footerEnd=footerStart>=0?h.indexOf('</div>',footerStart):-1;
+     if(footerStart>=0&&footerStart<cardEnd&&footerEnd>=0)h=h.slice(0,footerStart)+h.slice(footerEnd+6);
+    }
+    const end=h.indexOf('</div></article>',at);
+    if(end>=0)h=h.slice(0,end)+builderRows(l,cons(l))+h.slice(end);
+   });
+   h=h.replace('ضریب <b>1.00</b>','Bet Builder <b>Multiple markets</b>');
+  }
+  return h.replace(/M:(?:90|1H|2H):[A-Za-z]+:(?:T|H|A|E):[OU]:[\d.]+/g,ml);
+ };
+ $('#ok').addEventListener('click',function(e){if($('#md').value!=='b')return;e.preventDefault();e.stopImmediatePropagation();const b=parseBuilderBlock($('#tx').value);if(!b){$('#hint').textContent='No Bet Builder fixtures were detected.';return}if(b._w&&!confirm(b._w))return;delete b._builder;delete b._w;b.tags=tg();b.note=$('#nt').value.trim();b.id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);b.created=Date.now();D.bets.push(b);$('#ad').close();save();live()},true);
+ const oldRisk=risk;risk=function(){
+  let h=oldRisk();
+  const active=D.bets.filter(b=>!b.arch&&b.legs.some(l=>l.builder));
+  h=h.replace(/<section class="bet">[\s\S]*?<\/section>/g,section=>{
+   const gm=section.match(/data-g="([^"]+)"/),groupKey=gm&&gm[1];
+   if(!groupKey)return section;
+   let changed=false;
+   active.forEach(b=>{
+    const leg=b.legs.find(l=>l.builder&&esc(gk(l))===groupKey);
+    if(!leg)return;
+    const marker='data-gb="'+b.id+'"';
+    const at=section.indexOf(marker);
+    if(at<0)return;
+    const rowStart=section.lastIndexOf('<div class="leg"',at);
+    const rowEnd=section.indexOf('</div></div><span></span></div>',at);
+    if(rowStart<0||rowEnd<0)return;
+    const finish=rowEnd+'</div></div><span></span></div>'.length;
+    let row=section.slice(rowStart,finish);
+    if(!row.includes('builder-leg')){
+     row=row.replace('class="leg"','class="leg builder-leg"');
+     row=row.replace(/<div class="pk">[\s\S]*?<\/div>/,builderRows(leg,cons(leg)));
+     section=section.slice(0,rowStart)+row+section.slice(finish);
+     changed=true;
+    }
+   });
+   if(changed){
+    section=section.replace('<section class="bet">','<section class="bet builder-ticket">');
+    const chip=section.indexOf('<span class="chip"');
+    if(chip>=0)section=section.slice(0,chip)+'<span class="builder-badge">◆ BET BUILDER</span>'+section.slice(chip);
+   }
+   return section;
+  });
+  return h.replace(/M:(?:90|1H|2H):[A-Za-z]+:(?:T|H|A|E):[OU]:[\d.]+/g,ml);
+ };
+ $('#md').addEventListener('change',setMode);
+})();
+
 PUB?initPub():init();
 </script>
 </body>

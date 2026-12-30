@@ -1,30 +1,53 @@
 // نتایج را هم‌زمان از چند منبع می‌گیرد. نتیجه همیشه «وقت قانونی» است؛ over=1 یعنی ۹۰ دقیقه تمام شده، w برندهٔ نهایی (برای شرط صعود).
 const { kv } = require('./_lib');
+const { footballSources, nbaGames, collegeFootballGames, oddsPapi, cached } = require('./_providers');
 const iso = (d) => d.toISOString().slice(0, 10);
 const get = async (u, h) => { const r = await fetch(u, { headers: h, signal: AbortSignal.timeout(7000) }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
 const LEAGUES = ['tur.1','tur.2','cze.1','cze.2','bel.1','ned.1','ned.2','por.1','fra.1','fra.2','ger.1','ger.2','ita.1','ita.2','esp.1','esp.2','eng.1','eng.2','eng.3','aut.1','den.1','gre.1','nor.1','pol.1','rou.1','sco.1','srb.1','swe.1','sui.1','irn.1'];
 const espnEv = (e) => {
   const comp = e.competitions[0], c = comp.competitors, H = c.find((x) => x.homeAway == 'home'), A = c.find((x) => x.homeAway == 'away'), S = e.status;
   const nm0 = S.type.name || '', bad = /POSTPON|CANCEL|ABANDON|FORFEIT/i.test(nm0) || (S.type.state == 'post' && S.type.completed === false), ext = !bad && (S.period > 2 || /AET|PEN|EXTRA/i.test(nm0));
-  const reg = (x) => (x.linescores || []).slice(0, 2).reduce((p, y) => p + (+y.value || 0), 0);
-  const use = ext && (H.linescores || []).length >= 2;
+  const lineValue = (team, index) => {
+    const row = (team.linescores || [])[index];
+    const value = row && Number(row.value ?? row.displayValue);
+    return Number.isFinite(value) && value >= 0 ? value : null;
+  };
+  const reg = (x) => [lineValue(x, 0), lineValue(x, 1)].every(Number.isFinite)
+    ? lineValue(x, 0) + lineValue(x, 1) : null;
+  const use = ext && reg(H) != null && reg(A) != null;
+  const periodGoals = {};
+  [['1H', 0], ['2H', 1]].forEach(([key, index]) => {
+    const h = lineValue(H, index), a = lineValue(A, index);
+    if (h != null && a != null) periodGoals[key] = { H: h, A: a, T: h + a };
+  });
   const goals = (comp.details || []).filter((d) => d.scoringPlay).map((d) => ({ m: (d.clock && d.clock.displayValue) || '', n: (d.athletesInvolved && d.athletesInvolved[0] && d.athletesInvolved[0].displayName) || '', f: d.ownGoal ? 'OG' : d.penaltyKick ? 'P' : '' }));
   const league = (e.leagues && e.leagues[0]) || {}; const country = league.country || {}; const seasonSlug = e.season && e.season.slug || ''; const leagueName = seasonSlug.replace(/^\d{4}-\d{2}-/, '').replace(/-/g, ' ').replace(/\b\w/g, x => x.toUpperCase()) || league.name || comp.name || ''; const stageName = /league phase|final stage|playoff|round|group|quarter|semi|final/i.test(league.name || '') ? league.name : ''; 
-  return { home: H.team.displayName, away: A.team.displayName, homeLogo: H.team.logo || (H.team.logos && H.team.logos[0] && H.team.logos[0].href) || '', awayLogo: A.team.logo || (A.team.logos && A.team.logos[0] && A.team.logos[0].href) || '', leagueLogo: (league.logos && league.logos[0] && league.logos[0].href) || '', country: country.name || league.countryName || '', countryCode: country.abbreviation || country.code || '', lg: leagueName, tournament: comp.notes && comp.notes[0] && comp.notes[0].headline || '', round: stageName, t: e.date, st: bad ? 'pre' : S.type.state, h: use ? reg(H) : +H.score || 0, a: use ? reg(A) : +A.score || 0, clk: bad ? nm0.replace('STATUS_', '') : S.type.shortDetail, pp: bad ? 1 : 0, min: parseInt(S.displayClock) || 0, over: ext ? 1 : 0, aet: ext && S.type.state == 'post' ? 1 : 0, w: H.winner ? 1 : A.winner ? 2 : 0, goals };
+  const clockMinute = parseInt(S.displayClock, 10) || 0, periodNumber = Number(S.period) || 0;
+  const absoluteMinute = periodNumber >= 3 ? 90 + clockMinute : periodNumber === 2 && clockMinute < 45 ? 45 + clockMinute : clockMinute;
+  return { espnId: String(e.id || ''), espnLeague: e._espnLeague || (league.slug || ''), home: H.team.displayName, away: A.team.displayName, homeLogo: H.team.logo || (H.team.logos && H.team.logos[0] && H.team.logos[0].href) || '', awayLogo: A.team.logo || (A.team.logos && A.team.logos[0] && A.team.logos[0].href) || '', leagueLogo: (league.logos && league.logos[0] && league.logos[0].href) || '', country: country.name || league.countryName || '', countryCode: country.abbreviation || country.code || '', lg: leagueName, tournament: comp.notes && comp.notes[0] && comp.notes[0].headline || '', round: stageName, t: e.date, st: bad ? 'pre' : S.type.state, h: use ? reg(H) : +H.score || 0, a: use ? reg(A) : +A.score || 0, clk: bad ? nm0.replace('STATUS_', '') : S.type.shortDetail, statusDetail: S.type.detail || S.type.shortDetail || nm0, period: Number(S.period) || 0, pp: bad ? 1 : 0, min: absoluteMinute, periodGoals, over: ext ? 1 : 0, aet: ext && S.type.state == 'post' ? 1 : 0, w: H.winner ? 1 : A.winner ? 2 : 0, goals };
 };
 module.exports = async (q, s) => {
   // Keep a useful recent-results window as well as upcoming fixtures.
   const days = Array.from({ length: 11 }, (_, i) => new Date(Date.now() + (i - 7) * 864e5));
   const nearDays = days.slice(7);
-  const rng = iso(days[0]).replace(/-/g, '') + '-' + iso(days[days.length - 1]).replace(/-/g, '');
   const B = 'https://site.api.espn.com/apis/site/v2/sports/soccer/';
   const src = {
+    ...footballSources(),
     espn: async () => {
-      const jobs = [...days.map((d) => get(B + 'all/scoreboard?limit=1000&dates=' + iso(d).replace(/-/g, ''))), ...LEAGUES.map((l) => get(B + l + '/scoreboard?limit=300&dates=' + rng).then((j) => ({ ...j, _lg: (j.leagues && j.leagues[0] && j.leagues[0].name) || '', _code: l.slice(0, 3) })).catch(() => null))];
+      const todayKey = iso(new Date()).replace(/-/g, '');
+      // ESPN soccer scoreboard accepts a single date reliably. The previous multi-day
+      // range caused league-specific requests to fail silently, leaving espnLeague empty.
+      // Keep the all-leagues daily window for coverage, and fetch today's league feeds
+      // separately so each live event carries the exact ESPN league slug for summaries.
+      const jobs = [...days.map((d) => get(B + 'all/scoreboard?limit=1000&dates=' + iso(d).replace(/-/g, ''))), ...LEAGUES.map((l) => get(B + l + '/scoreboard?limit=300&dates=' + todayKey).then((j) => ({ ...j, _lg: (j.leagues && j.leagues[0] && j.leagues[0].name) || '', _code: l.slice(0, 3), _espnLeague: l })).catch(() => null))];
       const out = new Map();
       const countryByCode = { tur: ['Türkiye','TR'], cze: ['Czechia','CZ'], bel: ['Belgium','BE'], ned: ['Netherlands','NL'], por: ['Portugal','PT'], fra: ['France','FR'], ger: ['Germany','DE'], ita: ['Italy','IT'], esp: ['Spain','ES'], eng: ['England','GB'], aut: ['Austria','AT'], den: ['Denmark','DK'], gre: ['Greece','GR'], nor: ['Norway','NO'], pol: ['Poland','PL'], rou: ['Romania','RO'], sco: ['Scotland','GB'], srb: ['Serbia','RS'], swe: ['Sweden','SE'], sui: ['Switzerland','CH'], irn: ['Iran','IR'] };
       const countryByLeague = { 'english premier league': ['England','GB'], 'laliga': ['Spain','ES'], 'spanish la liga': ['Spain','ES'], 'german bundesliga': ['Germany','DE'], 'italian serie a': ['Italy','IT'], 'french ligue 1': ['France','FR'], 'turkish super lig': ['Türkiye','TR'], 'belgian pro league': ['Belgium','BE'], 'dutch eredivisie': ['Netherlands','NL'], 'portuguese primeira liga': ['Portugal','PT'], 'czech first league': ['Czechia','CZ'], 'scottish premiership': ['Scotland','GB'], 'uefa champions league': ['Europe','EU'], 'uefa europa league': ['Europe','EU'], 'uefa conference league': ['Europe','EU'] };
-      (await Promise.allSettled(jobs)).forEach((r) => { if (r.status == 'fulfilled' && r.value) (r.value.events || []).forEach((e) => { try { const v = espnEv(e); v.lg = r.value._lg || v.lg || ''; const cm = countryByCode[r.value._code] || countryByLeague[String(v.lg || '').toLowerCase()]; if (cm && !v.country) { v.country = cm[0]; v.countryCode = cm[1]; } out.set(v.home + '|' + v.away + '|' + v.t, v); } catch (x) {} }); });
+      (await Promise.allSettled(jobs)).forEach((r) => { if (r.status == 'fulfilled' && r.value) (r.value.events || []).forEach((e) => { try { e._espnLeague = r.value._espnLeague || (e.leagues && e.leagues[0] && e.leagues[0].slug) || ''; const v = espnEv(e); v.espnLeague = e._espnLeague; v.lg = r.value._lg || v.lg || ''; const cm = countryByCode[r.value._code] || countryByLeague[String(v.lg || '').toLowerCase()]; if (cm && !v.country) { v.country = cm[0]; v.countryCode = cm[1]; } const key = v.espnId ? 'espn:' + v.espnId : v.home + '|' + v.away + '|' + v.t;
+      const previous = out.get(key);
+      // A generic all-leagues scoreboard row can omit the league slug. Never let it
+      // overwrite the same event's richer league-specific row, regardless of request order.
+      if (!previous || (!previous.espnLeague && v.espnLeague) || (!previous.lg && v.lg)) out.set(key, v); } catch (x) {} }); });
       if (!out.size) throw new Error('بدون نتیجه');
       return [...out.values()];
     },
@@ -170,8 +193,8 @@ module.exports = async (q, s) => {
       return { home: e.strHomeTeam, away: e.strAwayTeam, homeLogo: e.strHomeTeamBadge || '', awayLogo: e.strAwayTeamBadge || '', leagueLogo: e.strLeagueBadge || '', country: e.strCountry || '', tournament: e.strLeague || '', round: e.strSeason || '', t: e.strTimestamp ? e.strTimestamp.replace(/Z?$/, 'Z') : null, st: /^(FT|AET|PEN|Match Finished)/i.test(S) ? 'post' : (!S || /^(NS|TBD)|not started|postpon|cancel|abandon|susp/i.test(S)) ? 'pre' : 'in', h: +e.intHomeScore || 0, a: +e.intAwayScore || 0, clk: S, min: 0 };
     })),
   };
-  const gated = { sportscore: 'SPORTSCORE_ENABLED', openligadb: 'OPENLIGADB_ENABLED', soccerdata: 'SOCCER_DATA_ENABLED', forebet: 'FOREBET_ENABLED', sofa: 'SOFASCORE_ENABLED' };
-  const names = Object.keys(src).filter((n) => !gated[n] || process.env[gated[n]] === 'true');
+  const gated = { fiveDollar: 'FIVE_DOLLAR_FOOTBALL_KEY', sportmonks: 'SPORTMONKS_API_TOKEN', allSportsApi: 'ALLSPORTSAPI_KEY', openligadb: 'OPENLIGADB_ENABLED', soccerdata: 'SOCCER_DATA_ENABLED', forebet: 'FOREBET_ENABLED', sofa: 'SOFASCORE_ENABLED' };
+  const names = Object.keys(src).filter((n) => !gated[n] || (n === 'openligadb' || n === 'soccerdata' || n === 'forebet' || n === 'sofa' ? process.env[gated[n]] === 'true' : !!process.env[gated[n]]));
   const res = await Promise.allSettled(names.map((n) => src[n]()));
   const events = [], sources = [];
   res.forEach((r, i) => {
@@ -179,6 +202,27 @@ module.exports = async (q, s) => {
     sources.push({ n: names[i], ok, c: ok ? r.value.length : 0, e: ok ? '' : String(r.reason.message) });
     if (ok) r.value.forEach((e) => events.push({ ...e, s: names[i], p: i }));
   });
+  // Non-soccer providers are exposed as separate status entries; they are not merged into the football score feed.
+  const today = iso(new Date());
+  const diagnostics = await Promise.allSettled([
+    cached('betslip:provider-status:balldontlie:' + today, 180, () => nbaGames({ from: today, to: today })),
+    cached('betslip:provider-status:college-football:' + new Date().getUTCFullYear(), 900, () => collegeFootballGames({ year: new Date().getUTCFullYear() })),
+    cached('betslip:provider-status:oddspapi:sports', 600, () => oddsPapi('sports'))
+  ]);
+  const diagnosticRows = diagnostics.map((result, index) => {
+    const names = ['balldontlie', 'collegefootballdata', 'oddspapi'];
+    const sports = ['basketball', 'american-football', 'odds'];
+    if (result.status !== 'fulfilled') return { n: names[index], ok: false, c: 0, football: index === 2 ? null : false, sport: sports[index], e: String(result.reason && result.reason.message || 'Provider unavailable') };
+    const value = result.value;
+    if (index === 2) {
+      const list = Array.isArray(value) ? value : (value && (value.data || value.sports || value.result || value.items)) || [];
+      const rows = Array.isArray(list) ? list : Object.values(list || {});
+      const soccer = rows.find((item) => { const label = JSON.stringify(item || {}).toLowerCase(); return /soccer|association football/.test(label) || (/\bfootball\b/.test(label) && !/american football|college football|nfl/.test(label)); });
+      return { n: names[index], ok: true, c: rows.length, football: !!soccer, sport: sports[index], unit: 'ورزش', e: '' };
+    }
+    return { n: names[index], ok: true, c: Array.isArray(value) ? value.length : 0, football: false, sport: sports[index], unit: index === 0 ? 'NBA' : 'NCAA', e: '' };
+  });
+  sources.push(...diagnosticRows);
   if (q.query && q.query.q) { // تشخیص: /api/live?q=pendik
     const k = String(q.query.q).toLowerCase();
     return s.json({ sources, found: events.filter((e) => (e.home + ' ' + e.away).toLowerCase().includes(k)).map(({ goals, ...e }) => e) });

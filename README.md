@@ -1,5 +1,5 @@
 # Betslip
-Betslip - Update: 2.1.12 (Betslip Update 27)
+Betslip - Update: 2.1.13 (Betslip Update 28)
 
 Betslip is a static HTML/CSS/vanilla-JS application with Node.js serverless API routes on Vercel and Upstash Redis.
 
@@ -62,7 +62,7 @@ Do not put the cron secret in a query string. If cron-job.org is also configured
 - Desktop bet cards use a larger two-column layout; mobile remains single-column.
 
 ## Football data providers
-- SportScore: public widget feed; visible attribution is shown in the site footer.
+- SportScore: always-on, no-key public REST feed for football scores and match lookup. Its required visible dofollow attribution link is placed directly on the SportScore provider chip in the API status panel.
 - OpenLigaDB: public Bundesliga/DFB data source.
 - TheSportsDB: public v1 key `123`.
 - Soccer Data: requires `SOCCER_DATA_KEY`; never commit the key.
@@ -121,3 +121,21 @@ Do not put the cron secret in a query string. If cron-job.org is also configured
 ### Update 27 — Direct localization for bet risk tags (2.1.12)
 - Bet-card risk tags now resolve their visible label directly from the active language dictionary when rendered, including the Risk tab's ticket cards.
 - The fix does not depend on the mutation observer and does not change stored risk values, risk scoring, colors, or ordering.
+
+
+## Additional sports data providers — Preview integration
+- Added server-side adapters for 5DollarFootballAPI, Sportmonks, and AllSportsAPI to the football live feed. Each source is optional and activates only when its environment variable exists.
+- Added authenticated `/api/sports` endpoints for BALLDONTLIE NBA games and CollegeFootballData games. Supported query examples: `?sport=basketball&from=YYYY-MM-DD&to=YYYY-MM-DD`, and `?sport=college-football&year=2026&week=1`.
+- Added authenticated `/api/odds` for OddsPapi discovery, fixture lookup, and bookmaker odds: `?action=sports`, `?action=fixtures&sportId=10&from=...&to=...`, and `?action=odds&fixtureId=id...`.
+- Provider credentials are read only from server-side environment variables. No API keys are stored in source code or returned to clients.
+- Redis caching is applied to the authenticated sports and odds endpoints to reduce free-tier quota usage. Provider failures are isolated and reported per source.
+- Required environment variable names are listed in `.env.example`. Do not commit real credentials.
+- ScoreBat was not integrated because the user did not obtain API access.
+
+
+## SportScore API activation — Update 28
+- Enabled the existing SportScore adapter by default; it no longer requires the `SPORTSCORE_ENABLED` environment flag.
+- The adapter reads the documented public football matches endpoint and uses the documented match/team lookup endpoints when a bet leg is missing from the main feed.
+- SportScore requires no API key. Provider requests use the existing short server-side cache/CDN cache strategy; its published free-tier guidance is approximately 10,000 requests per 24 hours per IP with 60-second edge caching.
+- Added a visible dofollow SportScore link to the provider status chip to satisfy the provider's attribution terms without adding a large footer badge.
+- Production release version: 2.1.13.
