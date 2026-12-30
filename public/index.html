@@ -1024,7 +1024,7 @@ function view(b,pub){
   const gl=x&&x.goals&&x.goals.length?`<div class="gl">${x.goals.map(g=>'⚽ '+esc(g.m)+' '+esc(g.n)+(g.f?' ('+g.f+')':'')).join(' · ')}</div>`:'';
   return `<article class="match-ticket status-${z.c}${x?.st=='in'?' is-live':''}${FIL&&FIL.g==gk(l)?' hl':''}"><i class="dot c-${z.c}${x?.st=='in'?' live':''}"></i>
   <div class="match-ticket-body">${matchMeta(x,l.lg)}
-   ${x&&x.t?'<div class="match-ticket-date">'+esc(fmtT(x.t))+'<small class="time-zone-label">${document.documentElement.lang==='en'?'Displayed in Iran time · UTC+03:30':'نمایش بر اساس زمان ایران · UTC+03:30'}</small></div>':''}
+   ${x&&x.t?`<div class="match-ticket-date">${esc(fmtT(x.t))}<small class="time-zone-label">${document.documentElement.lang==='en'?'Displayed in Iran time · UTC+03:30':'نمایش بر اساس زمان ایران · UTC+03:30'}</small></div>`:''}
    <div class="match-ticket-teams">
     <div class="match-ticket-team home">${teamLogo(x&&x.homeLogo,l.home)}<b>${esc(l.home)}</b><small>میزبان</small></div>
     <div class="match-ticket-center"><div class="sc"${pub?'':` tabindex="0" role="button" title="${esc(x?.ref?'تطبیق با: '+x.ref+' (کلیک = ورود دستی نتیجه)':'ورود دستی نتیجه')}" data-b="${id}" data-l="${z.i}"`}>${sc}${bd}${lk}</div></div>
